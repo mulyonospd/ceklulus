@@ -2,14 +2,14 @@
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Pengumuman Kelulusan</title>
   <link rel="stylesheet" href="css/base.css">
   <style>
     /* =========================================================================
        PORTAL PENGUMUMAN KELULUSAN — MODERN ADAPTIVE UI (LIGHT & DARK THEME)
        - Tanpa scroll halaman (100dvh), memaksimalkan layar HP & Laptop
-       - Mobile view memiliki padding kanan-kiri agar kotak login terlihat tegas
+       - Mobile view memiliki padding kanan-kiri & ruang aman navigasi bawah HP
        - Garis tepi panel abu-abu medium (2px), tegas namun halus
        - Teks waktu & tanggal rata tengah
        - Ikon topi wisuda diperbesar 30%
@@ -17,7 +17,7 @@
        - Kotak kode akses proporsional (tidak terlalu lebar)
        - Countdown stabil tanpa kelap-kelip
        - Tombol Kembali & Masuk Admin berwarna, sebaris, seukuran & lebar sama
-       - Tombol ganti tema tetap di pojok kanan bawah tanpa ikut scroll
+       - Tombol ganti tema aman di atas navigasi HP & tetap di pojok kanan bawah
        ========================================================================= */
 
     :root,
@@ -124,13 +124,13 @@
       transition: background 0.3s ease, color 0.25s ease;
     }
 
-    /* === SHELL LAYOUT: TANPA SCROLL, PADDING KANAN-KIRI DI HP, MAKSIMAL DI LAYAR === */
+    /* === SHELL LAYOUT: TANPA SCROLL, PADDING AMAN DARI NAVIGASI BAWAH HP === */
     body.portal-modern-page .portal-shell {
       height: 100vh;
       height: 100dvh;
       width: 100%;
       margin: 0 auto;
-      padding: 14px 16px;
+      padding: 14px 16px calc(68px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -142,7 +142,7 @@
     body.portal-modern-page .portal-card {
       width: 100%;
       max-width: 480px;
-      max-height: calc(100dvh - 28px);
+      max-height: calc(100dvh - 84px - env(safe-area-inset-bottom, 0px));
       margin: 0 auto;
       background: var(--p-surface);
       border: 2px solid var(--p-panel-border);
@@ -454,6 +454,27 @@
       box-shadow: 0 0 0 3px rgba(47, 100, 186, 0.2);
     }
 
+    body.portal-modern-page .input:disabled,
+    body.portal-modern-page .btn:disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+    }
+
+    /* Area khusus form siswa ketika terkunci sebelum pengumuman buka */
+    .siswa-locked-zone {
+      position: relative;
+    }
+
+    .siswa-locked-zone.is-locked {
+      cursor: pointer;
+    }
+
+    .siswa-locked-zone.is-locked .input,
+    .siswa-locked-zone.is-locked .btn-primary,
+    .siswa-locked-zone.is-locked .toggle-pass-btn {
+      pointer-events: none;
+    }
+
     body.portal-modern-page .toggle-pass-btn {
       color: var(--p-muted);
       width: 38px;
@@ -515,7 +536,7 @@
       background: linear-gradient(135deg, #586b89 0%, #3d4f6c 100%);
     }
 
-    /* Tombol Masuk Admin Berwarna (Royal Emerald-Teal / Biru Resmi) */
+    /* Tombol Masuk Admin Berwarna */
     body.portal-modern-page .btn-admin-colored {
       background: linear-gradient(135deg, #164e87 0%, #256eb8 100%);
       color: #ffffff;
@@ -636,6 +657,10 @@
       background: var(--p-tab-active-bg);
       color: var(--p-text);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    body.portal-modern-page .seg-tab.is-locked-tab {
+      opacity: 0.72;
     }
 
     /* === COUNTDOWN PANEL (STABIL TANPA KELAP-KELIP) === */
@@ -774,11 +799,11 @@
       font-size: 0.78rem;
     }
 
-    /* === DEMO HELPER POPOVER (TERSEMBUNYI AGAR HALAMAN LOGIN TANPA SCROLL) === */
+    /* === DEMO HELPER POPOVER (AMAN DI ATAS BILAH NAVIGASI HP) === */
     .demo-fab-btn {
       position: fixed;
       left: 16px;
-      bottom: 16px;
+      bottom: calc(30px + env(safe-area-inset-bottom, 0px));
       z-index: 80;
       height: 42px;
       padding: 0 13px;
@@ -807,7 +832,7 @@
       position: fixed;
       left: 16px;
       right: 16px;
-      bottom: 68px;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
       z-index: 85;
       max-width: 520px;
       background: var(--p-surface-solid);
@@ -873,11 +898,11 @@
       border-color: var(--p-accent);
     }
 
-    /* === TOMBOL TEMA TERANG / GELAP (POJOK KANAN BAWAH, TETAP / FIXED TANPA SCROLL) === */
+    /* === TOMBOL TEMA TERANG / GELAP (AMAN DI ATAS NAVIGASI HP, FIXED TANPA SCROLL) === */
     .theme-fab-btn {
       position: fixed;
       right: 16px;
-      bottom: 16px;
+      bottom: calc(30px + env(safe-area-inset-bottom, 0px));
       z-index: 80;
       width: 46px;
       height: 46px;
@@ -947,7 +972,6 @@
         gap: 16px;
       }
 
-      /* Logo topi wisuda +30% (54px -> 70px, SVG -> 45px) */
       body.portal-modern-page .portal-hero-icon {
         width: 70px;
         height: 70px;
@@ -1024,7 +1048,6 @@
         gap: 18px;
       }
 
-      /* Logo topi wisuda +30% dari 72px -> 94px, SVG dari 38px -> 50px */
       body.portal-modern-page .portal-hero-icon {
         width: 94px;
         height: 94px;
@@ -1095,7 +1118,6 @@
         margin: 12px 0 20px;
       }
 
-      /* Kotak kode akses proporsional (tidak melebar penuh) */
       body.portal-modern-page .code-grid {
         max-width: 450px;
         gap: 12px;
@@ -1467,15 +1489,17 @@
 
           <!-- Form Siswa (Default) -->
           <form id="form-login-siswa">
-            <div class="form-group">
-              <label class="form-label" for="siswa-nisn">Username Siswa</label>
-              <input id="siswa-nisn" class="input" type="text" placeholder="Contoh: 0081234561" autocomplete="username" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="siswa-token">Password</label>
-              <div class="input-password-wrap">
-                <input id="siswa-token" class="input" type="password" placeholder="Contoh: LULUS1" autocomplete="current-password" required>
-                <button type="button" class="toggle-pass-btn" data-toggle-pass="siswa-token" aria-label="Tampilkan token">👁</button>
+            <div id="siswa-locked-wrap" class="siswa-locked-zone">
+              <div class="form-group">
+                <label class="form-label" for="siswa-nisn">Username Siswa</label>
+                <input id="siswa-nisn" class="input" type="text" placeholder="Contoh: 0081234561" autocomplete="username" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="siswa-token">Password</label>
+                <div class="input-password-wrap">
+                  <input id="siswa-token" class="input" type="password" placeholder="Contoh: LULUS1" autocomplete="current-password" required>
+                  <button type="button" id="btn-toggle-siswa-pass" class="toggle-pass-btn" data-toggle-pass="siswa-token" aria-label="Tampilkan token">👁</button>
+                </div>
               </div>
             </div>
             <div class="btn-row-equal">
@@ -1540,7 +1564,7 @@
     </section>
   </main>
 
-  <!-- Tombol Floating Panduan Demo (Pojok Kiri Bawah agar Halaman Login Tetap Tanpa Scroll) -->
+  <!-- Tombol Floating Panduan Demo (Pojok Kiri Bawah Aman di Atas Navigasi HP) -->
   <button
     type="button"
     id="btn-demo-toggle"
@@ -1608,7 +1632,7 @@
   <script src="js/index.js"></script>
   <script>
     /* =========================================================================
-       Interaksi UI Tambahan (Ringan & 100% Kompatibel dengan js/index.js):
+       Interaksi UI Tambahan:
        1. Toggle Tema Terang / Gelap (tersimpan otomatis di localStorage)
        2. 1 Tombol Multi-Fungsi Ganti Zona Waktu (WIB -> WITA -> WIT -> WIB)
        3. Reset semua 6 kotak kode & fokus ke kotak pertama saat kode akses salah
