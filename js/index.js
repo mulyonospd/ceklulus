@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Logika Halaman Awal: Jam Realtime + 5x Klik Dev, Cek 6 Kode Akses,
-   Countdown Tersinkron, Loading Antrian Otomatis, Login Siswa & Admin
+   Logika Halaman Awal: Jam Realtime (Format Tanggal DD Mmm YYYY) + 5x Klik Dev,
+   Cek 6 Kode Akses + Tombol Reset + Auto-Hide Alert, Countdown Tersinkron,
+   Loading Antrian Otomatis, Login Siswa & Admin
    ========================================================================== */
 
 (function () {
@@ -9,6 +10,11 @@
   const { loadDB, getActiveTahunAjaran, getPengaturan, showToast, formatDateID, resetDB } = window.AppConfig;
   const { runOpeningQueue, cacheStudentResult } = window.NetQueue;
   const { setSession, navigateTo } = window.AppAuth;
+
+  const SHORT_MONTHS_ID = [
+    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+    "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+  ];
 
   let currentTZ = detectIndonesiaTZ();
   let selectedSchool = null;
@@ -20,6 +26,7 @@
   let beforeOpenRedirectTimer = null;
   let secretClicks = 0;
   let secretResetTimer = null;
+  const alertAutoHideTimers = {};
 
   function detectIndonesiaTZ() {
     const offsetMin = -new Date().getTimezoneOffset();
@@ -34,18 +41,34 @@
     return "Asia/Jakarta";
   }
 
-  /* ---------- 1. Realtime Clock (Hari, Tanggal, Jam:Menit:Detik WIB/WITA/WIT) ---------- */
+  function formatShortDateDDMmmYYYY(dateObj, ianaTz) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      day: "2-digit",
+      month: "numeric",
+      year: "numeric",
+      timeZone: ianaTz,
+    }).formatToParts(dateObj);
+
+    let day = "01";
+    let monthNum = 1;
+    let year = "2026";
+
+    parts.forEach((p) => {
+      if (p.type === "day") day = p.value.padStart(2, "0");
+      if (p.type === "month") monthNum = parseInt(p.value, 10) || 1;
+      if (p.type === "year") year = p.value;
+    });
+
+    const monthShort = SHORT_MONTHS_ID[monthNum - 1] || "Jan";
+    return `${day} ${monthShort} ${year}`;
+  }
+
+  /* ---------- 1. Realtime Clock (Tanggal DD Mmm YYYY, Jam:Menit:Detik WIB/WITA/WIT) ---------- */
   function updateRealtimeClock() {
     const now = new Date();
     const tz = getIANAForTZ(currentTZ);
 
-    const dateStr = new Intl.DateTimeFormat("id-ID", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: tz,
-    }).format(now);
+    const dateStr = formatShortDateDDMmmYYYY(now, tz);
 
     const timeParts = new Intl.DateTimeFormat("id-ID", {
       hour: "2-digit",
@@ -57,9 +80,13 @@
       .format(now)
       .replace(/\./g, ":");
 
-    document.getElementById("rt-date").textContent = dateStr;
-    document.getElementById("rt-time").textContent = timeParts;
-    document.getElementById("rt-tz-label").textContent = currentTZ;
+    const dateEl = document.getElementById("rt-date");
+    const timeEl = document.getElementById("rt-time");
+    const tzEl = document.getElementById("rt-tz-label");
+
+    if (dateEl) dateEl.textContent = dateStr;
+    if (timeEl) timeEl.textContent = timeParts;
+    if (tzEl) tzEl.textContent = currentTZ;
   }
 
   function initClockAndSecretDev() {
@@ -82,33 +109,53 @@
 
     // Tombol Icon Jam: Klik 5x berturut-turut untuk masuk ke form Login Developer
     const secretBtn = document.getElementById("btn-secret-clock");
-    secretBtn.addEventListener("click", () => {
-      secretBtn.classList.add("tap-pulse");
-      setTimeout(() => secretBtn.classList.remove("tap-pulse"), 130);
+    if (secretBtn) {
+      secretBtn.addEventListener("click", () => {
+        secretBtn.classList.add("tap-pulse");
+        setTimeout(() => secretBtn.classList.remove("tap-pulse"), 130);
 
-      secretClicks += 1;
-      clearTimeout(secretResetTimer);
-      secretResetTimer = setTimeout(() => {
-        secretClicks = 0;
-      }, 3000);
-
-      if (secretClicks >= 5) {
-        secretClicks = 0;
+        secretClicks += 1;
         clearTimeout(secretResetTimer);
-        stopCountdown();
-        clearBeforeOpenRedirect();
-        switchView("view-dev-login");
-        document.getElementById("dev-username").focus();
-      }
-    });
+        secretResetTimer = setTimeout(() => {
+          secretClicks = 0;
+        }, 3000);
+
+        if (secretClicks >= 5) {
+          secretClicks = 0;
+          clearTimeout(secretResetTimer);
+          stopCountdown();
+          clearBeforeOpenRedirect();
+          switchView("view-dev-login");
+          document.getElementById("dev-username").focus();
+        }
+      });
+    }
   }
 
-  /* ---------- 2. Soft Panel Switcher ---------- */
+  /* ---------- 2. Soft Panel Switcher & Auto-Hide Alert ---------- */
   function clearBeforeOpenRedirect() {
     if (beforeOpenRedirectTimer) {
       clearTimeout(beforeOpenRedirectTimer);
       beforeOpenRedirectTimer = null;
     }
+  }
+
+  function clearAlertTimer(id) {
+    if (alertAutoHideTimers[id]) {
+      clearTimeout(alertAutoHideTimers[id].main);
+      clearTimeout(alertAutoHideTimers[id].fade);
+      delete alertAutoHideTimers[id];
+    }
+  }
+
+  function hideAlert(id) {
+    clearAlertTimer(id);
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("alert-fading");
+    el.classList.add("hidden");
+    el.textContent = "";
+    delete el.dataset.autoHideManaged;
   }
 
   function switchView(panelId) {
@@ -122,18 +169,38 @@
   }
 
   function hideAllAlerts() {
+    Object.keys(alertAutoHideTimers).forEach((id) => clearAlertTimer(id));
     document.querySelectorAll("[data-alert]").forEach((el) => {
+      el.classList.remove("alert-fading");
       el.classList.add("hidden");
       el.textContent = "";
+      delete el.dataset.autoHideManaged;
     });
   }
 
-  function showAlert(id, msg, variant) {
+  function showAlert(id, msg, variant, autoHideMs) {
     const el = document.getElementById(id);
     if (!el) return;
-    el.classList.remove("alert-error", "alert-warning");
+
+    clearAlertTimer(id);
+    el.classList.remove("alert-error", "alert-warning", "alert-fading");
     el.classList.add(variant === "warning" ? "alert-warning" : "alert-error");
     el.textContent = msg;
+
+    if (autoHideMs && autoHideMs > 0) {
+      el.dataset.autoHideManaged = "true";
+      const mainTimer = setTimeout(() => {
+        el.classList.add("alert-fading");
+        const fadeTimer = setTimeout(() => {
+          hideAlert(id);
+        }, 280);
+        alertAutoHideTimers[id] = { main: null, fade: fadeTimer };
+      }, autoHideMs);
+      alertAutoHideTimers[id] = { main: mainTimer, fade: null };
+    } else {
+      delete el.dataset.autoHideManaged;
+    }
+
     el.classList.remove("hidden");
   }
 
@@ -160,11 +227,19 @@
     });
   }
 
+  function resetCodeInputsAndFocus() {
+    hideAlert("alert-kode");
+    fillAccessCode("");
+    const firstInput = document.getElementById("code-0");
+    if (firstInput) firstInput.focus();
+  }
+
   function initCodeInputs() {
     const inputs = getCodeInputs();
 
     inputs.forEach((inp, idx) => {
       inp.addEventListener("input", () => {
+        hideAlert("alert-kode");
         const val = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (val.length > 1) {
           fillAccessCode(val);
@@ -190,12 +265,20 @@
 
       inp.addEventListener("paste", (e) => {
         e.preventDefault();
+        hideAlert("alert-kode");
         const text = (e.clipboardData || window.clipboardData).getData("text");
         fillAccessCode(text);
         const filledLen = getAccessCodeValue().length;
         inputs[Math.min(5, Math.max(0, filledLen - 1))].focus();
       });
     });
+
+    const resetKodeBtn = document.getElementById("btn-reset-kode");
+    if (resetKodeBtn) {
+      resetKodeBtn.addEventListener("click", () => {
+        resetCodeInputsAndFocus();
+      });
+    }
 
     document.getElementById("form-kode").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -233,14 +316,24 @@
     hideAllAlerts();
     const code = getAccessCodeValue();
     if (code.length !== 6) {
-      showAlert("alert-kode", "Masukkan tepat 6 karakter kode akses sekolah (huruf kapital/angka).");
+      showAlert(
+        "alert-kode",
+        "Masukkan tepat 6 karakter kode akses sekolah (huruf kapital/angka).",
+        "error",
+        4000
+      );
       return;
     }
 
     const db = loadDB();
     const school = db.sekolah.find((s) => s.kode_akses.toUpperCase() === code && s.is_active);
     if (!school) {
-      showAlert("alert-kode", `Kode akses "${code}" tidak ditemukan atau sekolah sedang nonaktif.`);
+      showAlert(
+        "alert-kode",
+        `Kode akses "${code}" tidak ditemukan atau sekolah sedang nonaktif.`,
+        "error",
+        4000
+      );
       return;
     }
 
@@ -323,18 +416,18 @@
 
   /* ---------- 6. Login Siswa (Default) & Login Admin ---------- */
   function setSiswaFormDisabled(disabled) {
+    const siswaForm = document.getElementById("form-login-siswa");
     const nisnInput = document.getElementById("siswa-nisn");
     const tokenInput = document.getElementById("siswa-token");
     const togglePassBtn = document.getElementById("btn-toggle-siswa-pass");
     const siswaSubmit = document.getElementById("btn-login-siswa");
-    const lockedWrap = document.getElementById("siswa-locked-wrap");
     const tabSiswa = document.getElementById("tab-siswa");
 
     if (nisnInput) nisnInput.disabled = disabled;
     if (tokenInput) tokenInput.disabled = disabled;
     if (togglePassBtn) togglePassBtn.disabled = disabled;
     if (siswaSubmit) siswaSubmit.disabled = disabled;
-    if (lockedWrap) lockedWrap.classList.toggle("is-locked", disabled);
+    if (siswaForm) siswaForm.classList.toggle("is-locked-form", disabled);
     if (tabSiswa) tabSiswa.classList.toggle("is-locked-tab", loginScheduleState === "before_open");
   }
 
@@ -442,10 +535,10 @@
     });
 
     // Klik pada area form siswa saat terkunci sebelum jadwal buka
-    const siswaLockedWrap = document.getElementById("siswa-locked-wrap");
-    if (siswaLockedWrap) {
-      siswaLockedWrap.addEventListener("click", () => {
-        if (loginScheduleState === "before_open") {
+    const formLoginSiswa = document.getElementById("form-login-siswa");
+    if (formLoginSiswa) {
+      formLoginSiswa.addEventListener("click", (e) => {
+        if (loginScheduleState === "before_open" && e.target.id !== "btn-back-from-login") {
           triggerBeforeOpenWarningAndRedirect();
         }
       });
