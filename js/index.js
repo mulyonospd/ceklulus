@@ -16,6 +16,8 @@
   let selectedTA = null;
   let countdownTimer = null;
   let activeLoginTab = "siswa";
+  let loginScheduleState = "open"; // "before_open" | "open" | "closed"
+  let beforeOpenRedirectTimer = null;
   let secretClicks = 0;
   let secretResetTimer = null;
 
@@ -94,6 +96,7 @@
         secretClicks = 0;
         clearTimeout(secretResetTimer);
         stopCountdown();
+        clearBeforeOpenRedirect();
         switchView("view-dev-login");
         document.getElementById("dev-username").focus();
       }
@@ -101,7 +104,17 @@
   }
 
   /* ---------- 2. Soft Panel Switcher ---------- */
+  function clearBeforeOpenRedirect() {
+    if (beforeOpenRedirectTimer) {
+      clearTimeout(beforeOpenRedirectTimer);
+      beforeOpenRedirectTimer = null;
+    }
+  }
+
   function switchView(panelId) {
+    if (panelId !== "view-login") {
+      clearBeforeOpenRedirect();
+    }
     document.querySelectorAll(".view-panel").forEach((el) => {
       el.classList.toggle("active", el.id === panelId);
     });
@@ -115,9 +128,11 @@
     });
   }
 
-  function showAlert(id, msg) {
+  function showAlert(id, msg, variant) {
     const el = document.getElementById(id);
     if (!el) return;
+    el.classList.remove("alert-error", "alert-warning");
+    el.classList.add(variant === "warning" ? "alert-warning" : "alert-error");
     el.textContent = msg;
     el.classList.remove("hidden");
   }
@@ -204,6 +219,16 @@
   }
 
   /* ---------- 4. Cek Kode Sekolah & Evaluasi Jadwal ---------- */
+  function evaluateScheduleState(setting) {
+    const nowMs = Date.now();
+    const openMs = new Date(setting.waktu_buka).getTime();
+    const closeMs = new Date(setting.waktu_tutup).getTime();
+
+    if (nowMs < openMs) return "before_open";
+    if (nowMs > closeMs) return "closed";
+    return "open";
+  }
+
   function handleCheckSchoolCode() {
     hideAllAlerts();
     const code = getAccessCodeValue();
@@ -226,16 +251,13 @@
     selectedTA = ta;
     selectedSetting = setting;
 
-    const nowMs = Date.now();
-    const openMs = new Date(setting.waktu_buka).getTime();
-    const closeMs = new Date(setting.waktu_tutup).getTime();
-
-    if (nowMs < openMs) {
-      startCountdownView(openMs);
-    } else if (nowMs > closeMs) {
-      openLoginView(true);
+    const state = evaluateScheduleState(setting);
+    if (state === "before_open") {
+      startCountdownView(new Date(setting.waktu_buka).getTime());
+    } else if (state === "closed") {
+      openLoginView("closed", "siswa");
     } else {
-      openLoginView(false);
+      openLoginView("open", "siswa");
     }
   }
 
@@ -295,13 +317,50 @@
       sub.textContent = `Antrean #${queueNo} • Menghubungkan otomatis dalam ±${remaining} detik...`;
     });
 
-    openLoginView(false);
+    openLoginView("open", "siswa");
     showToast("Waktu pengumuman telah dibuka! Silakan login.");
   }
 
   /* ---------- 6. Login Siswa (Default) & Login Admin ---------- */
-  function openLoginView(isClosed) {
+  function setSiswaFormDisabled(disabled) {
+    const nisnInput = document.getElementById("siswa-nisn");
+    const tokenInput = document.getElementById("siswa-token");
+    const togglePassBtn = document.getElementById("btn-toggle-siswa-pass");
+    const siswaSubmit = document.getElementById("btn-login-siswa");
+    const lockedWrap = document.getElementById("siswa-locked-wrap");
+    const tabSiswa = document.getElementById("tab-siswa");
+
+    if (nisnInput) nisnInput.disabled = disabled;
+    if (tokenInput) tokenInput.disabled = disabled;
+    if (togglePassBtn) togglePassBtn.disabled = disabled;
+    if (siswaSubmit) siswaSubmit.disabled = disabled;
+    if (lockedWrap) lockedWrap.classList.toggle("is-locked", disabled);
+    if (tabSiswa) tabSiswa.classList.toggle("is-locked-tab", loginScheduleState === "before_open");
+  }
+
+  function triggerBeforeOpenWarningAndRedirect() {
+    clearBeforeOpenRedirect();
+    showAlert(
+      "alert-login",
+      "Pengumuman belum dibuka! Anda akan diarahkan kembali ke halaman cek kode sekolah dalam 3 detik...",
+      "warning"
+    );
+
+    beforeOpenRedirectTimer = setTimeout(() => {
+      beforeOpenRedirectTimer = null;
+      hideAllAlerts();
+      fillAccessCode("");
+      switchView("view-kode");
+      const firstCodeBox = document.getElementById("code-0");
+      if (firstCodeBox) firstCodeBox.focus();
+    }, 3000);
+  }
+
+  function openLoginView(state, defaultTab) {
     stopCountdown();
+    clearBeforeOpenRedirect();
+    loginScheduleState = state || "open";
+
     document.getElementById("login-school-logo").src =
       selectedSetting.aset_grafis.logo_sekolah || window.AppConfig.SVG_LOGO_SEKOLAH;
     document.getElementById("login-school-name").textContent = selectedSchool.nama_sekolah;
@@ -309,26 +368,35 @@
       `Jenjang ${selectedSchool.jenjang} • Kode ${selectedSchool.kode_akses} • TA ${selectedTA.nama}`;
 
     const closedNote = document.getElementById("login-closed-warning");
-    const siswaSubmit = document.getElementById("btn-login-siswa");
+    const isClosed = loginScheduleState === "closed";
+    const isBeforeOpen = loginScheduleState === "before_open";
+
     if (isClosed) {
       closedNote.classList.remove("hidden");
-      siswaSubmit.disabled = true;
     } else {
       closedNote.classList.add("hidden");
-      siswaSubmit.disabled = false;
     }
 
-    setLoginTab("siswa");
+    setSiswaFormDisabled(isClosed || isBeforeOpen);
+    setLoginTab(defaultTab || "siswa");
     switchView("view-login");
   }
 
   function setLoginTab(tab) {
     activeLoginTab = tab;
-    hideAllAlerts();
+    if (tab === "admin") {
+      clearBeforeOpenRedirect();
+      hideAllAlerts();
+    }
+
     document.getElementById("tab-siswa").classList.toggle("active", tab === "siswa");
     document.getElementById("tab-admin").classList.toggle("active", tab === "admin");
     document.getElementById("form-login-siswa").classList.toggle("hidden", tab !== "siswa");
     document.getElementById("form-login-admin").classList.toggle("hidden", tab !== "admin");
+
+    if (tab === "siswa" && loginScheduleState === "before_open") {
+      triggerBeforeOpenWarningAndRedirect();
+    }
   }
 
   function initLoginAndNavigation() {
@@ -345,14 +413,18 @@
       showToast("Simulasi cepat aktif: countdown diset ke 5 detik.");
     });
 
-    // Link Admin dari halaman Countdown (admin tetap bisa login sebelum pengumuman buka)
+    // Tombol Masuk Admin dari halaman Countdown:
+    // Login siswa tetap disable jika jadwal belum terlampaui, namun admin tetap bisa masuk
     document.getElementById("btn-admin-from-cd").addEventListener("click", () => {
-      openLoginView(false);
-      setLoginTab("admin");
+      const currentState = selectedSetting ? evaluateScheduleState(selectedSetting) : "before_open";
+      openLoginView(currentState, "admin");
+      const adminUserInput = document.getElementById("admin-username");
+      if (adminUserInput) adminUserInput.focus();
     });
 
     // Tombol Back dari Login -> Kode Akses
     document.getElementById("btn-back-from-login").addEventListener("click", () => {
+      clearBeforeOpenRedirect();
       switchView("view-kode");
     });
 
@@ -362,12 +434,27 @@
     });
 
     // Switch Tab Siswa / Admin
-    document.getElementById("tab-siswa").addEventListener("click", () => setLoginTab("siswa"));
-    document.getElementById("tab-admin").addEventListener("click", () => setLoginTab("admin"));
+    document.getElementById("tab-siswa").addEventListener("click", () => {
+      setLoginTab("siswa");
+    });
+    document.getElementById("tab-admin").addEventListener("click", () => {
+      setLoginTab("admin");
+    });
+
+    // Klik pada area form siswa saat terkunci sebelum jadwal buka
+    const siswaLockedWrap = document.getElementById("siswa-locked-wrap");
+    if (siswaLockedWrap) {
+      siswaLockedWrap.addEventListener("click", () => {
+        if (loginScheduleState === "before_open") {
+          triggerBeforeOpenWarningAndRedirect();
+        }
+      });
+    }
 
     // Toggle lihat password
     document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (btn.disabled) return;
         const target = document.getElementById(btn.dataset.togglePass);
         if (!target) return;
         target.type = target.type === "password" ? "text" : "password";
@@ -377,6 +464,14 @@
     // Submit Login Siswa
     document.getElementById("form-login-siswa").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (loginScheduleState === "before_open") {
+        triggerBeforeOpenWarningAndRedirect();
+        return;
+      }
+      if (loginScheduleState === "closed") {
+        return;
+      }
+
       hideAllAlerts();
       const identitas = document.getElementById("siswa-nisn").value.trim();
       const token = document.getElementById("siswa-token").value.trim().toUpperCase();
@@ -430,6 +525,7 @@
     // Submit Login Admin Sekolah
     document.getElementById("form-login-admin").addEventListener("submit", (e) => {
       e.preventDefault();
+      clearBeforeOpenRedirect();
       hideAllAlerts();
       const user = document.getElementById("admin-username").value.trim();
       const pass = document.getElementById("admin-password").value;
