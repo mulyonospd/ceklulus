@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Rombel &amp; Data Siswa — Pengumuman Kelulusan</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <div class="brand-badge">📋</div>
+        <div>
+          <div id="top-school-name" class="brand-title">Sekolah</div>
+          <div id="top-school-sub" class="brand-sub">Manajemen Siswa &amp; Rombel</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-back-dashboard" class="btn btn-ghost-light btn-sm">← Back ke Pengaturan</button>
+        <button type="button" id="btn-logout" class="btn btn-accent btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Data Rombel &amp; Peserta Didik</h1>
+        <p>Kelola kelas/jurusan, import massal CSV langsung di browser, serta status dan nilai siswa.</p>
+      </div>
+      <button type="button" id="btn-add-siswa" class="btn btn-primary">+ Tambah Siswa</button>
+    </div>
+
+    <div class="grid-2">
+      <!-- Manajemen Rombel -->
+      <section class="card">
+        <h2 class="card-title">Manajemen Rombel / Jurusan</h2>
+        <p class="card-sub">Kelompokkan siswa berdasarkan kelas atau kompetensi keahlian.</p>
+
+        <form id="form-rombel" class="grid-2" style="margin-bottom:14px;">
+          <input id="rmb-nama" class="input" type="text" placeholder="Nama Rombel (mis: XII MIPA 2)" required>
+          <div class="btn-row" style="flex-wrap:nowrap;">
+            <input id="rmb-jurusan" class="input" type="text" placeholder="Jurusan / Reguler">
+            <button type="submit" class="btn btn-primary btn-sm">Tambah</button>
+          </div>
+        </form>
+
+        <div id="rombel-list"></div>
+      </section>
+
+      <!-- Import CSV Client-Side -->
+      <section class="card">
+        <h2 class="card-title">Import Massal Siswa (Client-Side CSV)</h2>
+        <p class="card-sub">Parsing dilakukan sepenuhnya di browser admin agar server tidak terbebani.</p>
+
+        <div class="form-group">
+          <label class="form-label" for="csv-file-input">Pilih File CSV Siswa</label>
+          <input id="csv-file-input" type="file" accept=".csv,text/csv" class="input" style="padding:8px;">
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-download-csv" class="btn btn-outline btn-sm">⬇ Download Template CSV</button>
+        </div>
+        <p id="csv-status" class="form-hint" style="margin-top:10px;color:var(--primary);font-weight:600;">
+          Format kolom: nis, nisn, nama_siswa, token_akses, status_lulus, keterangan
+        </p>
+      </section>
+    </div>
+
+    <!-- Tabel Data Siswa -->
+    <section class="card">
+      <h2 class="card-title">Daftar Siswa Kelulusan</h2>
+      <p class="card-sub">Klik tombol <strong>SKL</strong> pada baris siswa untuk melihat pratinjau surat kelulusan.</p>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <input id="search-siswa" class="input" type="search" placeholder="Cari nama, NIS, atau NISN...">
+        <select id="filter-rombel" class="select"></select>
+        <select id="filter-status" class="select">
+          <option value="">Semua Status</option>
+          <option value="LULUS">LULUS</option>
+          <option value="TIDAK LULUS">TIDAK LULUS</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Siswa</th>
+              <th>Rombel</th>
+              <th>Token</th>
+              <th>Status</th>
+              <th>Nilai</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="siswa-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Tambah/Edit Siswa -->
+  <div id="modal-siswa" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="modal-siswa-title" class="card-title" style="margin-bottom:14px;">Tambah Siswa</h2>
+      <form id="form-siswa">
+        <div class="form-group">
+          <label class="form-label" for="sis-nama">Nama Lengkap Siswa</label>
+          <input id="sis-nama" class="input" type="text" required>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="sis-nis">NIS</label>
+            <input id="sis-nis" class="input" type="text" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sis-nisn">NISN</label>
+            <input id="sis-nisn" class="input" type="text" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="sis-rombel">Rombel</label>
+            <select id="sis-rombel" class="select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sis-token">Token Akses</label>
+            <input id="sis-token" class="input" type="text" style="text-transform:uppercase;font-weight:700;" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="sis-status">Status Kelulusan</label>
+            <select id="sis-status" class="select">
+              <option value="LULUS">LULUS</option>
+              <option value="TIDAK LULUS">TIDAK LULUS</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sis-link">Link SKL Pribadi (Opsional)</label>
+            <input id="sis-link" class="input" type="url" placeholder="https://drive.google.com/...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sis-ket">Keterangan / Catatan</label>
+          <input id="sis-ket" class="input" type="text" placeholder="Contoh: Lulus dengan Predikat Sangat Baik">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sis-nilai-text">Data Nilai (Format 1 baris: Nama Mapel:Nilai)</label>
+          <textarea id="sis-nilai-text" class="textarea" placeholder="Matematika:92&#10;Bahasa Indonesia:90"></textarea>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" id="btn-close-siswa" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Siswa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/net-queue.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin-siswa.js"></script>
+</body>
+</html>

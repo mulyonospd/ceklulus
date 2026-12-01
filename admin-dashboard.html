@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin Sekolah — Pengumuman Kelulusan</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <div class="brand-badge">🏫</div>
+        <div>
+          <div id="top-school-title" class="brand-title">Admin Sekolah</div>
+          <div id="top-school-sub" class="brand-sub">Pengaturan Pengumuman</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <select id="admin-ta-select" class="select" style="min-height:36px;padding:4px 10px;width:auto;font-size:0.82rem;"></select>
+        <button type="button" id="btn-back-admin" class="btn btn-ghost-light btn-sm">← Portal</button>
+        <button type="button" id="btn-next-siswa" class="btn btn-accent btn-sm">Data Siswa →</button>
+        <button type="button" id="btn-logout" class="btn btn-ghost-light btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Pengaturan Pengumuman &amp; SKL</h1>
+        <p>Atur jadwal buka-tutup, 5 aset grafis terkompresi, redaksi surat, dan kualitas cetak PDF.</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btn-preview-skl" class="btn btn-outline">👁 Pratinjau SKL</button>
+        <button type="button" id="btn-save-all-top" class="btn btn-primary">💾 Simpan Pengaturan</button>
+      </div>
+    </div>
+
+    <!-- Ringkasan Statistik -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Siswa</div>
+        <div id="st-siswa" class="stat-val tabular">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Dinyatakan Lulus</div>
+        <div id="st-lulus" class="stat-val tabular">0</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Belum Lulus</div>
+        <div id="st-tidak" class="stat-val tabular">0</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-label">Jumlah Rombel</div>
+        <div id="st-rombel" class="stat-val tabular">0</div>
+      </div>
+    </section>
+
+    <!-- Tab Pengaturan -->
+    <div class="nav-pills" role="tablist">
+      <button type="button" class="nav-pill active" data-tab="tab-jadwal">1. Jadwal &amp; Kode Akses</button>
+      <button type="button" class="nav-pill" data-tab="tab-aset">2. Upload 5 Aset (Kompresi)</button>
+      <button type="button" class="nav-pill" data-tab="tab-redaksi">3. Editor Redaksi &amp; Variabel</button>
+      <button type="button" class="nav-pill" data-tab="tab-cetak">4. Kertas &amp; PDF</button>
+    </div>
+
+    <!-- TAB 1: JADWAL & KODE AKSES -->
+    <section id="tab-jadwal" class="card admin-tab-panel">
+      <h2 class="card-title">Jadwal Pengumuman &amp; Kode Akses</h2>
+      <p class="card-sub">Jika waktu buka belum terlampaui, portal siswa otomatis menampilkan countdown.</p>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="cfg-kode">Kode Akses Sekolah (6 Karakter Kapital)</label>
+          <input id="cfg-kode" class="input" type="text" maxlength="6" style="text-transform:uppercase;font-weight:800;">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cfg-zona">Zona Waktu Sekolah</label>
+          <select id="cfg-zona" class="select">
+            <option value="WIB">WIB (UTC+7)</option>
+            <option value="WITA">WITA (UTC+8)</option>
+            <option value="WIT">WIT (UTC+9)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="cfg-waktu-buka">Waktu Buka Pengumuman</label>
+          <input id="cfg-waktu-buka" class="input" type="datetime-local">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cfg-waktu-tutup">Waktu Tutup Pengumuman</label>
+          <input id="cfg-waktu-tutup" class="input" type="datetime-local">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="cfg-mode-dl">Mode Download SKL Siswa</label>
+          <select id="cfg-mode-dl" class="select">
+            <option value="print_client">Cetak / Download PDF Sisi Browser</option>
+            <option value="link_eksternal">Link Download Eksternal Saja</option>
+            <option value="keduanya">Keduanya (PDF Browser + Link Eksternal)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cfg-link-umum">Link Download Eksternal Umum (Opsional)</label>
+          <input id="cfg-link-umum" class="input" type="url" placeholder="https://drive.google.com/...">
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem;font-weight:600;margin-top:4px;">
+        <input id="cfg-tampil-nilai" type="checkbox"> Tampilkan tabel nilai mata pelajaran di halaman &amp; SKL siswa
+      </label>
+    </section>
+
+    <!-- TAB 2: 5 ASET GRAFIS KOMPRESI OTOMATIS -->
+    <section id="tab-aset" class="card admin-tab-panel hidden">
+      <h2 class="card-title">Upload Aset Grafis dengan Kompresi Otomatis Browser</h2>
+      <p class="card-sub">Foto HP berukuran besar akan otomatis di-resize dan dikompresi (transparansi dijaga untuk logo, stempel, &amp; TTD).</p>
+
+      <div class="grid-3">
+        <div class="asset-card">
+          <strong>1. Kop Sekolah (Opsional)</strong>
+          <small style="color:var(--muted);">Max lebar 1200px • Target &lt; 100 KB</small>
+          <div class="asset-preview-box"><img id="preview-kop" class="hidden" alt="Preview Kop"></div>
+          <input type="file" accept="image/*" data-asset-input="kop" class="input" style="padding:7px;">
+          <small id="info-kop" style="color:var(--primary);font-weight:600;">Kosongkan jika ingin memakai kop teks + 2 logo.</small>
+          <button type="button" class="btn btn-outline btn-sm" data-clear-asset="kop">Hapus Kop Gambar</button>
+        </div>
+
+        <div class="asset-card">
+          <strong>2. Logo Sekolah</strong>
+          <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
+          <div class="asset-preview-box"><img id="preview-logo_sekolah" alt="Logo Sekolah"></div>
+          <input type="file" accept="image/*" data-asset-input="logo_sekolah" class="input" style="padding:7px;">
+          <small id="info-logo_sekolah" style="color:var(--primary);font-weight:600;">Menggunakan aset aktif.</small>
+        </div>
+
+        <div class="asset-card">
+          <strong>3. Logo Kab/Kota/Provinsi</strong>
+          <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
+          <div class="asset-preview-box"><img id="preview-logo_daerah" alt="Logo Daerah"></div>
+          <input type="file" accept="image/*" data-asset-input="logo_daerah" class="input" style="padding:7px;">
+          <small id="info-logo_daerah" style="color:var(--primary);font-weight:600;">Menggunakan aset aktif.</small>
+        </div>
+
+        <div class="asset-card">
+          <strong>4. Stempel Sekolah</strong>
+          <small style="color:var(--muted);">Max 260×260px • Wajib Transparan &lt; 40 KB</small>
+          <div class="asset-preview-box"><img id="preview-stempel" alt="Stempel Sekolah"></div>
+          <input type="file" accept="image/*" data-asset-input="stempel" class="input" style="padding:7px;">
+          <small id="info-stempel" style="color:var(--primary);font-weight:600;">Menggunakan aset aktif.</small>
+        </div>
+
+        <div class="asset-card">
+          <strong>5. TTD Kepala Sekolah</strong>
+          <small style="color:var(--muted);">Max 320×180px • Wajib Transparan &lt; 40 KB</small>
+          <div class="asset-preview-box"><img id="preview-ttd_ks" alt="TTD KS"></div>
+          <input type="file" accept="image/*" data-asset-input="ttd_ks" class="input" style="padding:7px;">
+          <small id="info-ttd_ks" style="color:var(--primary);font-weight:600;">Menggunakan aset aktif.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EDITOR REDAKSI & VARIABEL DINAMIS -->
+    <section id="tab-redaksi" class="card admin-tab-panel hidden">
+      <h2 class="card-title">Editor Redaksi Pengumuman &amp; Variabel Dinamis</h2>
+      <p class="card-sub">Klik variabel di bawah untuk menyisipkan otomatis ke kolom teks yang sedang aktif.</p>
+
+      <div class="var-chips">
+        <button type="button" class="var-chip" data-insert-var="{{nama_siswa}}">{{nama_siswa}}</button>
+        <button type="button" class="var-chip" data-insert-var="{{nis}}">{{nis}}</button>
+        <button type="button" class="var-chip" data-insert-var="{{nisn}}">{{nisn}}</button>
+        <button type="button" class="var-chip" data-insert-var="{{rombel}}">{{rombel}}</button>
+        <button type="button" class="var-chip" data-insert-var="{{jurusan}}">{{jurusan}}</button>
+        <button type="button" class="var-chip" data-insert-var="{{status_lulus}}">{{status_lulus}}</button>
+        <button type="button" class="var-chip" data-insert-var="{{nama_sekolah}}">{{nama_sekolah}}</button>
+        <button type="button" class="var-chip" data-insert-var="{{tahun_ajaran}}">{{tahun_ajaran}}</button>
+        <button type="button" class="var-chip" data-insert-var="{{nama_ks}}">{{nama_ks}}</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="red-instansi">Header Instansi Kop Surat (2 Baris)</label>
+        <textarea id="red-instansi" class="textarea" style="min-height:66px;"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="red-judul">Judul Surat / Pengumuman</label>
+          <input id="red-judul" class="input" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="red-nomor">Nomor Surat</label>
+          <input id="red-nomor" class="input" type="text">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="red-p1">Paragraf Pembuka (Paragraf 1)</label>
+        <textarea id="red-p1" class="textarea"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="red-p2">Paragraf Isi / Pernyataan Kelulusan</label>
+        <textarea id="red-p2" class="textarea"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="red-p3">Paragraf Penutup</label>
+        <textarea id="red-p3" class="textarea"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="red-pesan-lulus">Ucapan Banner Jika LULUS</label>
+          <textarea id="red-pesan-lulus" class="textarea" style="min-height:74px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="red-pesan-tidak">Pesan Banner Jika TIDAK LULUS</label>
+          <textarea id="red-pesan-tidak" class="textarea" style="min-height:74px;"></textarea>
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;">
+      <div class="grid-3">
+        <div class="form-group">
+          <label class="form-label" for="red-nama-ks">Nama Kepala Sekolah</label>
+          <input id="red-nama-ks" class="input" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="red-nip-ks">NIP Kepala Sekolah</label>
+          <input id="red-nip-ks" class="input" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="red-jabatan-ks">Jabatan Penandatangan</label>
+          <input id="red-jabatan-ks" class="input" type="text">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="red-kota">Kota Surat</label>
+          <input id="red-kota" class="input" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="red-tgl">Tanggal Surat</label>
+          <input id="red-tgl" class="input" type="text">
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PENGATURAN KERTAS & KUALITAS PDF -->
+    <section id="tab-cetak" class="card admin-tab-panel hidden">
+      <h2 class="card-title">Pengaturan Kertas &amp; Kualitas Cetak PDF</h2>
+      <p class="card-sub">Menggunakan rendering teks vektor tajam (@media print) agar hasil PDF kecil (&lt; 300 KB) namun jernih saat diperbesar.</p>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label class="form-label" for="prt-kertas">Ukuran Kertas Cetak</label>
+          <select id="prt-kertas" class="select">
+            <option value="A4">A4 (210 × 297 mm)</option>
+            <option value="F4">F4 / Folio (215 × 330 mm)</option>
+            <option value="Letter">Letter (216 × 279 mm)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prt-margin">Margin Cetak (mm)</label>
+          <input id="prt-margin" class="input" type="number" min="8" max="30" value="16">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prt-font">Ukuran Font Surat (pt)</label>
+          <input id="prt-font" class="input" type="number" min="9" max="15" value="12">
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem;font-weight:600;">
+        <input id="prt-stempel" type="checkbox"> Tampilkan stempel sekolah menumpuk rapi dengan TTD Kepala Sekolah
+      </label>
+    </section>
+
+    <!-- Footer Aksi Bawah -->
+    <div class="btn-row" style="justify-content:space-between;margin-top:8px;">
+      <button type="button" id="btn-save-all" class="btn btn-primary">💾 Simpan Semua Perubahan</button>
+      <button type="button" id="btn-next-siswa-bottom" class="btn btn-accent">Lanjut: Kelola Rombel &amp; Data Siswa →</button>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/net-queue.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/image-compress.js"></script>
+  <script src="js/admin-dashboard.js"></script>
+</body>
+</html>

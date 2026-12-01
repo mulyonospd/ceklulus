@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil Pengumuman Kelulusan</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <div class="brand-badge">🎓</div>
+        <div>
+          <div id="top-school-name" class="brand-title">Sekolah</div>
+          <div id="top-school-sub" class="brand-sub">Tahun Ajaran</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-back-portal" class="btn btn-ghost-light btn-sm">← Kembali</button>
+        <button type="button" id="btn-logout" class="btn btn-accent btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container container-narrow">
+    <!-- Banner Status Kelulusan -->
+    <section id="status-banner" class="status-banner lulus no-print">
+      <div style="font-size:0.84rem;opacity:0.88;">HASIL KELULUSAN PESERTA DIDIK</div>
+      <h1 id="banner-nama" style="margin:4px 0;font-size:1.45rem;">Nama Siswa</h1>
+      <div id="banner-status" class="status-pill-lg">LULUS</div>
+      <p id="banner-pesan" style="margin:8px auto 0;max-width:560px;font-size:0.9rem;opacity:0.92;"></p>
+    </section>
+
+    <!-- Panel Tombol Aksi Cetak / Download -->
+    <section class="card no-print" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <div class="card-title" style="margin:0;">Surat Keterangan Kelulusan (SKL)</div>
+        <div id="paper-info-badge" style="font-size:0.8rem;color:var(--muted);">Format Cetak: A4 • Vektor Tajam</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btn-print-pdf" class="btn btn-primary">
+          ⬇ Download / Cetak PDF
+        </button>
+        <a id="btn-ext-download" href="#" target="_blank" rel="noopener" class="btn btn-accent hidden">
+          ↗ Link Download Eksternal
+        </a>
+      </div>
+    </section>
+
+    <!-- Lembar SKL Resmi (Dicetak Tajam via @media print) -->
+    <article class="skl-sheet" aria-label="Surat Keterangan Kelulusan">
+      <div id="skl-kop-container"></div>
+
+      <div class="skl-title-block">
+        <h2 id="skl-judul">SURAT KETERANGAN KELULUSAN</h2>
+        <p id="skl-nomor">Nomor: -</p>
+      </div>
+
+      <p id="skl-p1" style="margin:0 0 10px;text-align:justify;"></p>
+
+      <table id="skl-bio" class="skl-bio-table"></table>
+
+      <p id="skl-p2" style="margin:10px 0;text-align:justify;"></p>
+
+      <div id="skl-nilai-wrap"></div>
+
+      <p id="skl-p3" style="margin:10px 0 0;text-align:justify;"></p>
+
+      <div class="skl-signature-wrap">
+        <div class="skl-signature-box">
+          <div id="skl-kota-tgl">Kota, Tanggal</div>
+          <div id="skl-jabatan-ks">Kepala Sekolah</div>
+          <div class="skl-stamp-area">
+            <img id="skl-stempel-img" class="skl-stempel-img" src="" alt="Stempel Sekolah">
+            <img id="skl-ttd-img" class="skl-ttd-img" src="" alt="Tanda Tangan Kepala Sekolah">
+          </div>
+          <div><strong id="skl-nama-ks" style="text-decoration:underline;">Nama Kepala Sekolah</strong></div>
+          <div id="skl-nip-ks" style="font-size:0.9rem;">NIP. -</div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/net-queue.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/pengumuman.js"></script>
+</body>
+</html>

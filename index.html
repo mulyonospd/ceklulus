@@ -1,1 +1,1758 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengumuman Kelulusan</title>
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    /* =========================================================================
+       PORTAL PENGUMUMAN KELULUSAN — MODERN ADAPTIVE UI (LIGHT & DARK THEME)
+       - Tanpa scroll halaman (100dvh), memaksimalkan layar HP & Laptop
+       - Mobile view memiliki padding kanan-kiri agar kotak login terlihat tegas
+       - Garis tepi panel abu-abu medium (2px), tegas namun halus
+       - Teks waktu & tanggal rata tengah
+       - Ikon topi wisuda diperbesar 30%
+       - Background gradasi terang & jelas
+       - Kotak kode akses proporsional (tidak terlalu lebar)
+       - Countdown stabil tanpa kelap-kelip
+       - Tombol Kembali & Masuk Admin berwarna, sebaris, seukuran & lebar sama
+       - Tombol ganti tema tetap di pojok kanan bawah tanpa ikut scroll
+       ========================================================================= */
 
+    :root,
+    html[data-theme="light"] {
+      --p-font: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --p-bg-gradient: linear-gradient(125deg, #b8dcff 0%, #d8d3ff 50%, #ffe0b8 100%);
+      --p-surface: rgba(255, 255, 255, 0.96);
+      --p-surface-solid: #ffffff;
+      --p-surface-alt: #f3f6fb;
+      --p-panel-border: #b3becd;
+      --p-panel-border-soft: #c4cddb;
+      --p-hero-clock-border: rgba(218, 226, 238, 0.55);
+      --p-text: #0f1f3d;
+      --p-text-secondary: #3f5270;
+      --p-muted: #5d708d;
+      --p-primary: #143263;
+      --p-primary-mid: #204c94;
+      --p-primary-light: #2f64ba;
+      --p-primary-soft: #e8f0fc;
+      --p-accent: #e0a71d;
+      --p-accent-bright: #f4c446;
+      --p-hero-bg: linear-gradient(125deg, #0f2750 0%, #1a3f7a 58%, #2659ab 100%);
+      --p-clock-bg: rgba(255, 255, 255, 0.14);
+      --p-shadow-card: 0 22px 50px -14px rgba(15, 35, 68, 0.22), 0 6px 18px -6px rgba(15, 35, 68, 0.1);
+      --p-input-bg: #f7f9fd;
+      --p-input-focus-bg: #ffffff;
+      --p-code-bg: #f4f7fd;
+      --p-code-filled-bg: #e7effc;
+      --p-tab-bg: #ebf0f8;
+      --p-tab-active-bg: #ffffff;
+      --p-cd-stage-bg: #f4f7fc;
+      --p-cd-box-bg: #ffffff;
+      --p-danger-bg: #fef2f2;
+      --p-danger-border: #f5b7b7;
+      --p-danger-text: #b91c1c;
+      --p-warning-bg: #fffbeb;
+      --p-warning-border: #f7d57c;
+      --p-warning-text: #92400e;
+      --p-fab-bg: rgba(255, 255, 255, 0.96);
+      --p-fab-color: #143263;
+      --p-fab-border: #b3becd;
+      --p-fab-shadow: 0 8px 24px rgba(15, 35, 68, 0.2);
+    }
+
+    html[data-theme="dark"] {
+      --p-bg-gradient: linear-gradient(125deg, #112854 0%, #22316b 50%, #372563 100%);
+      --p-surface: rgba(20, 29, 49, 0.96);
+      --p-surface-solid: #141d31;
+      --p-surface-alt: #1b2640;
+      --p-panel-border: #4a5872;
+      --p-panel-border-soft: #3e4b63;
+      --p-hero-clock-border: rgba(168, 184, 212, 0.42);
+      --p-text: #f1f5fc;
+      --p-text-secondary: #c2d0e6;
+      --p-muted: #98abc9;
+      --p-primary: #8ab4f8;
+      --p-primary-mid: #3b74d6;
+      --p-primary-light: #568eed;
+      --p-primary-soft: rgba(79, 136, 232, 0.18);
+      --p-accent: #eab32e;
+      --p-accent-bright: #f7cd5c;
+      --p-hero-bg: linear-gradient(125deg, #0b1936 0%, #152b57 58%, #1e3d78 100%);
+      --p-clock-bg: rgba(8, 16, 36, 0.38);
+      --p-shadow-card: 0 26px 60px -14px rgba(0, 0, 0, 0.58), 0 8px 22px -6px rgba(0, 0, 0, 0.36);
+      --p-input-bg: #10182b;
+      --p-input-focus-bg: #0c1425;
+      --p-code-bg: #10182b;
+      --p-code-filled-bg: rgba(79, 136, 232, 0.22);
+      --p-tab-bg: #10182b;
+      --p-tab-active-bg: #213254;
+      --p-cd-stage-bg: #18233c;
+      --p-cd-box-bg: #10182b;
+      --p-danger-bg: rgba(220, 38, 38, 0.18);
+      --p-danger-border: rgba(248, 113, 113, 0.48);
+      --p-danger-text: #fca5a5;
+      --p-warning-bg: rgba(217, 119, 6, 0.2);
+      --p-warning-border: rgba(251, 191, 36, 0.45);
+      --p-warning-text: #fcd34d;
+      --p-fab-bg: rgba(26, 38, 64, 0.96);
+      --p-fab-color: #f7cd5c;
+      --p-fab-border: #556582;
+      --p-fab-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body.portal-modern-page {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--p-font);
+      color: var(--p-text);
+      background: var(--p-bg-gradient);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background 0.3s ease, color 0.25s ease;
+    }
+
+    /* === SHELL LAYOUT: TANPA SCROLL, PADDING KANAN-KIRI DI HP, MAKSIMAL DI LAYAR === */
+    body.portal-modern-page .portal-shell {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* === KARTU PORTAL UTAMA === */
+    body.portal-modern-page .portal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: calc(100dvh - 28px);
+      margin: 0 auto;
+      background: var(--p-surface);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 22px;
+      box-shadow: var(--p-shadow-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      isolation: isolate;
+      transform: translateZ(0);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* === HEADER TERPADU: JUDUL + PANEL WAKTU === */
+    body.portal-modern-page .portal-hero {
+      flex-shrink: 0;
+      background: var(--p-hero-bg);
+      color: #ffffff;
+      padding: 15px 14px;
+      text-align: left;
+      border-bottom: 3px solid var(--p-accent);
+      display: grid;
+      grid-template-columns: minmax(0, 64%) minmax(0, 36%);
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .hero-brand-col {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    /* Logo topi wisuda diperbesar 30% (44px -> 58px, SVG 28px -> 36px) */
+    body.portal-modern-page .portal-hero-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(242, 193, 68, 0.62);
+      color: var(--p-accent-bright);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    body.portal-modern-page .portal-hero-icon svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .hero-title-group {
+      min-width: 0;
+    }
+
+    body.portal-modern-page .portal-hero h1 {
+      margin: 0 0 3px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    body.portal-modern-page .portal-hero p {
+      margin: 0;
+      font-size: 0.72rem;
+      color: rgba(235, 243, 255, 0.88);
+      line-height: 1.32;
+    }
+
+    /* === PANEL WAKTU TERGABUNG (TEKS WAKTU & TANGGAL RATA TENGAH) === */
+    .hero-clock-panel {
+      background: var(--p-clock-bg);
+      border: 2px solid var(--p-hero-clock-border);
+      border-radius: 14px;
+      padding: 8px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .hero-clock-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    body.portal-modern-page .clock-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(242, 193, 68, 0.5);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--p-accent-bright);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    body.portal-modern-page .clock-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    body.portal-modern-page .clock-icon-btn:active,
+    body.portal-modern-page .clock-icon-btn.tap-pulse {
+      transform: scale(0.9);
+    }
+
+    /* 1 Tombol Zona Waktu Multi-Fungsi (WIB -> WITA -> WIT) */
+    .tz-cycle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(242, 193, 68, 0.68);
+      background: rgba(242, 193, 68, 0.22);
+      color: #fde49b;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tz-cycle-btn:hover {
+      background: var(--p-accent-bright);
+      color: #0e1e38;
+    }
+
+    .tz-cycle-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tz-cycle-btn .clock-tz-badge {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
+    .hero-clock-readout {
+      width: 100%;
+      min-width: 0;
+      text-align: center;
+    }
+
+    body.portal-modern-page .clock-time {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-size: 0.98rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    body.portal-modern-page .clock-date {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-size: 0.63rem;
+      color: rgba(235, 243, 255, 0.88);
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tombol .tz-btn tersembunyi untuk kompatibilitas penuh dengan js/index.js */
+    .tz-switcher-hidden {
+      display: none !important;
+    }
+
+    /* === BODY FORM === */
+    body.portal-modern-page .portal-body {
+      flex: 1 1 auto;
+      padding: 20px 18px 22px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    body.portal-modern-page .portal-body::-webkit-scrollbar {
+      display: none;
+    }
+
+    body.portal-modern-page .form-group {
+      margin-bottom: 14px;
+    }
+
+    body.portal-modern-page .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--p-text);
+      margin-bottom: 7px;
+      letter-spacing: -0.01em;
+    }
+
+    body.portal-modern-page .form-hint {
+      font-size: 0.82rem;
+      color: var(--p-muted);
+      line-height: 1.45;
+      margin: 10px 0 16px;
+    }
+
+    body.portal-modern-page .form-hint strong {
+      color: var(--p-text);
+    }
+
+    /* === 6 KOTAK KODE AKSES (PROPORSIONAL, TIDAK TERLALU LEBAR) === */
+    body.portal-modern-page .code-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+      max-width: 312px;
+      margin: 12px auto 10px;
+    }
+
+    body.portal-modern-page .code-grid.code-shake {
+      animation: codeShake 0.36s ease;
+    }
+
+    @keyframes codeShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    body.portal-modern-page .code-char {
+      width: 100%;
+      height: 48px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--p-text);
+      background: var(--p-code-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 12px;
+      outline: none;
+      padding: 0;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    body.portal-modern-page .code-char:focus {
+      border-color: var(--p-accent);
+      background: var(--p-input-focus-bg);
+      box-shadow: 0 0 0 3px rgba(234, 179, 46, 0.24);
+    }
+
+    body.portal-modern-page .code-char.filled {
+      border-color: var(--p-primary-mid);
+      background: var(--p-code-filled-bg);
+    }
+
+    /* === INPUT & TOMBOL === */
+    body.portal-modern-page .input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--p-text);
+      background: var(--p-input-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    body.portal-modern-page .input::placeholder {
+      color: var(--p-muted);
+    }
+
+    body.portal-modern-page .input:focus {
+      border-color: var(--p-primary-light);
+      background: var(--p-input-focus-bg);
+      box-shadow: 0 0 0 3px rgba(47, 100, 186, 0.2);
+    }
+
+    body.portal-modern-page .toggle-pass-btn {
+      color: var(--p-muted);
+      width: 38px;
+      height: 38px;
+    }
+
+    body.portal-modern-page .toggle-pass-btn:hover {
+      background: var(--p-primary-soft);
+      color: var(--p-text);
+    }
+
+    body.portal-modern-page .btn {
+      min-height: 46px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: 12px;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    body.portal-modern-page .btn-primary {
+      background: linear-gradient(135deg, #143263 0%, #2456a6 100%);
+      color: #ffffff;
+      border: 1.5px solid #143263;
+      box-shadow: 0 8px 20px -8px rgba(20, 50, 99, 0.5);
+    }
+
+    body.portal-modern-page .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1b4280 0%, #2d67c4 100%);
+    }
+
+    body.portal-modern-page .btn-accent {
+      background: linear-gradient(135deg, #dfa518 0%, #f2c244 100%);
+      color: #101f3a;
+      border: 1.5px solid #cfa017;
+      box-shadow: 0 8px 20px -8px rgba(223, 165, 24, 0.45);
+    }
+
+    body.portal-modern-page .btn-accent:hover:not(:disabled) {
+      background: linear-gradient(135deg, #eab121 0%, #f7cb56 100%);
+    }
+
+    /* Tombol Kembali Berwarna (Slate-Indigo Solid) */
+    body.portal-modern-page .btn-back-colored {
+      background: linear-gradient(135deg, #4b5c77 0%, #33425b 100%);
+      color: #ffffff;
+      border: 1.5px solid #33425b;
+      box-shadow: 0 8px 18px -8px rgba(51, 66, 91, 0.48);
+    }
+
+    body.portal-modern-page .btn-back-colored:hover:not(:disabled) {
+      background: linear-gradient(135deg, #586b89 0%, #3d4f6c 100%);
+    }
+
+    /* Tombol Masuk Admin Berwarna (Royal Emerald-Teal / Biru Resmi) */
+    body.portal-modern-page .btn-admin-colored {
+      background: linear-gradient(135deg, #164e87 0%, #256eb8 100%);
+      color: #ffffff;
+      border: 1.5px solid #164e87;
+      box-shadow: 0 8px 18px -8px rgba(22, 78, 135, 0.5);
+    }
+
+    body.portal-modern-page .btn-admin-colored:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1c5ea1 0%, #2f7fd1 100%);
+    }
+
+    body.portal-modern-page .btn-outline {
+      background: var(--p-surface-alt);
+      color: var(--p-text);
+      border: 2px solid var(--p-panel-border);
+    }
+
+    body.portal-modern-page .btn-outline:hover:not(:disabled) {
+      background: var(--p-primary-soft);
+      border-color: var(--p-primary-light);
+    }
+
+    body.portal-modern-page .btn-sm {
+      min-height: 38px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+    }
+
+    /* Baris 2 Tombol Sebaris, Seukuran, Proporsional & Lebar Sama */
+    body.portal-modern-page .btn-row-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    body.portal-modern-page .btn-row-equal .btn {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding-left: 10px;
+      padding-right: 10px;
+      white-space: nowrap;
+    }
+
+    /* === ALERT === */
+    body.portal-modern-page .alert {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border-width: 2px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    body.portal-modern-page .alert-error {
+      background: var(--p-danger-bg);
+      color: var(--p-danger-text);
+      border-color: var(--p-danger-border);
+    }
+
+    body.portal-modern-page .alert-warning {
+      background: var(--p-warning-bg);
+      color: var(--p-warning-text);
+      border-color: var(--p-warning-border);
+    }
+
+    /* === PANEL SEKOLAH DI VIEW LOGIN === */
+    .login-school-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--p-surface-alt);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .login-school-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .login-school-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--p-text);
+      line-height: 1.25;
+    }
+
+    .login-school-meta {
+      font-size: 0.8rem;
+      color: var(--p-muted);
+      margin-top: 2px;
+    }
+
+    /* === TABS === */
+    body.portal-modern-page .segmented-tabs {
+      background: var(--p-tab-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    body.portal-modern-page .seg-tab {
+      min-height: 40px;
+      color: var(--p-text-secondary);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 9px;
+    }
+
+    body.portal-modern-page .seg-tab.active {
+      background: var(--p-tab-active-bg);
+      color: var(--p-text);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* === COUNTDOWN PANEL (STABIL TANPA KELAP-KELIP) === */
+    body.portal-modern-page .countdown-stage {
+      background: var(--p-cd-stage-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      isolation: isolate;
+      transform: translateZ(0);
+    }
+
+    body.portal-modern-page .countdown-stage,
+    body.portal-modern-page .countdown-stage *,
+    body.portal-modern-page .countdown-grid,
+    body.portal-modern-page .cd-box,
+    body.portal-modern-page .cd-num,
+    body.portal-modern-page .cd-label {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body.portal-modern-page .school-pill {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--p-primary-soft);
+      color: var(--p-primary);
+      border: 1.5px solid var(--p-panel-border-soft);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    body.portal-modern-page .countdown-school-name {
+      margin: 0 0 4px;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--p-text);
+      line-height: 1.25;
+    }
+
+    body.portal-modern-page .countdown-schedule-text {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--p-text-secondary);
+    }
+
+    body.portal-modern-page .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    body.portal-modern-page .cd-box {
+      background: var(--p-cd-box-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 13px;
+      padding: 12px 6px 10px;
+      text-align: center;
+      opacity: 1 !important;
+      contain: layout style;
+    }
+
+    body.portal-modern-page .cd-num {
+      display: block;
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--p-primary);
+      font-variant-numeric: tabular-nums !important;
+      font-feature-settings: "tnum" 1 !important;
+      opacity: 1 !important;
+    }
+
+    body.portal-modern-page .cd-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--p-muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    body.portal-modern-page .cd-note {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--p-muted);
+      line-height: 1.4;
+    }
+
+    /* === QUEUE & DEV PANEL === */
+    body.portal-modern-page .queue-box {
+      background: var(--p-surface-alt);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 16px;
+      padding: 22px 16px;
+    }
+
+    .queue-heading,
+    .dev-heading {
+      margin: 0 0 6px;
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: var(--p-text);
+    }
+
+    .queue-desc,
+    .dev-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--p-text-secondary);
+    }
+
+    .queue-subtext {
+      color: var(--p-muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    body.portal-modern-page .progress-track {
+      background: var(--p-tab-bg);
+      border: 1.5px solid var(--p-panel-border-soft);
+      height: 11px;
+    }
+
+    body.portal-modern-page .badge-gold {
+      background: rgba(234, 179, 46, 0.18);
+      color: var(--p-accent);
+      border: 1.5px solid rgba(234, 179, 46, 0.5);
+      padding: 5px 12px;
+      font-size: 0.78rem;
+    }
+
+    /* === DEMO HELPER POPOVER (TERSEMBUNYI AGAR HALAMAN LOGIN TANPA SCROLL) === */
+    .demo-fab-btn {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 80;
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 2px solid var(--p-fab-border);
+      background: var(--p-fab-bg);
+      color: var(--p-text);
+      box-shadow: var(--p-fab-shadow);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.16s ease, background-color 0.2s ease;
+    }
+
+    .demo-fab-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    body.portal-modern-page .demo-helper-popover {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 68px;
+      z-index: 85;
+      max-width: 520px;
+      background: var(--p-surface-solid);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      font-size: 0.82rem;
+      color: var(--p-text-secondary);
+      box-shadow: var(--p-shadow-card);
+    }
+
+    body.portal-modern-page .demo-helper-popover.hidden {
+      display: none !important;
+    }
+
+    .demo-popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--p-text);
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .demo-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid var(--p-panel-border);
+      background: var(--p-surface-alt);
+      color: var(--p-text);
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    body.portal-modern-page .demo-helper-popover strong {
+      color: var(--p-text);
+    }
+
+    body.portal-modern-page .demo-helper-popover code {
+      background: var(--p-primary-soft);
+      color: var(--p-text);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    body.portal-modern-page .demo-chip {
+      background: var(--p-surface-alt);
+      color: var(--p-text);
+      border: 1.5px solid var(--p-panel-border);
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    body.portal-modern-page .demo-chip:hover {
+      background: var(--p-primary-soft);
+      border-color: var(--p-accent);
+    }
+
+    /* === TOMBOL TEMA TERANG / GELAP (POJOK KANAN BAWAH, TETAP / FIXED TANPA SCROLL) === */
+    .theme-fab-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 80;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 2px solid var(--p-fab-border);
+      background: var(--p-fab-bg);
+      color: var(--p-fab-color);
+      box-shadow: var(--p-fab-shadow);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.18s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .theme-fab-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+    }
+
+    .theme-fab-btn:active {
+      transform: scale(0.94);
+    }
+
+    .theme-fab-btn .icon-sun,
+    .theme-fab-btn .icon-moon {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    html[data-theme="light"] .theme-fab-btn .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="light"] .theme-fab-btn .icon-moon {
+      display: block;
+    }
+
+    html[data-theme="dark"] .theme-fab-btn .icon-sun {
+      display: block;
+    }
+
+    html[data-theme="dark"] .theme-fab-btn .icon-moon {
+      display: none;
+    }
+
+    /* =========================================================================
+       TABLET (640px - 899px): MAKSIMALKAN LAYAR TANPA SCROLL
+       ========================================================================= */
+    @media (min-width: 640px) {
+      body.portal-modern-page .portal-shell {
+        padding: 20px 24px;
+      }
+
+      body.portal-modern-page .portal-card {
+        max-width: 720px;
+        max-height: calc(100dvh - 40px);
+        border-radius: 24px;
+      }
+
+      body.portal-modern-page .portal-hero {
+        grid-template-columns: minmax(0, 68%) minmax(0, 32%);
+        padding: 22px 26px;
+        gap: 16px;
+      }
+
+      /* Logo topi wisuda +30% (54px -> 70px, SVG -> 45px) */
+      body.portal-modern-page .portal-hero-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+      }
+
+      body.portal-modern-page .portal-hero-icon svg {
+        width: 45px;
+        height: 45px;
+      }
+
+      body.portal-modern-page .portal-hero h1 {
+        font-size: 1.42rem;
+      }
+
+      body.portal-modern-page .portal-hero p {
+        font-size: 0.9rem;
+      }
+
+      .hero-clock-panel {
+        padding: 11px 13px;
+      }
+
+      body.portal-modern-page .clock-time {
+        font-size: 1.28rem;
+      }
+
+      body.portal-modern-page .clock-date {
+        font-size: 0.76rem;
+      }
+
+      body.portal-modern-page .portal-body {
+        padding: 26px 32px 28px;
+      }
+
+      body.portal-modern-page .code-grid {
+        max-width: 390px;
+        gap: 10px;
+      }
+
+      body.portal-modern-page .code-char {
+        height: 60px;
+        font-size: 1.55rem;
+      }
+
+      body.portal-modern-page .btn-row-equal {
+        gap: 14px;
+      }
+    }
+
+    /* =========================================================================
+       LAPTOP / DESKTOP (>= 900px):
+       MAKSIMALKAN UKURAN LAYAR LAPTOP TANPA SCROLL & TETAP PROPORSIONAL
+       ========================================================================= */
+    @media (min-width: 900px) {
+      body.portal-modern-page .portal-shell {
+        padding: 24px 36px;
+      }
+
+      body.portal-modern-page .portal-card {
+        width: 100%;
+        max-width: 960px;
+        max-height: calc(100dvh - 48px);
+        border-radius: 28px;
+      }
+
+      body.portal-modern-page .portal-hero {
+        grid-template-columns: minmax(0, 68%) minmax(0, 32%);
+        padding: 26px 38px;
+        gap: 22px;
+      }
+
+      .hero-brand-col {
+        gap: 18px;
+      }
+
+      /* Logo topi wisuda +30% dari 72px -> 94px, SVG dari 38px -> 50px */
+      body.portal-modern-page .portal-hero-icon {
+        width: 94px;
+        height: 94px;
+        border-radius: 24px;
+      }
+
+      body.portal-modern-page .portal-hero-icon svg {
+        width: 50px;
+        height: 50px;
+      }
+
+      body.portal-modern-page .portal-hero h1 {
+        font-size: 1.98rem;
+        margin-bottom: 5px;
+      }
+
+      body.portal-modern-page .portal-hero p {
+        font-size: 1.06rem;
+      }
+
+      .hero-clock-panel {
+        padding: 13px 16px;
+        border-radius: 18px;
+        gap: 7px;
+      }
+
+      body.portal-modern-page .clock-icon-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+      }
+
+      body.portal-modern-page .clock-icon-btn svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .tz-cycle-btn {
+        min-height: 38px;
+        padding: 5px 13px;
+        font-size: 0.9rem;
+        gap: 6px;
+      }
+
+      body.portal-modern-page .clock-time {
+        font-size: 1.68rem;
+      }
+
+      body.portal-modern-page .clock-date {
+        font-size: 0.88rem;
+      }
+
+      body.portal-modern-page .portal-body {
+        padding: 32px 44px 34px;
+      }
+
+      body.portal-modern-page .form-group {
+        margin-bottom: 16px;
+      }
+
+      body.portal-modern-page .form-label {
+        font-size: 1.14rem;
+        margin-bottom: 8px;
+      }
+
+      body.portal-modern-page .form-hint {
+        font-size: 1rem;
+        margin: 12px 0 20px;
+      }
+
+      /* Kotak kode akses proporsional (tidak melebar penuh) */
+      body.portal-modern-page .code-grid {
+        max-width: 450px;
+        gap: 12px;
+        margin: 16px auto 12px;
+      }
+
+      body.portal-modern-page .code-char {
+        height: 72px;
+        font-size: 1.95rem;
+        border-radius: 16px;
+      }
+
+      body.portal-modern-page .input {
+        min-height: 54px;
+        padding: 12px 16px;
+        font-size: 1.08rem;
+        border-radius: 14px;
+      }
+
+      body.portal-modern-page .input-password-wrap .input {
+        padding-right: 54px;
+      }
+
+      body.portal-modern-page .toggle-pass-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 1.15rem;
+      }
+
+      body.portal-modern-page .btn {
+        min-height: 54px;
+        padding: 12px 22px;
+        font-size: 1.08rem;
+        border-radius: 14px;
+      }
+
+      body.portal-modern-page .btn-sm {
+        min-height: 44px;
+        padding: 9px 16px;
+        font-size: 0.94rem;
+      }
+
+      body.portal-modern-page .btn-row-equal {
+        gap: 16px;
+      }
+
+      body.portal-modern-page .alert {
+        padding: 13px 16px;
+        font-size: 0.98rem;
+        border-radius: 14px;
+        margin-bottom: 16px;
+      }
+
+      .login-school-box {
+        padding: 14px 18px;
+        gap: 15px;
+        border-radius: 16px;
+        margin-bottom: 16px;
+      }
+
+      .login-school-logo {
+        width: 58px;
+        height: 58px;
+      }
+
+      .login-school-name {
+        font-size: 1.22rem;
+      }
+
+      .login-school-meta {
+        font-size: 0.94rem;
+      }
+
+      body.portal-modern-page .segmented-tabs {
+        padding: 5px;
+        border-radius: 15px;
+        margin-bottom: 18px;
+      }
+
+      body.portal-modern-page .seg-tab {
+        min-height: 48px;
+        font-size: 1.05rem;
+        border-radius: 11px;
+      }
+
+      body.portal-modern-page .countdown-stage {
+        padding: 22px 24px;
+        border-radius: 18px;
+      }
+
+      body.portal-modern-page .school-pill {
+        padding: 6px 15px;
+        font-size: 0.9rem;
+      }
+
+      body.portal-modern-page .countdown-school-name {
+        font-size: 1.65rem;
+      }
+
+      body.portal-modern-page .countdown-schedule-text {
+        font-size: 1rem;
+        margin-bottom: 18px;
+      }
+
+      body.portal-modern-page .countdown-grid {
+        max-width: 640px;
+        margin-left: auto;
+        margin-right: auto;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      body.portal-modern-page .cd-box {
+        padding: 16px 10px 14px;
+        border-radius: 16px;
+      }
+
+      body.portal-modern-page .cd-num {
+        font-size: 2.4rem;
+      }
+
+      body.portal-modern-page .cd-label {
+        font-size: 0.88rem;
+      }
+
+      body.portal-modern-page .cd-note {
+        font-size: 0.92rem;
+      }
+
+      .queue-heading,
+      .dev-heading {
+        font-size: 1.48rem;
+      }
+
+      .queue-desc,
+      .dev-desc {
+        font-size: 1.02rem;
+      }
+
+      .queue-subtext {
+        font-size: 0.94rem;
+      }
+
+      .demo-fab-btn {
+        left: 24px;
+        bottom: 24px;
+        height: 46px;
+        padding: 0 16px;
+        font-size: 0.86rem;
+      }
+
+      body.portal-modern-page .demo-helper-popover {
+        left: 24px;
+        bottom: 80px;
+      }
+
+      .theme-fab-btn {
+        right: 24px;
+        bottom: 24px;
+        width: 54px;
+        height: 54px;
+      }
+
+      .theme-fab-btn .icon-sun,
+      .theme-fab-btn .icon-moon {
+        width: 25px;
+        height: 25px;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      body.portal-modern-page .portal-card {
+        max-width: 1020px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.portal-modern-page .code-grid.code-shake {
+        animation: none;
+      }
+      body.portal-modern-page * {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="portal-modern-page">
+  <main class="portal-shell">
+    <!-- Kartu Portal Terpadu: Header (Judul + Panel Waktu) & Panel Login -->
+    <section class="portal-card">
+      <header class="portal-hero">
+        <!-- Kolom Kiri: Ikon Topi Wisuda (+30%) & Judul -->
+        <div class="hero-brand-col">
+          <div class="portal-hero-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10L12 5 2 10l10 5 10-5z"></path>
+              <path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"></path>
+            </svg>
+          </div>
+          <div class="hero-title-group">
+            <h1>Pengumuman Kelulusan</h1>
+            <p>Multi-Sekolah (SD • SMP • SMA • SMK)</p>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Panel Waktu Realtime (Teks Waktu & Tanggal Rata Tengah) -->
+        <div class="hero-clock-panel" aria-label="Waktu Saat Ini">
+          <div class="hero-clock-top">
+            <button
+              type="button"
+              id="btn-secret-clock"
+              class="clock-icon-btn"
+              title="Waktu Server Realtime"
+              aria-label="Ikon Jam Realtime"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15.5 14"></polyline>
+              </svg>
+            </button>
+
+            <!-- 1 Tombol Multi-Fungsi Ganti Zona Waktu (WIB / WITA / WIT) -->
+            <button
+              type="button"
+              id="btn-tz-cycle"
+              class="tz-cycle-btn"
+              title="Klik untuk ganti zona waktu (WIB / WITA / WIT)"
+              aria-label="Ganti zona waktu Indonesia"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span id="rt-tz-label" class="clock-tz-badge">WIB</span>
+            </button>
+          </div>
+
+          <div class="hero-clock-readout">
+            <span id="rt-time" class="clock-time tabular">00:00:00</span>
+            <div id="rt-date" class="clock-date">Memuat tanggal...</div>
+          </div>
+
+          <!-- Tombol tersembunyi untuk menjaga kompatibilitas penuh dengan js/index.js -->
+          <div class="tz-switcher tz-switcher-hidden" aria-hidden="true">
+            <button type="button" class="tz-btn" data-tz="WIB">WIB</button>
+            <button type="button" class="tz-btn" data-tz="WITA">WITA</button>
+            <button type="button" class="tz-btn" data-tz="WIT">WIT</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="portal-body">
+        <!-- STEP 1: CEK KODE AKSES SEKOLAH (6 KARAKTER KAPITAL) -->
+        <div id="view-kode" class="view-panel active">
+          <div id="alert-kode" data-alert class="alert alert-error hidden"></div>
+
+          <form id="form-kode" autocomplete="off">
+            <label class="form-label" for="code-0" style="text-align:center;">
+              Masukkan Kode Akses Sekolah
+            </label>
+
+            <div id="code-grid-wrap" class="code-grid" aria-label="6 karakter kode akses sekolah">
+              <input id="code-0" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 1" required>
+              <input id="code-1" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 2" required>
+              <input id="code-2" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 3" required>
+              <input id="code-3" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 4" required>
+              <input id="code-4" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 5" required>
+              <input id="code-5" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 6" required>
+            </div>
+
+            <p class="form-hint" style="text-align:center;">
+              Contoh: <strong>SMAN01</strong>, <strong>SMPN02</strong>, <strong>SMKN03</strong>, atau <strong>SDN004</strong>.
+            </p>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              Cek Kode Sekolah →
+            </button>
+          </form>
+        </div>
+
+        <!-- STEP 2: COUNTDOWN JADWAL PENGUMUMAN (STABIL TANPA KELAP-KELIP) -->
+        <div id="view-countdown" class="view-panel">
+          <div class="countdown-stage">
+            <div id="cd-jenjang-badge" class="school-pill">SMA • TA 2025/2026</div>
+            <h2 id="cd-school-name" class="countdown-school-name">Nama Sekolah</h2>
+            <p id="cd-schedule-info" class="countdown-schedule-text">Dibuka pada: -</p>
+
+            <div class="countdown-grid tabular" aria-live="off">
+              <div class="cd-box">
+                <span id="cd-days" class="cd-num">00</span>
+                <span class="cd-label">Hari</span>
+              </div>
+              <div class="cd-box">
+                <span id="cd-hours" class="cd-num">00</span>
+                <span class="cd-label">Jam</span>
+              </div>
+              <div class="cd-box">
+                <span id="cd-mins" class="cd-num">00</span>
+                <span class="cd-label">Menit</span>
+              </div>
+              <div class="cd-box">
+                <span id="cd-secs" class="cd-num">00</span>
+                <span class="cd-label">Detik</span>
+              </div>
+            </div>
+
+            <p class="cd-note">
+              Halaman akan memuat otomatis melalui antrean sistem begitu waktu hitung mundur berakhir.
+            </p>
+          </div>
+
+          <!-- Tombol Kembali dan Masuk Admin Berwarna, Sebaris, Seukuran & Lebar Sama -->
+          <div class="btn-row-equal" style="margin-top:14px;">
+            <button type="button" id="btn-back-from-cd" class="btn btn-back-colored">
+              ← Kembali
+            </button>
+            <button type="button" id="btn-admin-from-cd" class="btn btn-admin-colored">
+              Masuk Admin →
+            </button>
+          </div>
+
+          <div style="margin-top:10px;">
+            <button type="button" id="btn-sim-5s" class="btn btn-accent btn-block btn-sm">
+              ⚡ Simulasi Sisa 5 Detik
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: LOADING ANTRIAN OTOMATIS (ANTI-DOWN TRAFIK PADAT) -->
+        <div id="view-queue" class="view-panel">
+          <div class="queue-box">
+            <div class="queue-spinner" aria-hidden="true"></div>
+            <h2 class="queue-heading">
+              Pengumuman Dibuka! Menyiapkan Akses...
+            </h2>
+            <p class="queue-desc">
+              Trafik sedang padat, Kamu berada dalam antrean dan tetap terhubung otomatis. Mohon tidak menutup halaman ini.
+            </p>
+            <div class="progress-track">
+              <div id="queue-progress-bar" class="progress-fill"></div>
+            </div>
+            <small id="queue-subtext" class="queue-subtext">
+              Menghubungkan ke gerbang login...
+            </small>
+          </div>
+        </div>
+
+        <!-- STEP 4: LOGIN SISWA (DEFAULT) & LOGIN ADMIN SEKOLAH -->
+        <div id="view-login" class="view-panel">
+          <div class="login-school-box">
+            <img id="login-school-logo" class="login-school-logo" src="" alt="Logo Sekolah">
+            <div style="min-width:0;">
+              <div id="login-school-name" class="login-school-name">Nama Sekolah</div>
+              <div id="login-school-meta" class="login-school-meta">Jenjang • Kode</div>
+            </div>
+          </div>
+
+          <div id="login-closed-warning" class="alert alert-warning hidden">
+            Masa akses pengumuman untuk siswa telah berakhir. Admin sekolah tetap dapat masuk melalui tab Login Admin.
+          </div>
+
+          <div id="alert-login" data-alert class="alert alert-error hidden"></div>
+
+          <div class="segmented-tabs" role="tablist">
+            <button type="button" id="tab-siswa" class="seg-tab active" role="tab">Login Siswa</button>
+            <button type="button" id="tab-admin" class="seg-tab" role="tab">Login Admin</button>
+          </div>
+
+          <!-- Form Siswa (Default) -->
+          <form id="form-login-siswa">
+            <div class="form-group">
+              <label class="form-label" for="siswa-nisn">Username Siswa</label>
+              <input id="siswa-nisn" class="input" type="text" placeholder="Contoh: 0081234561" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="siswa-token">Password</label>
+              <div class="input-password-wrap">
+                <input id="siswa-token" class="input" type="password" placeholder="Contoh: LULUS1" autocomplete="current-password" required>
+                <button type="button" class="toggle-pass-btn" data-toggle-pass="siswa-token" aria-label="Tampilkan token">👁</button>
+              </div>
+            </div>
+            <div class="btn-row-equal">
+              <button type="button" id="btn-back-from-login" class="btn btn-back-colored">← Kembali</button>
+              <button type="submit" id="btn-login-siswa" class="btn btn-primary">
+                Lihat Hasil →
+              </button>
+            </div>
+          </form>
+
+          <!-- Form Admin Sekolah -->
+          <form id="form-login-admin" class="hidden">
+            <div class="form-group">
+              <label class="form-label" for="admin-username">Username</label>
+              <input id="admin-username" class="input" type="text" placeholder="Contoh: admin_sman01" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-password">Password</label>
+              <div class="input-password-wrap">
+                <input id="admin-password" class="input" type="password" placeholder="Masukkan password admin" autocomplete="current-password" required>
+                <button type="button" class="toggle-pass-btn" data-toggle-pass="admin-password" aria-label="Tampilkan password">👁</button>
+              </div>
+            </div>
+            <div class="btn-row-equal">
+              <button type="button" class="btn btn-back-colored" onclick="document.getElementById('btn-back-from-login').click()">← Kembali</button>
+              <button type="submit" class="btn btn-admin-colored">
+                Masuk Admin →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- STEP DEV: LOGIN DEVELOPER (TERBUKA DARI 5x KLIK ICON JAM) -->
+        <div id="view-dev-login" class="view-panel">
+          <div style="text-align:center;margin-bottom:14px;">
+            <span class="badge badge-gold">Akses Khusus Developer</span>
+            <h2 class="dev-heading" style="margin-top:8px;">Login Panel Developer</h2>
+            <p class="dev-desc">Kelola akun sekolah multi-jenjang &amp; tahun ajaran.</p>
+          </div>
+
+          <div id="alert-dev" data-alert class="alert alert-error hidden"></div>
+
+          <form id="form-login-dev">
+            <div class="form-group">
+              <label class="form-label" for="dev-username">Username Developer</label>
+              <input id="dev-username" class="input" type="text" placeholder="dev" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dev-password">Password</label>
+              <div class="input-password-wrap">
+                <input id="dev-password" class="input" type="password" placeholder="dev123" required>
+                <button type="button" class="toggle-pass-btn" data-toggle-pass="dev-password" aria-label="Tampilkan password">👁</button>
+              </div>
+            </div>
+            <div class="btn-row-equal">
+              <button type="button" id="btn-back-from-dev" class="btn btn-back-colored">← Kembali</button>
+              <button type="submit" class="btn btn-primary">Masuk Dev →</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tombol Floating Panduan Demo (Pojok Kiri Bawah agar Halaman Login Tetap Tanpa Scroll) -->
+  <button
+    type="button"
+    id="btn-demo-toggle"
+    class="demo-fab-btn"
+    aria-expanded="false"
+    aria-controls="demo-helper-popover"
+    title="Panduan Cepat Uji Coba Data Dummy"
+  >
+    <span>Panduan Demo</span>
+  </button>
+
+  <aside id="demo-helper-popover" class="demo-helper-popover hidden" aria-label="Panduan Cepat Uji Coba Data Dummy">
+    <div class="demo-popover-header">
+      <span>Panduan Cepat Uji Coba Data Dummy</span>
+      <button type="button" id="btn-demo-close" class="demo-close-btn" aria-label="Tutup panduan">✕</button>
+    </div>
+    <div style="line-height:1.58;">
+      <div><strong>Klik kode di bawah untuk langsung uji:</strong></div>
+      <div class="demo-chip-list">
+        <button type="button" class="demo-chip" data-demo-code="SMAN01">SMAN01 (Sudah Buka)</button>
+        <button type="button" class="demo-chip" data-demo-code="SMPN02">SMPN02 (Countdown 18 dtk)</button>
+        <button type="button" class="demo-chip" data-demo-code="SMKN03">SMKN03 (Countdown 2 Hari)</button>
+        <button type="button" class="demo-chip" data-demo-code="SDN004">SDN004 (SD Buka)</button>
+      </div>
+      <ul style="margin:10px 0 10px;padding-left:18px;">
+        <li><strong>Siswa SMAN01 (LULUS):</strong> NISN <code>0081234561</code> / Token <code>LULUS1</code></li>
+        <li><strong>Siswa SMAN01 (TIDAK LULUS):</strong> NISN <code>0081234562</code> / Token <code>LULUS2</code></li>
+        <li><strong>Siswa SMPN02:</strong> NISN <code>0112233441</code> / Token <code>SMP001</code></li>
+        <li><strong>Admin Sekolah:</strong> <code>admin_sman01</code> / <code>admin123</code> (atau <code>admin_smpn02</code>)</li>
+        <li><strong>Akun Developer:</strong> Klik <strong>ikon jam 5x</strong> di panel waktu kanan atas → <code>dev</code> / <code>dev123</code></li>
+      </ul>
+      <button type="button" id="btn-reset-demo" class="btn btn-outline btn-sm">Reset Semua Data Dummy</button>
+    </div>
+  </aside>
+
+  <!-- Tombol Ganti Tema Terang / Gelap (Pojok Kanan Bawah, Fixed Tanpa Ikut Scroll) -->
+  <button
+    type="button"
+    id="btn-theme-toggle"
+    class="theme-fab-btn"
+    aria-label="Ganti tema terang atau gelap"
+    title="Ganti tema terang / gelap"
+  >
+    <!-- Ikon Bulan (tampil saat mode terang) -->
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+    <!-- Ikon Matahari (tampil saat mode gelap) -->
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </button>
+
+  <script src="js/config.js"></script>
+  <script src="js/net-queue.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/index.js"></script>
+  <script>
+    /* =========================================================================
+       Interaksi UI Tambahan (Ringan & 100% Kompatibel dengan js/index.js):
+       1. Toggle Tema Terang / Gelap (tersimpan otomatis di localStorage)
+       2. 1 Tombol Multi-Fungsi Ganti Zona Waktu (WIB -> WITA -> WIT -> WIB)
+       3. Reset semua 6 kotak kode & fokus ke kotak pertama saat kode akses salah
+       4. Popover Panduan Demo (tutup otomatis saat chip demo diklik)
+       ========================================================================= */
+    (function () {
+      "use strict";
+
+      /* --- 1. Tema Terang / Gelap --- */
+      var THEME_KEY = "pk_portal_theme_v1";
+      var rootEl = document.documentElement;
+      var themeBtn = document.getElementById("btn-theme-toggle");
+
+      function applyTheme(mode) {
+        var safeMode = mode === "dark" ? "dark" : "light";
+        rootEl.setAttribute("data-theme", safeMode);
+        if (themeBtn) {
+          themeBtn.setAttribute(
+            "aria-label",
+            safeMode === "dark" ? "Ubah ke tema terang" : "Ubah ke tema gelap"
+          );
+          themeBtn.setAttribute(
+            "title",
+            safeMode === "dark" ? "Mode Terang" : "Mode Gelap"
+          );
+        }
+        try {
+          localStorage.setItem(THEME_KEY, safeMode);
+        } catch (e) {}
+      }
+
+      try {
+        var savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === "dark" || savedTheme === "light") {
+          applyTheme(savedTheme);
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var next = rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          applyTheme(next);
+        });
+      }
+
+      /* --- 2, 3 & 4. Zona Waktu, Reset Kode Salah & Popover Demo --- */
+      document.addEventListener("DOMContentLoaded", function () {
+        var tzOrder = ["WIB", "WITA", "WIT"];
+        var tzCycleBtn = document.getElementById("btn-tz-cycle");
+        var tzLabel = document.getElementById("rt-tz-label");
+
+        if (tzCycleBtn && tzLabel) {
+          tzCycleBtn.addEventListener("click", function () {
+            var current = (tzLabel.textContent || "WIB").trim().toUpperCase();
+            var idx = tzOrder.indexOf(current);
+            var nextTZ = tzOrder[(idx + 1) % tzOrder.length];
+            var targetHiddenBtn = document.querySelector('.tz-btn[data-tz="' + nextTZ + '"]');
+            if (targetHiddenBtn) {
+              targetHiddenBtn.click();
+            } else {
+              tzLabel.textContent = nextTZ;
+            }
+          });
+        }
+
+        /* Popover Panduan Demo */
+        var demoToggleBtn = document.getElementById("btn-demo-toggle");
+        var demoCloseBtn = document.getElementById("btn-demo-close");
+        var demoPopover = document.getElementById("demo-helper-popover");
+
+        function setDemoOpen(open) {
+          if (!demoPopover || !demoToggleBtn) return;
+          demoPopover.classList.toggle("hidden", !open);
+          demoToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+
+        if (demoToggleBtn && demoPopover) {
+          demoToggleBtn.addEventListener("click", function () {
+            var isHidden = demoPopover.classList.contains("hidden");
+            setDemoOpen(isHidden);
+          });
+        }
+
+        if (demoCloseBtn) {
+          demoCloseBtn.addEventListener("click", function () {
+            setDemoOpen(false);
+          });
+        }
+
+        document.querySelectorAll("[data-demo-code]").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            setDemoOpen(false);
+          });
+        });
+
+        /* Reset 6 kotak kode akses & kembalikan kursor ke kotak pertama jika kode salah */
+        var alertKode = document.getElementById("alert-kode");
+        var formKode = document.getElementById("form-kode");
+        var codeGridWrap = document.getElementById("code-grid-wrap");
+        var codeInputs = Array.from(document.querySelectorAll(".code-char"));
+
+        function clearAndFocusFirstCode() {
+          codeInputs.forEach(function (inp) {
+            inp.value = "";
+            inp.classList.remove("filled");
+          });
+
+          if (codeGridWrap) {
+            codeGridWrap.classList.remove("code-shake");
+            void codeGridWrap.offsetWidth;
+            codeGridWrap.classList.add("code-shake");
+          }
+
+          requestAnimationFrame(function () {
+            if (codeInputs[0]) {
+              codeInputs[0].focus();
+            }
+          });
+        }
+
+        if (formKode && alertKode) {
+          formKode.addEventListener("submit", function () {
+            setTimeout(function () {
+              if (!alertKode.classList.contains("hidden") && alertKode.textContent.trim() !== "") {
+                clearAndFocusFirstCode();
+              }
+            }, 0);
+          });
+        }
+
+        if (alertKode && typeof MutationObserver !== "undefined") {
+          var obs = new MutationObserver(function () {
+            var isVisible = !alertKode.classList.contains("hidden") && alertKode.textContent.trim() !== "";
+            var hasAnyValue = codeInputs.some(function (inp) {
+              return inp.value.trim() !== "";
+            });
+            if (isVisible && hasAnyValue) {
+              clearAndFocusFirstCode();
+            }
+          });
+          obs.observe(alertKode, { attributes: true, attributeFilter: ["class"], childList: true });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

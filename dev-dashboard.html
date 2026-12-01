@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Developer — Pengumuman Kelulusan</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <div class="brand-badge">⚙</div>
+        <div>
+          <div class="brand-title">Panel Developer</div>
+          <div class="brand-sub">Manajemen Multi-Sekolah &amp; Tahun Ajaran</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-back-home" class="btn btn-ghost-light btn-sm">← Halaman Depan</button>
+        <button type="button" id="btn-logout" class="btn btn-accent btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Dashboard Developer</h1>
+        <p>Kelola akun sekolah SD/SMP/SMA/SMK, kode akses 6 karakter, dan tahun ajaran aktif.</p>
+      </div>
+      <button type="button" id="btn-add-sekolah" class="btn btn-primary">+ Tambah Sekolah</button>
+    </div>
+
+    <!-- Statistik -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Sekolah</div>
+        <div id="stat-total-sekolah" class="stat-val tabular">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Sekolah Aktif</div>
+        <div id="stat-aktif-sekolah" class="stat-val tabular">0</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-label">Tahun Ajaran Aktif</div>
+        <div id="stat-ta-aktif" class="stat-val" style="font-size:1.25rem;">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Siswa Terdaftar</div>
+        <div id="stat-total-siswa" class="stat-val tabular">0</div>
+      </div>
+    </section>
+
+    <!-- Daftar Sekolah -->
+    <section class="card">
+      <h2 class="card-title">Daftar Akun Sekolah</h2>
+      <p class="card-sub">Setiap sekolah terisolasi pada data dan pengaturan masing-masing.</p>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <input id="search-sekolah" class="input" type="search" placeholder="Cari nama sekolah, kode akses, atau NPSN...">
+        <select id="filter-jenjang" class="select">
+          <option value="">Semua Jenjang (SD/SMP/SMA/SMK)</option>
+          <option value="SD">SD</option>
+          <option value="SMP">SMP</option>
+          <option value="SMA">SMA</option>
+          <option value="SMK">SMK</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Sekolah</th>
+              <th>Jenjang</th>
+              <th>Kode Akses</th>
+              <th>Akun Admin</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="sekolah-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Manajemen Tahun Ajaran -->
+    <section class="card">
+      <h2 class="card-title">Manajemen Tahun Ajaran</h2>
+      <p class="card-sub">Tambahkan tahun ajaran baru setiap periode kelulusan tanpa menghapus arsip lama.</p>
+
+      <form id="form-ta" class="btn-row" style="margin-bottom:14px;">
+        <input id="ta-nama-input" class="input btn-grow" type="text" placeholder="Contoh: 2026/2027" required>
+        <button type="submit" class="btn btn-primary">+ Tambah Tahun Ajaran</button>
+      </form>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tahun Ajaran</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ta-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Tambah/Edit Sekolah -->
+  <div id="modal-sekolah" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="modal-sekolah-title" class="card-title" style="margin-bottom:14px;">Tambah Sekolah</h2>
+      <form id="form-sekolah">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="sch-nama">Nama Sekolah</label>
+            <input id="sch-nama" class="input" type="text" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sch-npsn">NPSN</label>
+            <input id="sch-npsn" class="input" type="text" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="sch-jenjang">Jenjang</label>
+            <select id="sch-jenjang" class="select">
+              <option value="SD">SD</option>
+              <option value="SMP">SMP</option>
+              <option value="SMA">SMA</option>
+              <option value="SMK">SMK</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sch-kode">Kode Akses (6 Huruf Kapital)</label>
+            <div class="btn-row" style="flex-wrap:nowrap;">
+              <input id="sch-kode" class="input" type="text" maxlength="6" style="text-transform:uppercase;font-weight:800;" required>
+              <button type="button" id="btn-gen-code" class="btn btn-outline btn-sm">Acak</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sch-alamat">Alamat Sekolah</label>
+          <input id="sch-alamat" class="input" type="text">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="sch-admin-user">Username Admin Sekolah</label>
+            <input id="sch-admin-user" class="input" type="text" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sch-admin-pass">Password Admin</label>
+            <input id="sch-admin-pass" class="input" type="text" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.88rem;font-weight:600;">
+            <input id="sch-aktif" type="checkbox" checked> Aktifkan portal sekolah ini
+          </label>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" id="btn-close-modal" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Sekolah</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/net-queue.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dev-dashboard.js"></script>
+</body>
+</html>
