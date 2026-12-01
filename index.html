@@ -128,12 +128,16 @@
     }
 
     html,
-    body.portal-modern-page {
+    body.portal-modern-page,
+    body.portal-modern-page.page-ready,
+    body.portal-modern-page.page-leaving {
       margin: 0;
       padding: 0;
+      min-height: 0 !important;
       height: 100%;
       height: 100dvh;
       overflow: hidden;
+      transform: none !important;
       font-family: var(--p-font);
       color: var(--p-text);
       background: var(--p-bg-gradient);
@@ -143,82 +147,85 @@
       transition: background 0.3s ease, color 0.25s ease;
     }
 
-    /* === TOMBOL "DAFTAR" TERKUNCI DI POJOK KANAN ATAS DENGAN ANIMASI KELAP-KELIP TERANG === */
-    @keyframes daftarBlinkGlow {
+    /* === TOMBOL "DAFTAR" POJOK KANAN ATAS — SETEMA TOMBOL CEK KODE SEKOLAH & KELAP-KELIP SOFT === */
+    @keyframes daftarSoftBlink {
       0%, 100% {
-        background: linear-gradient(135deg, #00e676 0%, #00c853 100%);
-        border-color: #ffffff;
-        box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.85), 0 8px 22px rgba(0, 200, 83, 0.55);
-        transform: scale(1);
+        background: linear-gradient(135deg, #143263 0%, #2456a6 100%);
+        border-color: rgba(255, 255, 255, 0.45);
+        box-shadow: 0 6px 16px -4px rgba(20, 50, 99, 0.48), 0 0 0 0 rgba(36, 86, 166, 0.32);
       }
       50% {
-        background: linear-gradient(135deg, #ffe600 0%, #ff9d00 100%);
-        border-color: #fffde7;
-        box-shadow: 0 0 0 8px rgba(255, 224, 0, 0), 0 0 24px rgba(255, 200, 0, 0.92);
-        transform: scale(1.045);
+        background: linear-gradient(135deg, #1c4485 0%, #2f69c4 100%);
+        border-color: rgba(255, 255, 255, 0.78);
+        box-shadow: 0 8px 20px -4px rgba(36, 86, 166, 0.56), 0 0 0 5px rgba(47, 105, 196, 0);
       }
-    }
-
-    @keyframes daftarIconPulse {
-      0%, 100% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.14) rotate(-6deg); }
     }
 
     .daftar-fab-btn {
       position: fixed;
-      top: calc(12px + env(safe-area-inset-top, 0px));
+      top: calc(14px + env(safe-area-inset-top, 0px));
       right: calc(14px + env(safe-area-inset-right, 0px));
       z-index: 95;
-      min-height: 44px;
-      padding: 0 16px;
+      min-height: 40px;
+      padding: 0 15px;
       border-radius: 999px;
-      border: 2.5px solid #ffffff;
-      color: #092014;
+      border: 1.5px solid rgba(255, 255, 255, 0.48);
+      background: linear-gradient(135deg, #143263 0%, #2456a6 100%);
+      color: #ffffff;
       font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 800;
+      font-size: 0.86rem;
+      font-weight: 700;
       letter-spacing: 0.015em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-      animation: daftarBlinkGlow 1.15s ease-in-out infinite;
-      will-change: transform;
+      animation: daftarSoftBlink 3s ease-in-out infinite;
+      transition: transform 0.18s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .daftar-fab-btn.hidden {
+      display: none !important;
+    }
+
+    html[data-theme="dark"] .daftar-fab-btn {
+      border-color: rgba(138, 180, 248, 0.55);
     }
 
     .daftar-fab-btn svg {
-      width: 19px;
-      height: 19px;
+      width: 17px;
+      height: 17px;
       flex-shrink: 0;
       display: block;
-      animation: daftarIconPulse 1.15s ease-in-out infinite;
+      color: #ffffff;
     }
 
     .daftar-fab-btn:hover {
       animation-play-state: paused;
-      background: linear-gradient(135deg, #ffe600 0%, #ff9d00 100%);
-      box-shadow: 0 10px 26px rgba(255, 179, 0, 0.65);
-      transform: translateY(-1px) scale(1.05);
+      background: linear-gradient(135deg, #1b4280 0%, #2d67c4 100%);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 9px 22px -4px rgba(20, 50, 99, 0.58);
+      transform: translateY(-1px);
     }
 
     .daftar-fab-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
     .daftar-fab-btn:focus-visible {
-      outline: 3px solid #ffffff;
+      outline: 3px solid var(--p-accent-bright);
       outline-offset: 2px;
     }
 
     /* === SHELL LAYOUT: TANPA SCROLL, PADDING AMAN DARI TOMBOL DAFTAR & NAVIGASI BAWAH HP === */
     body.portal-modern-page .portal-shell {
-      height: 100vh;
+      height: 100%;
       height: 100dvh;
       width: 100%;
       margin: 0 auto;
-      padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(68px + env(safe-area-inset-bottom, 0px));
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(64px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -1375,9 +1382,9 @@
       .daftar-fab-btn {
         top: 16px;
         right: 20px;
-        min-height: 46px;
+        min-height: 44px;
         padding: 0 18px;
-        font-size: 0.94rem;
+        font-size: 0.92rem;
       }
 
       body.portal-modern-page .portal-shell {
@@ -1475,9 +1482,9 @@
       .daftar-fab-btn {
         top: 18px;
         right: 24px;
-        min-height: 48px;
+        min-height: 46px;
         padding: 0 20px;
-        font-size: 0.98rem;
+        font-size: 0.95rem;
       }
 
       body.portal-modern-page .portal-shell {
@@ -1788,12 +1795,11 @@
 
     @media (prefers-reduced-motion: reduce) {
       .daftar-fab-btn,
-      .daftar-fab-btn svg,
       body.portal-modern-page .code-grid.code-shake {
         animation: none !important;
       }
       .daftar-fab-btn {
-        background: linear-gradient(135deg, #00e676 0%, #00c853 100%);
+        background: linear-gradient(135deg, #143263 0%, #2456a6 100%);
       }
       body.portal-modern-page * {
         transition: none !important;
@@ -1802,7 +1808,7 @@
   </style>
 </head>
 <body class="portal-modern-page">
-  <!-- Tombol "Daftar" Terkunci di Pojok Kanan Atas dengan Animasi Kelap-Kelip Warna Terang -->
+  <!-- Tombol "Daftar" Setema Cek Kode Sekolah dengan Animasi Kelap-Kelip Soft -->
   <button
     type="button"
     id="btn-open-daftar"
@@ -2745,12 +2751,45 @@
         var fallbackAlertTimer = null;
         var fallbackFadeTimer = null;
 
+        var daftarFabBtn = document.getElementById("btn-open-daftar");
+        var viewKodePanel = document.getElementById("view-kode");
+        var isSchoolCodeMatched = false;
+
+        function areAllCodeBoxesEmpty() {
+          return codeInputs.every(function (inp) {
+            return (inp.value || "").trim().length === 0;
+          });
+        }
+
+        function syncDaftarButtonVisibility() {
+          if (!daftarFabBtn) return;
+          var onKodeView = !viewKodePanel || viewKodePanel.classList.contains("active");
+
+          if (!onKodeView) {
+            isSchoolCodeMatched = true;
+            daftarFabBtn.classList.add("hidden");
+            var modalDaftarEl = document.getElementById("modal-daftar");
+            if (modalDaftarEl && !modalDaftarEl.classList.contains("hidden")) {
+              modalDaftarEl.classList.add("hidden");
+            }
+            return;
+          }
+
+          if (areAllCodeBoxesEmpty()) {
+            isSchoolCodeMatched = false;
+          }
+
+          daftarFabBtn.classList.toggle("hidden", isSchoolCodeMatched);
+        }
+
         function updateResetBtnVisibility() {
-          if (!resetKodeBtn) return;
           var hasAnyChar = codeInputs.some(function (inp) {
             return (inp.value || "").trim().length > 0;
           });
-          resetKodeBtn.classList.toggle("hidden", !hasAnyChar);
+          if (resetKodeBtn) {
+            resetKodeBtn.classList.toggle("hidden", !hasAnyChar);
+          }
+          syncDaftarButtonVisibility();
         }
 
         codeInputs.forEach(function (inp) {
@@ -2766,6 +2805,25 @@
             setDemoOpen(false);
             setTimeout(updateResetBtnVisibility, 30);
           });
+        });
+
+        /* Pantau perpindahan panel view (countdown / queue / login / kembali ke kode) */
+        if (typeof MutationObserver !== "undefined") {
+          var viewPanelObs = new MutationObserver(function () {
+            syncDaftarButtonVisibility();
+          });
+          document.querySelectorAll(".view-panel").forEach(function (panel) {
+            viewPanelObs.observe(panel, { attributes: true, attributeFilter: ["class"] });
+          });
+        }
+
+        ["btn-back-from-cd", "btn-back-from-login", "btn-back-from-dev", "btn-reset-demo"].forEach(function (btnId) {
+          var backEl = document.getElementById(btnId);
+          if (backEl) {
+            backEl.addEventListener("click", function () {
+              requestAnimationFrame(updateResetBtnVisibility);
+            });
+          }
         });
 
         /* Cek ulang setelah inisialisasi parameter URL / js/index.js */
