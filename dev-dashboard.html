@@ -188,7 +188,7 @@
             color: var(--text-dark);
             min-height: 100vh;
             display: block;
-            padding: 10px 16px 24px 16px;
+            padding: 10px 16px 60px 16px;
         }
 
         .container {
@@ -208,8 +208,8 @@
             width: 100%;
         }
 
-        @media (max-width: 600px) {
-            body { padding: 8px 8px 20px 8px; }
+        @media (max-width: 640px) {
+            body { padding: 8px 8px 56px 8px; }
             .card { padding: 12px 12px; border-radius: 14px; }
         }
 
@@ -412,6 +412,21 @@
             cursor: not-allowed;
         }
 
+        .form-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .form-card-hints {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         .inline-form {
             display: flex;
             flex-wrap: wrap;
@@ -433,6 +448,144 @@
         }
         @media (max-width: 900px) {
             .dev-form-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ==================== RESPONSIVE MOBILE VIEW: PANEL TAMBAH / EDIT SEKOLAH (RATA TENGAH & 3 BARIS PROPORSIONAL) ==================== */
+        @media (max-width: 640px) {
+            .hide-mobile {
+                display: none !important;
+            }
+
+            .form-card-header {
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+            }
+            .form-card-header h3 {
+                width: 100%;
+                text-align: center;
+            }
+            .form-card-hints {
+                justify-content: center;
+                width: 100%;
+            }
+
+            .inline-form {
+                display: grid !important;
+                grid-template-columns: repeat(24, minmax(0, 1fr)) !important;
+                gap: 8px 6px !important;
+                align-items: end !important;
+                padding: 10px 8px !important;
+            }
+
+            .inline-form > .form-group {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                margin-bottom: 0 !important;
+            }
+
+            .inline-form > .form-group > label {
+                text-align: center !important;
+                font-size: 0.74rem !important;
+                margin-bottom: 4px !important;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            /* Baris 1: Nama Sekolah, Tingkat (Jenjang), Tahun Ajaran */
+            .fg-school-name { grid-column: span 10; }
+            .fg-school-tingkat { grid-column: span 7; }
+            .fg-school-year { grid-column: span 7; }
+
+            .fg-school-name input {
+                text-align: center !important;
+                padding: 6px 6px !important;
+                font-size: 0.85rem !important;
+            }
+            .fg-school-tingkat select {
+                text-align: center !important;
+                text-align-last: center !important;
+                padding: 6px 20px 6px 6px !important;
+                font-size: 0.82rem !important;
+                background-position: right 6px center !important;
+                background-size: 13px !important;
+            }
+            .fg-school-year input {
+                text-align: center !important;
+                padding: 6px 4px !important;
+                font-size: 0.82rem !important;
+            }
+
+            /* Baris 2: Langganan & Jumlah Rombel */
+            .fg-school-plan { grid-column: span 12; }
+            .fg-school-rombel { grid-column: span 12; }
+
+            .fg-school-plan select {
+                text-align: center !important;
+                text-align-last: center !important;
+                padding: 6px 24px 6px 8px !important;
+                font-size: 0.86rem !important;
+                background-position: right 8px center !important;
+                background-size: 14px !important;
+            }
+            .fg-school-rombel .num-btn {
+                width: 26px !important;
+                min-width: 26px !important;
+            }
+
+            /* Baris 3: Token, Kode + Acak, dan Tombol-tombol Aksi */
+            .fg-school-token { grid-column: span 4; }
+            .fg-school-code { grid-column: span 10; }
+            .fg-school-actions {
+                grid-column: span 10;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: stretch !important;
+                gap: 4px !important;
+            }
+
+            .fg-school-token input {
+                padding: 6px 2px !important;
+                font-size: 0.86rem !important;
+                letter-spacing: 0.8px !important;
+            }
+
+            .fg-school-code > div {
+                gap: 4px !important;
+                width: 100% !important;
+            }
+            .fg-school-code input {
+                flex: 1 1 auto !important;
+                width: auto !important;
+                min-width: 0 !important;
+                padding: 6px 3px !important;
+                font-size: 0.84rem !important;
+                letter-spacing: 0.6px !important;
+            }
+            .fg-school-code button {
+                flex: 0 0 42px !important;
+                width: 42px !important;
+                min-width: 42px !important;
+                padding: 0 3px !important;
+                font-size: 0.78rem !important;
+            }
+
+            .fg-school-actions #btnOpenPasteModal {
+                flex: 0 0 34px !important;
+                width: 34px !important;
+                min-width: 34px !important;
+                padding: 0 !important;
+            }
+            .fg-school-actions #btnSaveSchool,
+            .fg-school-actions #btnCancelEdit {
+                flex: 1 1 0 !important;
+                width: auto !important;
+                min-width: 0 !important;
+                padding: 0 4px !important;
+                font-size: 0.78rem !important;
+            }
         }
 
         .rekap-box {
@@ -610,8 +763,8 @@
             display: flex;
             flex-direction: column;
         }
-        @media (max-width: 600px) {
-            .modal-card { padding: 16px; }
+        @media (max-width: 640px) {
+            .modal-card { padding: 14px; }
             .modal-card.modal-lg { max-height: 94vh; }
         }
         #confirmModal {
@@ -663,7 +816,7 @@
         [data-theme="dark"] .badge-free { background-color: #1e2d4a; color: #cbd8f0; border-color: #314972; }
         [data-theme="dark"] .badge-premium { background-color: #173466; color: #93c5fd; border-color: #2563eb; }
         [data-theme="dark"] .badge-active { background-color: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid #15803d; }
-        [data-theme="dark"] .badge-archive { background-color: rgba(35, 53, 84, 0.45); color: #93a7c6; border: 1px solid #314972; }
+        [data-theme="dark"] .badge-archive { background-color: rgba(35, 53, 84, 0.45); color: #93a7c6; border-color: #314972; }
 
         .badge-code {
             font-family: 'Courier New', Courier, monospace;
@@ -692,6 +845,44 @@
             background: var(--success-bg);
             color: var(--success-text);
             border: 1px solid var(--success-border);
+        }
+
+        /* Header Modal Kelola Periode */
+        .periode-modal-header {
+            margin-bottom: 14px;
+            padding-right: 28px;
+        }
+        .periode-modal-header h3 {
+            font-size: 1.18rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .periode-modal-header p {
+            color: var(--section-title-color);
+            font-weight: 700;
+            font-size: 0.96rem;
+            margin-top: 3px;
+        }
+
+        @media (max-width: 640px) {
+            .periode-modal-header {
+                padding: 0 26px;
+                text-align: center;
+            }
+            .periode-modal-header h3 {
+                justify-content: center;
+                text-align: center;
+                font-size: 1.05rem;
+            }
+            .periode-modal-header p {
+                text-align: center;
+                font-size: 0.9rem;
+            }
+            .periode-add-label {
+                text-align: center !important;
+            }
         }
 
         /* Kartu Tahun Ajaran & Jadwal di Modal Kelola Periode */
@@ -755,24 +946,49 @@
         }
         .year-edit-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px 10px;
         }
-        @media (max-width: 540px) {
-            .year-edit-grid {
-                grid-template-columns: 1fr;
-            }
+        .year-edit-field {
+            min-width: 0;
         }
         .year-edit-field label {
             font-size: 0.77rem;
             margin-bottom: 4px;
             color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .year-edit-field input,
         .year-edit-field select {
             height: 36px;
             font-size: 0.88rem;
             padding: 6px 10px;
+            min-width: 0;
+            width: 100%;
+            max-width: 100%;
+        }
+        @media (max-width: 640px) {
+            .year-card {
+                padding: 10px 10px;
+            }
+            .year-edit-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px 6px !important;
+            }
+            .year-edit-field label {
+                font-size: 0.73rem;
+            }
+            .year-edit-field input[type="datetime-local"] {
+                font-size: 0.75rem;
+                padding: 4px 5px;
+            }
+            .year-edit-field select {
+                font-size: 0.8rem;
+                padding: 4px 22px 4px 8px;
+                background-position: right 6px center;
+                background-size: 13px;
+            }
         }
         .year-edit-actions {
             display: flex;
@@ -1052,6 +1268,57 @@
         .paste-modal-actions button {
             flex: 1;
         }
+
+        /* ==================== 13. LOCKED REALTIME FOOTER (WARNA MENYALA) ==================== */
+        .locked-realtime-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 950;
+            background: linear-gradient(135deg, rgba(9, 20, 46, 0.96) 0%, rgba(18, 44, 92, 0.96) 50%, rgba(9, 20, 46, 0.96) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-top: 1px solid rgba(56, 189, 248, 0.42);
+            box-shadow: 0 -4px 18px rgba(2, 6, 16, 0.42);
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            user-select: none;
+        }
+        .footer-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #22d3ee;
+            box-shadow: 0 0 8px #22d3ee, 0 0 14px #06b6d4;
+            flex-shrink: 0;
+            animation: footerPulseGlow 1.6s ease-in-out infinite;
+        }
+        @keyframes footerPulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+        .footer-glow-datetime {
+            color: #38bdf8;
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.35px;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.85), 0 0 18px rgba(14, 165, 233, 0.55);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        @media (max-width: 400px) {
+            .footer-glow-datetime {
+                font-size: 0.78rem;
+                letter-spacing: 0.2px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1119,16 +1386,16 @@
         <div id="periodeModal" class="modal-overlay" onclick="handleOverlayClick(event, 'periodeModal')">
             <div class="modal-card modal-lg">
                 <button type="button" class="modal-close" onclick="closePeriodeModal()">&times;</button>
-                <div style="margin-bottom: 14px; padding-right: 28px;">
-                    <h3 style="font-size: 1.18rem; color: var(--text-dark); display: flex; align-items: center; gap: 8px;">
+                <div class="periode-modal-header">
+                    <h3>
                         <span>📅</span> <span>Kelola Periode &amp; Jadwal Pengumuman</span>
                     </h3>
-                    <p id="periodeSchoolTitle" style="color: var(--section-title-color); font-weight: 700; font-size: 0.96rem; margin-top: 3px;">-</p>
+                    <p id="periodeSchoolTitle">-</p>
                 </div>
 
                 <!-- Form Tambah Tahun Ajaran Baru (Default Jadwal Awal Jan 2026 - Akhir Jan 2026) -->
                 <div style="background: var(--panel-sub-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
-                    <label for="newAcademicYearInput" style="margin-bottom: 6px; color: var(--text-dark);">Tambah Tahun Ajaran Baru (Jadwal default: 01 Jan 2026 – 31 Jan 2026 WIB):</label>
+                    <label for="newAcademicYearInput" class="periode-add-label" style="margin-bottom: 6px; color: var(--text-dark);">Tambah Tahun Ajaran Baru<span class="hide-mobile"> (Jadwal default: 01 Jan 2026 – 31 Jan 2026 WIB)</span>:</label>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <input type="text" id="newAcademicYearInput" maxlength="9" placeholder="Contoh: 2027/2028" style="flex: 1 1 180px; font-weight: 700; letter-spacing: 1px; text-align: center;" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); tambahTahunAjaranSekolah(); }">
                         <button type="button" id="btnTambahTahunAjaran" class="btn-success" onclick="tambahTahunAjaranSekolah()" style="width: auto; min-width: 145px;">+ Tambah Periode</button>
@@ -1159,9 +1426,9 @@
 
             <!-- Form Registrasi / Edit Sekolah & Rekap (2 Kolom) -->
             <div id="devFormCard" class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                <div class="form-card-header">
                     <h3 id="formSchoolTitle" style="font-size: 1.08rem; margin: 0; color: var(--section-title-color);">✨ Registrasi Sekolah Baru</h3>
-                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div class="form-card-hints">
                         <span id="schoolDuplicateHint" style="font-size: 0.85rem; font-weight: 700; color: var(--danger);" class="hidden">⚠️ Nama sekolah sudah terdaftar!</span>
                         <span id="codeDuplicateHint" style="font-size: 0.85rem; font-weight: 700; color: var(--danger);" class="hidden">⚠️ Kode akses sudah dipakai sekolah lain!</span>
                     </div>
@@ -1172,14 +1439,13 @@
                     <div>
                         <input type="hidden" id="editSchoolId">
                         <div class="inline-form">
-                            <!-- Nama Sekolah: Otomatis Huruf Kapital, Auto-Pilih Jenjang & Validasi Duplikat Real-time -->
-                            <div class="form-group" style="flex: 1 1 220px;">
-                                <label for="schoolName">Nama Sekolah (Otomatis Kapital):</label>
+                            <!-- Baris 1 (Mobile): Nama Sekolah, Jenjang, Tahun Ajaran -->
+                            <div class="form-group fg-school-name" style="flex: 1 1 220px;">
+                                <label for="schoolName">Nama Sekolah<span class="hide-mobile"> (Otomatis Kapital)</span>:</label>
                                 <input type="text" id="schoolName" placeholder="CONTOH: SMPN 1 NUSANTARA" style="text-transform: uppercase; font-weight: 600;" oninput="handleSchoolNameInput(this)" required>
                             </div>
 
-                            <!-- Jenjang (Otomatis terpilih saat mengetik SD/SMP/SMA/SMK, tetap bisa diubah manual) -->
-                            <div class="form-group" style="width: 106px; flex: 0 0 auto;">
+                            <div class="form-group fg-school-tingkat" style="width: 106px; flex: 0 0 auto;">
                                 <label for="schoolTingkat">Jenjang:</label>
                                 <select id="schoolTingkat">
                                     <option value="SD/MI">SD/MI</option>
@@ -1188,14 +1454,13 @@
                                 </select>
                             </div>
 
-                            <!-- Periode / Tahun Ajaran (Aktif saat Registrasi Baru maupun Edit Sekolah) -->
-                            <div class="form-group" id="initialYearGroup" style="width: 120px; flex: 0 0 auto;">
+                            <div class="form-group fg-school-year" id="initialYearGroup" style="width: 120px; flex: 0 0 auto;">
                                 <label for="initialAcademicYear" id="initialYearLabel">Tahun Ajaran:</label>
                                 <input type="text" id="initialAcademicYear" maxlength="9" value="2026/2027" placeholder="2026/2027" style="text-align: center; font-weight: 700;">
                             </div>
 
-                            <!-- Langganan -->
-                            <div class="form-group" style="width: 112px; flex: 0 0 auto;">
+                            <!-- Baris 2 (Mobile): Langganan & Jml Rombel -->
+                            <div class="form-group fg-school-plan" style="width: 112px; flex: 0 0 auto;">
                                 <label for="isFree">Langganan:</label>
                                 <select id="isFree" onchange="toggleRombelLock()">
                                     <option value="true">Free</option>
@@ -1203,8 +1468,7 @@
                                 </select>
                             </div>
 
-                            <!-- Jml Rombel -->
-                            <div class="form-group" style="width: 96px; flex: 0 0 auto;">
+                            <div class="form-group fg-school-rombel" style="width: 96px; flex: 0 0 auto;">
                                 <label for="maxRombel">Jml Rombel:</label>
                                 <div class="num-wrapper">
                                     <button type="button" class="num-btn" id="btnRombelMin" onclick="adjustNumber('maxRombel', -1)">−</button>
@@ -1213,23 +1477,21 @@
                                 </div>
                             </div>
 
-                            <!-- Token Admin (Editable Manual: Wajib 4 Digit Angka) -->
-                            <div class="form-group" style="width: 92px; flex: 0 0 auto;">
-                                <label for="adminToken">Token (4 Digit):</label>
+                            <!-- Baris 3 (Mobile): Token, Kode + Acak, dan Tombol-tombol -->
+                            <div class="form-group fg-school-token" style="width: 92px; flex: 0 0 auto;">
+                                <label for="adminToken">Token<span class="hide-mobile"> (4 Digit)</span>:</label>
                                 <input type="text" id="adminToken" class="badge-code" maxlength="4" placeholder="0000" autocomplete="off" oninput="handleAdminTokenInput(this)" style="text-align: center; font-size: 0.98rem; padding: 6px 4px; color: var(--warning);">
                             </div>
 
-                            <!-- Kode Akses (Editable Manual: Otomatis Kapital, 6 Huruf Unik + Tombol Acak) -->
-                            <div class="form-group" style="width: 174px; flex: 0 0 auto;">
-                                <label for="accessCode">Kode (6 Huruf):</label>
+                            <div class="form-group fg-school-code" style="width: 174px; flex: 0 0 auto;">
+                                <label for="accessCode">Kode<span class="hide-mobile"> (6 Huruf)</span>:</label>
                                 <div style="display: flex; gap: 6px;">
                                     <input type="text" id="accessCode" class="badge-code" maxlength="6" placeholder="ABCDEF" autocomplete="off" oninput="handleAccessCodeInput(this)" style="width: 102px; text-align: center; font-size: 0.98rem; padding: 6px 4px; text-transform: uppercase;">
                                     <button type="button" onclick="generateCode()" class="btn-outline" style="width: 66px; padding: 0 6px;">Acak</button>
                                 </div>
                             </div>
 
-                            <!-- Tombol Icon Paste, Simpan & Batal -->
-                            <div class="form-group" style="flex: 0 0 auto; display: flex; gap: 6px;">
+                            <div class="form-group fg-school-actions" style="flex: 0 0 auto; display: flex; gap: 6px;">
                                 <button type="button" class="btn-outline" id="btnOpenPasteModal" onclick="openPasteRegisterModal()" title="Paste Data Pendaftaran Sekolah" aria-label="Paste Data Pendaftaran Sekolah" style="width: 40px; min-width: 40px; padding: 0;">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
@@ -1318,6 +1580,12 @@
 
     </div>
 
+    <!-- ==================== FOOTER TERKUNCI TANGGAL & WAKTU REALTIME ==================== -->
+    <footer class="locked-realtime-footer" aria-live="polite">
+        <span class="footer-live-dot" aria-hidden="true"></span>
+        <span id="realtimeFooterText" class="footer-glow-datetime">Memuat waktu...</span>
+    </footer>
+
     <script>
         /* ==================== 1. INISIALISASI SUPABASE & STATE GLOBAL ==================== */
         function resolveSupabaseClient() {
@@ -1400,6 +1668,41 @@
         let selectedIds = new Set();
         let pendingSaveData = null;
         let statusTimeoutMap = {};
+
+        /* ==================== REALTIME FOOTER TANGGAL & WAKTU ==================== */
+        function updateRealtimeFooter() {
+            const footerEl = document.getElementById('realtimeFooterText');
+            if (!footerEl) return;
+
+            const now = new Date();
+            const hariIndo = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const bulanIndo = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const pad = (n) => String(n).padStart(2, '0');
+
+            const hari = hariIndo[now.getDay()];
+            const tanggal = `${pad(now.getDate())} ${bulanIndo[now.getMonth()]} ${now.getFullYear()}`;
+            const waktu = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+            const offsetMinutes = -now.getTimezoneOffset();
+            let zonaLabel = 'WIB';
+            if (offsetMinutes === 480) zonaLabel = 'WITA';
+            else if (offsetMinutes === 540) zonaLabel = 'WIT';
+            else if (offsetMinutes !== 420) {
+                const sign = offsetMinutes >= 0 ? '+' : '-';
+                const absMin = Math.abs(offsetMinutes);
+                const h = Math.floor(absMin / 60);
+                const m = absMin % 60;
+                zonaLabel = m ? `UTC${sign}${h}:${pad(m)}` : `UTC${sign}${h}`;
+            }
+
+            footerEl.textContent = `${hari}, ${tanggal} • ${waktu} ${zonaLabel}`;
+        }
+
+        updateRealtimeFooter();
+        setInterval(updateRealtimeFooter, 1000);
 
         /* ==================== HELPER KONVERSI TANGGAL & WAKTU PENGUMUMAN ==================== */
         function normalizeZonaWaktu(zona) {
@@ -2381,11 +2684,11 @@
                         <div class="year-edit-panel">
                             <div class="year-edit-grid">
                                 <div class="year-edit-field">
-                                    <label for="editYearInput-${y.id}">Tahun Ajaran (YYYY/YYYY):</label>
+                                    <label for="editYearInput-${y.id}">Tahun Ajaran<span class="hide-mobile"> (YYYY/YYYY)</span>:</label>
                                     <input type="text" id="editYearInput-${y.id}" maxlength="9" value="${y.name}" placeholder="YYYY/YYYY" style="font-weight: 700; letter-spacing: 1px; text-align: center;" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); simpanEditTahunAjaran('${y.id}'); }">
                                 </div>
                                 <div class="year-edit-field">
-                                    <label for="editZonaInput-${y.id}">Zona Waktu Sekolah:</label>
+                                    <label for="editZonaInput-${y.id}">Zona Waktu<span class="hide-mobile"> Sekolah</span>:</label>
                                     <select id="editZonaInput-${y.id}">
                                         <option value="WIB" ${zona === 'WIB' ? 'selected' : ''}>WIB (UTC+7)</option>
                                         <option value="WITA" ${zona === 'WITA' ? 'selected' : ''}>WITA (UTC+8)</option>
@@ -2393,11 +2696,11 @@
                                     </select>
                                 </div>
                                 <div class="year-edit-field">
-                                    <label for="editBukaInput-${y.id}">Mulai Pengumuman (Tanggal &amp; Jam):</label>
+                                    <label for="editBukaInput-${y.id}">Mulai Pengumuman<span class="hide-mobile"> (Tanggal &amp; Jam)</span>:</label>
                                     <input type="datetime-local" id="editBukaInput-${y.id}" value="${bukaLocalVal}">
                                 </div>
                                 <div class="year-edit-field">
-                                    <label for="editTutupInput-${y.id}">Selesai Pengumuman (Tanggal &amp; Jam):</label>
+                                    <label for="editTutupInput-${y.id}">Selesai Pengumuman<span class="hide-mobile"> (Tanggal &amp; Jam)</span>:</label>
                                     <input type="datetime-local" id="editTutupInput-${y.id}" value="${tutupLocalVal}">
                                 </div>
                             </div>
