@@ -26,7 +26,7 @@
     try {
       sessionStorage.removeItem(SESSION_KEY);
     } catch (e) {}
-    if (global.NetQueue) {
+    if (global.NetQueue && typeof global.NetQueue.clearStudentCache === "function") {
       global.NetQueue.clearStudentCache();
     }
   }
@@ -53,20 +53,19 @@
     return session;
   }
 
-  // Aktifkan animasi masuk halaman yang halus
   document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(() => {
       document.body.classList.add("page-ready");
     });
   });
 
-  // Antisipasi tombol Back browser (bfcache) agar halaman tidak tetap transparan
   window.addEventListener("pageshow", () => {
     document.body.classList.remove("page-leaving");
     document.body.classList.add("page-ready");
   });
 
   global.AppAuth = {
+    SESSION_KEY,
     getSession,
     setSession,
     clearSession,

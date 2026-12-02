@@ -1,178 +1,3536 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel Developer — Pengumuman Kelulusan</title>
-  <link rel="stylesheet" href="css/base.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Developer — Pengumuman Kelulusan</title>
+    <!-- Library Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Konfigurasi & Helper Aplikasi Pengumuman Kelulusan -->
+    <script src="js/config.js"></script>
+    <script>
+        /* Jembatan Sinkronisasi Sesi Awal (Mencegah redirect prematur oleh js/auth.js) */
+        (function bridgeInitialDevSession() {
+            try {
+                const candidateKeys = [
+                    'pk_active_session_v1',
+                    'pk_session',
+                    'pk_dev_session',
+                    'devData',
+                    'kelulusan_session',
+                    'pengumuman_session',
+                    'nilai_pro_session',
+                    'user_session',
+                    'auth_session'
+                ];
+
+                let foundDev = null;
+
+                for (const key of candidateKeys) {
+                    const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
+                    if (!raw) continue;
+                    try {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && (parsed.role === 'dev' || parsed.isDev === true || parsed.user_role === 'dev')) {
+                            foundDev = parsed;
+                            break;
+                        }
+                    } catch (_) {}
+                }
+
+                // Cek juga token Supabase Auth di localStorage (sb-*-auth-token) jika sesi custom belum tertulis
+                if (!foundDev) {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+                            const rawSb = localStorage.getItem(k);
+                            if (!rawSb) continue;
+                            try {
+                                const parsedSb = JSON.parse(rawSb);
+                                const userObj = parsedSb?.user || parsedSb?.currentSession?.user;
+                                if (userObj && userObj.id) {
+                                    const metaRole = (userObj.user_metadata?.role || userObj.app_metadata?.role || '').toLowerCase();
+                                    if (metaRole === 'dev') {
+                                        foundDev = {
+                                            role: 'dev',
+                                            user_id: userObj.id,
+                                            email: userObj.email || '',
+                                            nama: userObj.user_metadata?.nama || userObj.user_metadata?.name || userObj.email || 'Developer'
+                                        };
+                                        break;
+                                    }
+                                }
+                            } catch (_) {}
+                        }
+                    }
+                }
+
+                if (foundDev) {
+                    const normalizedSession = JSON.stringify({
+                        role: 'dev',
+                        user_id: foundDev.user_id || foundDev.id || '',
+                        email: foundDev.email || '',
+                        nama: foundDev.nama || foundDev.name || foundDev.display_name || foundDev.email || 'Developer',
+                        timestamp: Date.now()
+                    });
+                    if (!sessionStorage.getItem('pk_active_session_v1')) {
+                        sessionStorage.setItem('pk_active_session_v1', normalizedSession);
+                    }
+                }
+            } catch (e) {
+                console.warn('Bridge sesi awal:', e);
+            }
+        })();
+    </script>
+    <script src="js/net-queue.js"></script>
+    <script src="js/auth.js"></script>
+
+    <style>
+        /* ==================== 1. VARIABEL TEMA & PALET WARNA (SELARAS HALAMAN LOGIN) ==================== */
+        :root {
+            --primary: #183b7a;
+            --primary-hover: #122d5e;
+            --accent-blue: #2563eb;
+            --secondary: #5a6d8c;
+            --success: #16a34a;
+            --success-hover: #15803d;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --warning: #d97706;
+
+            /* Palet Light Mode — Mengikuti Warna & Garis Halaman Login */
+            --bg-body: linear-gradient(135deg, #e4edfc 0%, #eff5ff 50%, #dce8fb 100%);
+            --bg-solid: #eef4fc;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --panel-sub-bg: #f6f9fe;
+            --border-color: #d3dfef;
+            --border-strong: #bccde4;
+            --text-dark: #0f1f3d;
+            --text-muted: #5a6d8c;
+            --row-selected: #e2edff;
+            --row-hover: #f1f6fe;
+            --row-even: #f9fbff;
+            --input-bg: #ffffff;
+
+            /* Header Light Mode — Royal Navy Gradient seperti Banner Login */
+            --header-bg: linear-gradient(135deg, #163163 0%, #1d4282 55%, #122852 100%);
+            --header-text: #ffffff;
+            --header-border: rgba(255, 255, 255, 0.16);
+
+            /* Judul Section */
+            --section-title-color: #183b7a;
+
+            /* Shadow Halus & Presisi seperti Kartu Login */
+            --card-shadow: 0 8px 24px rgba(15, 35, 75, 0.08), 0 1px 4px rgba(15, 35, 75, 0.04);
+            --modal-shadow: 0 14px 34px rgba(15, 35, 75, 0.22);
+
+            --info-bg: #eef5ff;
+            --info-border: #c5daf8;
+            --info-text: #183b7a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --success-text: #166534;
+            --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235a6d8c'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        }
+
+        /* Palet Dark Mode — Selaras Tema Gelap Halaman Login */
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent-blue: #60a5fa;
+            --secondary: #475569;
+
+            --bg-body: linear-gradient(135deg, #070d19 0%, #0d192e 50%, #091222 100%);
+            --bg-solid: #0f1b30;
+            --card-bg: rgba(16, 27, 48, 0.96);
+            --panel-sub-bg: rgba(10, 18, 34, 0.65);
+            --border-color: #233554;
+            --border-strong: #314972;
+            --text-dark: #f1f5fb;
+            --text-muted: #93a7c6;
+            --row-selected: #173466;
+            --row-hover: rgba(35, 53, 84, 0.65);
+            --row-even: rgba(10, 18, 34, 0.45);
+            --input-bg: #0b1426;
+
+            /* Header Dark Mode — Deep Royal Navy */
+            --header-bg: linear-gradient(135deg, #0e2042 0%, #163366 55%, #0b1936 100%);
+            --header-text: #ffffff;
+            --header-border: rgba(255, 255, 255, 0.14);
+
+            /* Judul Section Dark Mode */
+            --section-title-color: #60a5fa;
+
+            /* Shadow Dark Mode */
+            --card-shadow: 0 8px 24px rgba(2, 6, 16, 0.55), 0 1px 3px rgba(2, 6, 16, 0.4);
+            --modal-shadow: 0 14px 34px rgba(2, 6, 16, 0.78);
+
+            --info-bg: rgba(24, 59, 122, 0.35);
+            --info-border: #2563eb;
+            --info-text: #93c5fd;
+            --success-bg: rgba(20, 83, 45, 0.35);
+            --success-border: #15803d;
+            --success-text: #86efac;
+            --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2393a7c6'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        }
+
+        /* ==================== 2. RESET & LAYOUT GLOBAL ==================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background: var(--bg-body);
+            background-attachment: fixed;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: block;
+            padding: 10px 16px 24px 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ==================== 3. CARD & GARIS PANEL (MODEL HALAMAN LOGIN) ==================== */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            width: 100%;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 8px 8px 20px 8px; }
+            .card { padding: 12px 12px; border-radius: 14px; }
+        }
+
+        /* ==================== 4. STICKY / LOCKED HEADER DASHBOARD ==================== */
+        .dashboard-header {
+            position: sticky;
+            top: 8px;
+            z-index: 900;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            background: var(--header-bg);
+            color: var(--header-text);
+            padding: 11px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--header-border);
+            box-shadow: 0 8px 20px rgba(15, 35, 75, 0.22);
+        }
+        [data-theme="dark"] .dashboard-header {
+            box-shadow: 0 8px 22px rgba(2, 6, 16, 0.6);
+        }
+        .dashboard-header h2 {
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: -0.3px;
+            margin: 0;
+            color: #ffffff;
+        }
+        .dashboard-header p {
+            color: #cbd8f0;
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .header-theme-btn {
+            width: 36px;
+            min-width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            font-size: 1.1rem;
+            line-height: 1;
+            box-shadow: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.12s ease;
+        }
+        .header-theme-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+        .header-theme-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* ==================== 5. FORMS, INPUTS & VALIDASI ==================== */
+        .form-group { margin-bottom: 10px; position: relative; }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.81rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.94rem;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            background-color: var(--input-bg);
+            color: var(--text-dark);
+            height: 40px;
+        }
+        [data-theme="dark"] input[type="datetime-local"] {
+            color-scheme: dark;
+        }
+        [data-theme="light"] input[type="datetime-local"] {
+            color-scheme: light;
+        }
+        input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.72;
+        }
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(24, 59, 122, 0.14);
+        }
+        [data-theme="dark"] input:focus,
+        [data-theme="dark"] select:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+        }
+        input:read-only { opacity: 0.85; cursor: default; }
+        input.input-error {
+            border-color: var(--danger) !important;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2) !important;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: var(--select-arrow);
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+            padding-right: 32px;
+            cursor: pointer;
+        }
+
+        input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 5px;
+            background-color: var(--input-bg);
+            cursor: pointer;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        input[type="checkbox"]:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        input[type="checkbox"]:checked::after {
+            content: '✔';
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .num-wrapper {
+            display: flex;
+            align-items: center;
+            background-color: var(--input-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            height: 40px;
+            overflow: hidden;
+        }
+        .num-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(24, 59, 122, 0.14);
+        }
+        [data-theme="dark"] .num-wrapper:focus-within {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+        }
+        .num-wrapper input {
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            height: 100%;
+            padding: 0 4px;
+            width: 100%;
+            background: transparent;
+        }
+        .num-btn {
+            width: 28px !important;
+            min-width: 28px;
+            height: 100% !important;
+            background: var(--panel-sub-bg) !important;
+            color: var(--text-dark) !important;
+            border: none !important;
+            border-radius: 0 !important;
+            font-size: 1.05rem;
+            font-weight: bold;
+            padding: 0 !important;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: none !important;
+        }
+        .num-btn:hover:not(:disabled) {
+            background: var(--primary) !important;
+            color: #ffffff !important;
+        }
+        .num-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .inline-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: flex-end;
+            background: var(--panel-sub-bg);
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            height: 100%;
+        }
+        .inline-form .form-group { margin-bottom: 0; }
+
+        .dev-form-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 12px;
+            align-items: stretch;
+        }
+        @media (max-width: 900px) {
+            .dev-form-grid { grid-template-columns: 1fr; }
+        }
+
+        .rekap-box {
+            background: var(--panel-sub-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            height: 100%;
+        }
+        .rekap-row {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+            border-bottom: 1px dashed var(--border-strong);
+            padding-bottom: 4px;
+        }
+        .rekap-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .rekap-val { color: var(--primary); font-weight: 700; }
+        [data-theme="dark"] .rekap-val { color: #60a5fa; }
+
+        /* ==================== 6. BUTTONS ==================== */
+        button {
+            width: 100%;
+            padding: 0 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            height: 40px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 2px 6px rgba(15, 35, 75, 0.14);
+        }
+        button:hover:not(:disabled) { background-color: var(--primary-hover); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover:not(:disabled) { background-color: var(--success-hover); }
+        .btn-danger { background-color: var(--danger); width: auto; }
+        .btn-danger:hover:not(:disabled) { background-color: var(--danger-hover); }
+        .btn-secondary { background-color: var(--secondary); width: auto; color: white; }
+        .btn-secondary:hover:not(:disabled) { background-color: #465775; }
+        .btn-outline {
+            background-color: var(--input-bg);
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            width: auto;
+            box-shadow: 0 1px 2px rgba(15, 35, 75, 0.04);
+        }
+        .btn-outline:hover:not(:disabled) {
+            background-color: var(--row-hover);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        [data-theme="dark"] .btn-outline:hover:not(:disabled) {
+            color: #60a5fa;
+        }
+        .btn-periode {
+            background-color: var(--info-bg);
+            color: var(--primary);
+            border: 1px solid var(--info-border);
+            width: auto;
+            box-shadow: none;
+        }
+        [data-theme="dark"] .btn-periode {
+            color: #60a5fa;
+            border-color: rgba(59, 130, 246, 0.45);
+            background-color: rgba(37, 99, 235, 0.2);
+        }
+        .btn-periode:hover:not(:disabled) {
+            background-color: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .btn-sm { padding: 0 11px; font-size: 0.83rem; height: 34px; border-radius: 8px; }
+
+        /* ==================== 7. ACTION BAR & PAGINATION ==================== */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--panel-sub-bg);
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+        .action-group { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.88rem;
+        }
+        .pagination-controls { display: flex; gap: 8px; align-items: center; }
+
+        @media (max-width: 768px) {
+            .mobile-hide-select-btn {
+                display: none !important;
+            }
+        }
+
+        /* ==================== 8. TOAST NOTIFICATION ==================== */
+        .toast-notif {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            background: var(--danger);
+            color: white;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.32);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-10px);
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+        .toast-notif.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        .toast-notif.toast-success { background: var(--success); }
+
+        /* ==================== 9. MODALS ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(7, 13, 25, 0.72);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1100;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 22px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: var(--modal-shadow);
+            position: relative;
+        }
+        .modal-card.modal-lg {
+            max-width: 660px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+        }
+        @media (max-width: 600px) {
+            .modal-card { padding: 16px; }
+            .modal-card.modal-lg { max-height: 94vh; }
+        }
+        #confirmModal {
+            z-index: 1300;
+        }
+        #confirmModal .modal-card {
+            max-width: 490px;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: transparent;
+            border: 1px solid transparent;
+            font-size: 1.4rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            padding: 0;
+            box-shadow: none;
+        }
+        .modal-close:hover {
+            background: var(--row-hover);
+            border-color: var(--border-color);
+            color: var(--text-dark);
+        }
+
+        /* ==================== 10. BADGES, TABLES & KELOLA PERIODE (TAHUN AJARAN & JADWAL) ==================== */
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 16px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .badge-free { background-color: #e8effa; color: #3b4f70; border: 1px solid #cbd8ec; }
+        .badge-premium { background-color: #dbeafe; color: #183b7a; border: 1px solid #bfdbfe; }
+        .badge-active { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .badge-archive { background-color: #f1f5fb; color: #5a6d8c; border: 1px solid #d3dfef; }
+        [data-theme="dark"] .badge-free { background-color: #1e2d4a; color: #cbd8f0; border-color: #314972; }
+        [data-theme="dark"] .badge-premium { background-color: #173466; color: #93c5fd; border-color: #2563eb; }
+        [data-theme="dark"] .badge-active { background-color: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid #15803d; }
+        [data-theme="dark"] .badge-archive { background-color: rgba(35, 53, 84, 0.45); color: #93a7c6; border: 1px solid #314972; }
+
+        .badge-code {
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        [data-theme="dark"] .badge-code { color: #60a5fa; }
+        .badge-token {
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: var(--warning);
+            background: rgba(217, 119, 6, 0.12);
+            padding: 3px 7px;
+            border-radius: 6px;
+            border: 1px solid rgba(217, 119, 6, 0.3);
+        }
+        [data-theme="dark"] .badge-token { color: #fbbf24; }
+        .badge-periode-table {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid var(--success-border);
+        }
+
+        /* Kartu Tahun Ajaran & Jadwal di Modal Kelola Periode */
+        .periode-list-scroll {
+            overflow-y: auto;
+            padding-right: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 55vh;
+        }
+        .year-card {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            transition: border-color 0.15s ease;
+        }
+        .year-card.is-active-year {
+            border-color: var(--success);
+            background: var(--success-bg);
+            box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.2);
+        }
+        .year-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .year-schedule-summary {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: var(--panel-sub-bg);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.81rem;
+        }
+        .year-schedule-times {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            color: var(--text-dark);
+        }
+        .year-schedule-times span b {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .year-edit-panel {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-strong);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .year-edit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 10px;
+        }
+        @media (max-width: 540px) {
+            .year-edit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .year-edit-field label {
+            font-size: 0.77rem;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+        .year-edit-field input,
+        .year-edit-field select {
+            height: 36px;
+            font-size: 0.88rem;
+            padding: 6px 10px;
+        }
+        .year-edit-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .year-card-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .danger-alert-box {
+            background: rgba(220, 38, 38, 0.12);
+            border: 1.5px solid var(--danger);
+            border-radius: 11px;
+            padding: 14px;
+            margin: 12px 0;
+            text-align: left;
+            color: var(--text-dark);
+        }
+        [data-theme="dark"] .danger-alert-box {
+            background: rgba(220, 38, 38, 0.2);
+        }
+        .danger-alert-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--danger);
+            font-size: 0.98rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        [data-theme="dark"] .danger-alert-title {
+            color: #f87171;
+        }
+        .safe-info-box {
+            background: var(--info-bg);
+            border: 1px solid var(--info-border);
+            border-radius: 10px;
+            padding: 11px 13px;
+            margin: 12px 0;
+            text-align: left;
+            color: var(--info-text);
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+        .periode-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 10px 0 4px 0;
+            text-align: left;
+        }
+        @media (max-width: 420px) {
+            .periode-stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .periode-stat-item {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.86rem;
+        }
+        .periode-stat-item.has-data {
+            border-color: rgba(220, 38, 38, 0.65);
+        }
+        .periode-stat-label {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .periode-stat-value {
+            font-weight: 800;
+            font-size: 0.96rem;
+            color: var(--text-dark);
+        }
+        .periode-stat-item.has-data .periode-stat-value {
+            color: var(--danger);
+        }
+        [data-theme="dark"] .periode-stat-item.has-data .periode-stat-value {
+            color: #f87171;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            background: transparent;
+            color: var(--text-dark);
+        }
+        th, td {
+            padding: 6px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        th {
+            background-color: var(--panel-sub-bg);
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            user-select: none;
+        }
+        th:hover { background-color: var(--row-hover); color: var(--text-dark); }
+        tr:nth-child(even) { background-color: var(--row-even); }
+        tr:hover { background-color: var(--row-hover); }
+        tr.selected-row { background-color: var(--row-selected); }
+
+        /* Kunci Kolom Nama Sekolah (Kolom ke-3) saat Scroll Kanan/Kiri di Panel Daftar Sekolah Dev */
+        #dashboardDevSection .table-responsive th:nth-child(3),
+        #dashboardDevSection .table-responsive td:nth-child(3) {
+            position: sticky;
+            left: 0;
+            z-index: 4;
+            border-right: 1px solid var(--border-color);
+            box-shadow: 3px 0 6px -2px rgba(15, 35, 75, 0.12);
+        }
+        #dashboardDevSection .table-responsive th:nth-child(3) {
+            z-index: 5;
+            background-color: #0e192e;
+        }
+        [data-theme="light"] #dashboardDevSection .table-responsive th:nth-child(3) {
+            background-color: #f6f9fe;
+        }
+        #dashboardDevSection .table-responsive th:nth-child(3):hover {
+            background-color: #1b2c4a;
+        }
+        [data-theme="light"] #dashboardDevSection .table-responsive th:nth-child(3):hover {
+            background-color: #e9f1fd;
+        }
+        #dashboardDevSection .table-responsive td:nth-child(3) {
+            background-color: #101b30;
+        }
+        #dashboardDevSection .table-responsive tr:nth-child(even) td:nth-child(3) {
+            background-color: #0d1628;
+        }
+        #dashboardDevSection .table-responsive tr:hover td:nth-child(3) {
+            background-color: #1b2c4a;
+        }
+        #dashboardDevSection .table-responsive tr.selected-row td:nth-child(3) {
+            background-color: #173466;
+        }
+        [data-theme="light"] #dashboardDevSection .table-responsive td:nth-child(3) {
+            background-color: #ffffff;
+        }
+        [data-theme="light"] #dashboardDevSection .table-responsive tr:nth-child(even) td:nth-child(3) {
+            background-color: #f9fbff;
+        }
+        [data-theme="light"] #dashboardDevSection .table-responsive tr:hover td:nth-child(3) {
+            background-color: #f1f6fe;
+        }
+        [data-theme="light"] #dashboardDevSection .table-responsive tr.selected-row td:nth-child(3) {
+            background-color: #e2edff;
+        }
+
+        .sort-icon { display: inline-block; margin-left: 4px; color: var(--text-muted); font-size: 0.7rem; }
+
+        .hidden { display: none !important; }
+        .message { margin-top: 8px; text-align: center; font-weight: 600; font-size: 0.88rem; transition: opacity 0.3s; }
+        .message:empty { display: none; margin-top: 0; }
+
+        .delete-list {
+            max-height: 170px;
+            overflow-y: auto;
+            background: var(--input-bg);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+            margin: 10px 0;
+            font-size: 0.88rem;
+        }
+
+        /* ==================== 11. ICON COPY KODE AKSES (DEV) ==================== */
+        .access-code-cell {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-copy-school {
+            width: 28px;
+            min-width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 7px;
+            background: var(--info-bg);
+            color: var(--primary);
+            border: 1px solid var(--info-border);
+            box-shadow: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+        [data-theme="dark"] .btn-copy-school {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border-color: rgba(59, 130, 246, 0.38);
+        }
+        .btn-copy-school:hover {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+        .btn-copy-school:active {
+            transform: scale(0.92);
+        }
+        .btn-copy-school.copied {
+            background: var(--success) !important;
+            color: #ffffff !important;
+            border-color: var(--success) !important;
+        }
+
+        /* ==================== 12. MODAL PASTE DATA PENDAFTARAN (DASHBOARD DEV) ==================== */
+        #pasteRegisterModal {
+            z-index: 1250;
+        }
+        #pasteRegisterModal .modal-card {
+            max-width: 480px;
+        }
+        .paste-register-textarea {
+            width: 100%;
+            min-height: 126px;
+            max-height: 52vh;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            background-color: var(--input-bg);
+            color: var(--text-dark);
+            font-family: inherit;
+            font-size: 0.92rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            overflow-y: hidden;
+            resize: none;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .paste-register-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(24, 59, 122, 0.14);
+        }
+        [data-theme="dark"] .paste-register-textarea:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+        }
+        .paste-modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .paste-modal-actions button {
+            flex: 1;
+        }
+    </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-wrap">
-        <div class="brand-badge">⚙</div>
-        <div>
-          <div class="brand-title">Panel Developer</div>
-          <div class="brand-sub">Manajemen Multi-Sekolah &amp; Tahun Ajaran</div>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <button type="button" id="btn-back-home" class="btn btn-ghost-light btn-sm">← Halaman Depan</button>
-        <button type="button" id="btn-logout" class="btn btn-accent btn-sm">Logout</button>
-      </div>
-    </div>
-  </header>
 
-  <main class="container">
-    <div class="page-header">
-      <div>
-        <h1>Dashboard Developer</h1>
-        <p>Kelola akun sekolah SD/SMP/SMA/SMK, kode akses 6 karakter, dan tahun ajaran aktif.</p>
-      </div>
-      <button type="button" id="btn-add-sekolah" class="btn btn-primary">+ Tambah Sekolah</button>
+    <!-- ==================== NOTIFIKASI TOAST VALIDASI ==================== -->
+    <div id="toastNotif" class="toast-notif">
+        <span id="toastIcon">⚠️</span>
+        <span id="toastMsg">Peringatan Validasi!</span>
     </div>
 
-    <!-- Statistik -->
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Total Sekolah</div>
-        <div id="stat-total-sekolah" class="stat-val tabular">0</div>
-      </div>
-      <div class="stat-card green">
-        <div class="stat-label">Sekolah Aktif</div>
-        <div id="stat-aktif-sekolah" class="stat-val tabular">0</div>
-      </div>
-      <div class="stat-card gold">
-        <div class="stat-label">Tahun Ajaran Aktif</div>
-        <div id="stat-ta-aktif" class="stat-val" style="font-size:1.25rem;">-</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Total Siswa Terdaftar</div>
-        <div id="stat-total-siswa" class="stat-val tabular">0</div>
-      </div>
-    </section>
+    <div class="container">
 
-    <!-- Daftar Sekolah -->
-    <section class="card">
-      <h2 class="card-title">Daftar Akun Sekolah</h2>
-      <p class="card-sub">Setiap sekolah terisolasi pada data dan pengaturan masing-masing.</p>
-
-      <div class="grid-2" style="margin-bottom:14px;">
-        <input id="search-sekolah" class="input" type="search" placeholder="Cari nama sekolah, kode akses, atau NPSN...">
-        <select id="filter-jenjang" class="select">
-          <option value="">Semua Jenjang (SD/SMP/SMA/SMK)</option>
-          <option value="SD">SD</option>
-          <option value="SMP">SMP</option>
-          <option value="SMA">SMA</option>
-          <option value="SMK">SMK</option>
-        </select>
-      </div>
-
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Sekolah</th>
-              <th>Jenjang</th>
-              <th>Kode Akses</th>
-              <th>Akun Admin</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="sekolah-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Manajemen Tahun Ajaran -->
-    <section class="card">
-      <h2 class="card-title">Manajemen Tahun Ajaran</h2>
-      <p class="card-sub">Tambahkan tahun ajaran baru setiap periode kelulusan tanpa menghapus arsip lama.</p>
-
-      <form id="form-ta" class="btn-row" style="margin-bottom:14px;">
-        <input id="ta-nama-input" class="input btn-grow" type="text" placeholder="Contoh: 2026/2027" required>
-        <button type="submit" class="btn btn-primary">+ Tambah Tahun Ajaran</button>
-      </form>
-
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Tahun Ajaran</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="ta-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- Modal Tambah/Edit Sekolah -->
-  <div id="modal-sekolah" class="modal-backdrop">
-    <div class="modal-card">
-      <h2 id="modal-sekolah-title" class="card-title" style="margin-bottom:14px;">Tambah Sekolah</h2>
-      <form id="form-sekolah">
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="sch-nama">Nama Sekolah</label>
-            <input id="sch-nama" class="input" type="text" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="sch-npsn">NPSN</label>
-            <input id="sch-npsn" class="input" type="text" required>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="sch-jenjang">Jenjang</label>
-            <select id="sch-jenjang" class="select">
-              <option value="SD">SD</option>
-              <option value="SMP">SMP</option>
-              <option value="SMA">SMA</option>
-              <option value="SMK">SMK</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="sch-kode">Kode Akses (6 Huruf Kapital)</label>
-            <div class="btn-row" style="flex-wrap:nowrap;">
-              <input id="sch-kode" class="input" type="text" maxlength="6" style="text-transform:uppercase;font-weight:800;" required>
-              <button type="button" id="btn-gen-code" class="btn btn-outline btn-sm">Acak</button>
+        <!-- ==================== MODALS (KONFIRMASI, PASTE REGISTER, KELOLA PERIODE) ==================== -->
+        <!-- Modal Konfirmasi Umum / Hapus -->
+        <div id="confirmModal" class="modal-overlay" onclick="handleOverlayClick(event, 'confirmModal')">
+            <div class="modal-card">
+                <div style="text-align: center; margin-bottom: 16px;">
+                    <span style="font-size: 2.6rem;" id="confirmIcon">⚠️</span>
+                    <h3 style="margin-top: 8px; font-size: 1.15rem;" id="confirmTitle">Konfirmasi</h3>
+                    <div style="font-size: 0.92rem; color: var(--text-dark); margin-top: 10px; line-height: 1.45;" id="confirmMessage"></div>
+                </div>
+                <div class="form-group hidden" id="deleteConfirmGroup">
+                    <label id="deleteConfirmLabel" style="color: var(--danger); font-size: 0.84rem; white-space: normal; text-align: center;">Ketik "HAPUS" untuk konfirmasi permanen:</label>
+                    <input type="text" id="deleteConfirmInput" placeholder="HAPUS" autocomplete="off" oninput="checkDeleteInput()" onkeyup="checkDeleteInput()" style="border-color: var(--danger); text-align: center; font-weight: bold; letter-spacing: 1px;">
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 18px;">
+                    <button type="button" class="btn-outline" onclick="closeConfirmModal()" style="flex: 1;">Batal</button>
+                    <button type="button" class="btn-danger" id="confirmActionBtn" style="flex: 1;">Lanjutkan</button>
+                </div>
             </div>
-          </div>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="sch-alamat">Alamat Sekolah</label>
-          <input id="sch-alamat" class="input" type="text">
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="sch-admin-user">Username Admin Sekolah</label>
-            <input id="sch-admin-user" class="input" type="text" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="sch-admin-pass">Password Admin</label>
-            <input id="sch-admin-pass" class="input" type="text" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.88rem;font-weight:600;">
-            <input id="sch-aktif" type="checkbox" checked> Aktifkan portal sekolah ini
-          </label>
-        </div>
-        <div class="btn-row" style="justify-content:flex-end;">
-          <button type="button" id="btn-close-modal" class="btn btn-outline">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan Sekolah</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
-  <script src="js/config.js"></script>
-  <script src="js/net-queue.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/dev-dashboard.js"></script>
+        <!-- Modal Paste Data Pendaftaran Sekolah (Khusus Developer) -->
+        <div id="pasteRegisterModal" class="modal-overlay" onclick="handleOverlayClick(event, 'pasteRegisterModal')">
+            <div class="modal-card">
+                <button type="button" class="modal-close" onclick="closePasteRegisterModal()" title="Tutup">&times;</button>
+                <div style="margin-bottom: 12px; padding-right: 28px;">
+                    <h3 style="font-size: 1.12rem; color: var(--text-dark); display: flex; align-items: center; gap: 8px; margin: 0;">
+                        <span>📋</span> <span>Paste Data Pendaftaran</span>
+                    </h3>
+                    <p style="color: var(--text-muted); font-size: 0.84rem; margin-top: 4px;">
+                        Tempel teks pendaftaran untuk mengisi otomatis form sekolah baru.
+                    </p>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <textarea id="pasteRegisterTextarea" class="paste-register-textarea" rows="5" wrap="soft" placeholder="Pendaftaran Aplikasi Pengumuman Kelulusan&#10;Nama Sekolah = SD NEGERI 1 AWAN&#10;Tingkat = SD/MI&#10;Jumlah Rombel = 6&#10;Nama Pemesan = AMRULLOH" oninput="autoResizePasteTextarea(this)"></textarea>
+                </div>
+                <div id="pasteModalStatus" class="message" style="text-align: left;"></div>
+                <div class="paste-modal-actions">
+                    <button type="button" class="btn-outline" id="btnClipboardPaste" onclick="pasteFromClipboardToBox()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                        </svg>
+                        <span>Paste</span>
+                    </button>
+                    <button type="button" class="btn-success" id="btnProcessPasteNext" onclick="processPastedRegistrationText()">
+                        <span>Next</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Kelola Periode / Tahun Ajaran & Jadwal Pengumuman Per Sekolah (Khusus Developer) -->
+        <div id="periodeModal" class="modal-overlay" onclick="handleOverlayClick(event, 'periodeModal')">
+            <div class="modal-card modal-lg">
+                <button type="button" class="modal-close" onclick="closePeriodeModal()">&times;</button>
+                <div style="margin-bottom: 14px; padding-right: 28px;">
+                    <h3 style="font-size: 1.18rem; color: var(--text-dark); display: flex; align-items: center; gap: 8px;">
+                        <span>📅</span> <span>Kelola Periode &amp; Jadwal Pengumuman</span>
+                    </h3>
+                    <p id="periodeSchoolTitle" style="color: var(--section-title-color); font-weight: 700; font-size: 0.96rem; margin-top: 3px;">-</p>
+                </div>
+
+                <!-- Form Tambah Tahun Ajaran Baru (Default Jadwal Awal Jan 2026 - Akhir Jan 2026) -->
+                <div style="background: var(--panel-sub-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+                    <label for="newAcademicYearInput" style="margin-bottom: 6px; color: var(--text-dark);">Tambah Tahun Ajaran Baru (Jadwal default: 01 Jan 2026 – 31 Jan 2026 WIB):</label>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <input type="text" id="newAcademicYearInput" maxlength="9" placeholder="Contoh: 2027/2028" style="flex: 1 1 180px; font-weight: 700; letter-spacing: 1px; text-align: center;" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); tambahTahunAjaranSekolah(); }">
+                        <button type="button" id="btnTambahTahunAjaran" class="btn-success" onclick="tambahTahunAjaranSekolah()" style="width: auto; min-width: 145px;">+ Tambah Periode</button>
+                    </div>
+                    <div id="periodeStatus" class="message" style="text-align: left;"></div>
+                </div>
+
+                <!-- Daftar Tahun Ajaran & Jadwal Pengumuman Milik Sekolah -->
+                <div id="periodeListContainer" class="periode-list-scroll">
+                    <div style="text-align: center; padding: 24px; color: var(--text-muted);">Memuat data tahun ajaran...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== DASHBOARD DEVELOPER ==================== -->
+        <div id="dashboardDevSection">
+            <!-- Header Terkunci (Sticky) -->
+            <div class="dashboard-header">
+                <div>
+                    <h2>Dashboard Developer</h2>
+                    <p id="devWelcomeText">Kelola Infrastruktur Aplikasi Pengumuman Kelulusan</p>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="btn-danger" onclick="confirmLogout()" style="width: auto; height: 36px; padding: 0 14px;">Logout</button>
+                    <button type="button" class="header-theme-btn" onclick="toggleTheme()" id="btnThemeToggle" title="Ganti ke Mode Terang" aria-label="Ganti ke Mode Terang">☀️</button>
+                </div>
+            </div>
+
+            <!-- Form Registrasi / Edit Sekolah & Rekap (2 Kolom) -->
+            <div id="devFormCard" class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                    <h3 id="formSchoolTitle" style="font-size: 1.08rem; margin: 0; color: var(--section-title-color);">✨ Registrasi Sekolah Baru</h3>
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <span id="schoolDuplicateHint" style="font-size: 0.85rem; font-weight: 700; color: var(--danger);" class="hidden">⚠️ Nama sekolah sudah terdaftar!</span>
+                        <span id="codeDuplicateHint" style="font-size: 0.85rem; font-weight: 700; color: var(--danger);" class="hidden">⚠️ Kode akses sudah dipakai sekolah lain!</span>
+                    </div>
+                </div>
+
+                <div class="dev-form-grid">
+                    <!-- Kolom 1: Form Registrasi / Edit -->
+                    <div>
+                        <input type="hidden" id="editSchoolId">
+                        <div class="inline-form">
+                            <!-- Nama Sekolah: Otomatis Huruf Kapital, Auto-Pilih Jenjang & Validasi Duplikat Real-time -->
+                            <div class="form-group" style="flex: 1 1 220px;">
+                                <label for="schoolName">Nama Sekolah (Otomatis Kapital):</label>
+                                <input type="text" id="schoolName" placeholder="CONTOH: SMPN 1 NUSANTARA" style="text-transform: uppercase; font-weight: 600;" oninput="handleSchoolNameInput(this)" required>
+                            </div>
+
+                            <!-- Jenjang (Otomatis terpilih saat mengetik SD/SMP/SMA/SMK, tetap bisa diubah manual) -->
+                            <div class="form-group" style="width: 106px; flex: 0 0 auto;">
+                                <label for="schoolTingkat">Jenjang:</label>
+                                <select id="schoolTingkat">
+                                    <option value="SD/MI">SD/MI</option>
+                                    <option value="SMP/MTs" selected>SMP/MTs</option>
+                                    <option value="SMA/SMK">SMA/SMK</option>
+                                </select>
+                            </div>
+
+                            <!-- Periode / Tahun Ajaran (Aktif saat Registrasi Baru maupun Edit Sekolah) -->
+                            <div class="form-group" id="initialYearGroup" style="width: 120px; flex: 0 0 auto;">
+                                <label for="initialAcademicYear" id="initialYearLabel">Tahun Ajaran:</label>
+                                <input type="text" id="initialAcademicYear" maxlength="9" value="2026/2027" placeholder="2026/2027" style="text-align: center; font-weight: 700;">
+                            </div>
+
+                            <!-- Langganan -->
+                            <div class="form-group" style="width: 112px; flex: 0 0 auto;">
+                                <label for="isFree">Langganan:</label>
+                                <select id="isFree" onchange="toggleRombelLock()">
+                                    <option value="true">Free</option>
+                                    <option value="false">Premium</option>
+                                </select>
+                            </div>
+
+                            <!-- Jml Rombel -->
+                            <div class="form-group" style="width: 96px; flex: 0 0 auto;">
+                                <label for="maxRombel">Jml Rombel:</label>
+                                <div class="num-wrapper">
+                                    <button type="button" class="num-btn" id="btnRombelMin" onclick="adjustNumber('maxRombel', -1)">−</button>
+                                    <input type="text" id="maxRombel" value="1" oninput="validateNumericOnly(this)" style="text-align: center; font-weight: bold;">
+                                    <button type="button" class="num-btn" id="btnRombelPlus" onclick="adjustNumber('maxRombel', 1)">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Token Admin (Editable Manual: Wajib 4 Digit Angka) -->
+                            <div class="form-group" style="width: 92px; flex: 0 0 auto;">
+                                <label for="adminToken">Token (4 Digit):</label>
+                                <input type="text" id="adminToken" class="badge-code" maxlength="4" placeholder="0000" autocomplete="off" oninput="handleAdminTokenInput(this)" style="text-align: center; font-size: 0.98rem; padding: 6px 4px; color: var(--warning);">
+                            </div>
+
+                            <!-- Kode Akses (Editable Manual: Otomatis Kapital, 6 Huruf Unik + Tombol Acak) -->
+                            <div class="form-group" style="width: 174px; flex: 0 0 auto;">
+                                <label for="accessCode">Kode (6 Huruf):</label>
+                                <div style="display: flex; gap: 6px;">
+                                    <input type="text" id="accessCode" class="badge-code" maxlength="6" placeholder="ABCDEF" autocomplete="off" oninput="handleAccessCodeInput(this)" style="width: 102px; text-align: center; font-size: 0.98rem; padding: 6px 4px; text-transform: uppercase;">
+                                    <button type="button" onclick="generateCode()" class="btn-outline" style="width: 66px; padding: 0 6px;">Acak</button>
+                                </div>
+                            </div>
+
+                            <!-- Tombol Icon Paste, Simpan & Batal -->
+                            <div class="form-group" style="flex: 0 0 auto; display: flex; gap: 6px;">
+                                <button type="button" class="btn-outline" id="btnOpenPasteModal" onclick="openPasteRegisterModal()" title="Paste Data Pendaftaran Sekolah" aria-label="Paste Data Pendaftaran Sekolah" style="width: 40px; min-width: 40px; padding: 0;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                    </svg>
+                                </button>
+                                <button type="button" class="btn-success" id="btnSaveSchool" onclick="triggerSimpanSekolah()" style="width: auto; min-width: 92px;">Simpan</button>
+                                <button type="button" class="btn-secondary hidden" id="btnCancelEdit" onclick="resetFormSekolah()" style="width: auto; min-width: 72px;">Batal</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kolom 2: Rekap User -->
+                    <div class="rekap-box">
+                        <div class="rekap-row">Jumlah <span style="float: right;"><span class="rekap-val" id="rekTotal">0</span> / SD/MI <span class="rekap-val" id="rekSD">0</span> SMP/MTs <span class="rekap-val" id="rekSMP">0</span> SMA/SMK <span class="rekap-val" id="rekSMA">0</span></span></div>
+                        <div class="rekap-row">Tipe <span style="float: right;"><span class="rekap-val" id="rekFree">0</span> Free / <span class="rekap-val" id="rekPremium">0</span> Premium</span></div>
+                        <div class="rekap-row">Total Rombel <span style="float: right;"><span class="rekap-val" id="rekRombel">0</span> rombel</span></div>
+                    </div>
+                </div>
+                <div id="formStatus" class="message"></div>
+            </div>
+
+            <!-- Tabel Database Sekolah -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                    <h3 style="margin: 0; font-size: 1.06rem; color: var(--section-title-color);">Daftar Database Sekolah</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;" id="tableCountInfo">Memuat data...</p>
+                </div>
+
+                <!-- Action Bar 1 Baris -->
+                <div class="action-bar">
+                    <div class="action-group" style="flex: 1 1 auto;">
+                        <button type="button" class="btn-outline btn-sm mobile-hide-select-btn" onclick="selectAllVisible()">Pilih Semua</button>
+                        <button type="button" class="btn-outline btn-sm mobile-hide-select-btn" onclick="deselectAll()">Batal Pilih</button>
+                        <button type="button" class="btn-outline btn-sm mobile-hide-select-btn" onclick="invertSelection()">Balik Pilih</button>
+                        <button type="button" class="btn-outline btn-sm" onclick="loadDataSekolah()" title="Refresh Data">🔄 Refresh</button>
+                        <button type="button" class="btn-danger btn-sm" id="btnBulkDelete" onclick="triggerBulkDelete()" disabled>Hapus</button>
+                        <input type="text" id="searchSchoolTable" placeholder="🔍 Cari nama sekolah, kode, token, status..." oninput="triggerSearch()" style="flex: 1 1 220px; max-width: 340px; height: 34px; border-radius: 8px; padding: 0 12px; font-size: 0.88rem;">
+                    </div>
+                    <div class="action-group" style="flex: 0 0 auto;">
+                        <label for="itemsPerPage" style="margin: 0; font-size: 0.86rem;">Baris:</label>
+                        <select id="itemsPerPage" onchange="changeItemsPerPage()" style="width: 100px; height: 34px; padding: 0 26px 0 10px; font-size: 0.86rem; border-radius: 8px;">
+                            <option value="10">10 / hal</option>
+                            <option value="20">20 / hal</option>
+                            <option value="50">50 / hal</option>
+                            <option value="100">100 / hal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 38px; text-align: center;">
+                                    <input type="checkbox" id="checkAllPage" onchange="toggleSelectAllPage(this)">
+                                </th>
+                                <th style="width: 42px; text-align: center;">No</th>
+                                <th onclick="handleSort('name')">Nama Sekolah <span class="sort-icon" id="sort-name">↕️</span></th>
+                                <th onclick="handleSort('tingkat')" style="text-align: center;">Jenjang <span class="sort-icon" id="sort-tingkat">↕️</span></th>
+                                <th onclick="handleSort('access_code')" style="text-align: center;">Kode <span class="sort-icon" id="sort-access_code">↕️</span></th>
+                                <th onclick="handleSort('admin_token')" style="text-align: center;">Token <span class="sort-icon" id="sort-admin_token">↕️</span></th>
+                                <th onclick="handleSort('is_free')" style="text-align: center;">Tipe <span class="sort-icon" id="sort-is_free">↕️</span></th>
+                                <th onclick="handleSort('max_rombel')" style="text-align: center;">Rombel <span class="sort-icon" id="sort-max_rombel">↕️</span></th>
+                                <th onclick="handleSort('periode')" style="text-align: center;">Periode Aktif <span class="sort-icon" id="sort-periode">↕️</span></th>
+                                <th onclick="handleSort('status')" style="text-align: center;">Status <span class="sort-icon" id="sort-status">↕️</span></th>
+                                <th style="text-align: center; width: 155px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schoolTableBody">
+                            <tr><td colspan="11" style="text-align: center; padding: 24px; color: var(--text-muted);">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-container">
+                    <div id="pageInfo" style="font-weight: 600; color: var(--text-dark);">Hal 1 / 1</div>
+                    <div class="pagination-controls">
+                        <button type="button" class="btn-outline btn-sm" id="btnPrevPage" onclick="prevPage()" style="border-radius: 8px; padding: 0 12px;">← Prev</button>
+                        <button type="button" class="btn-outline btn-sm" id="btnNextPage" onclick="nextPage()" style="border-radius: 8px; padding: 0 12px;">Next →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ==================== 1. INISIALISASI SUPABASE & STATE GLOBAL ==================== */
+        function resolveSupabaseClient() {
+            if (window.AppConfig && typeof window.AppConfig.getSupabaseClient === 'function') {
+                const cfgClient = window.AppConfig.getSupabaseClient();
+                if (cfgClient) return cfgClient;
+            }
+            if (window.supabaseClient && window.supabaseClient.auth) return window.supabaseClient;
+            if (window.sb && window.sb.auth) {
+                window.supabaseClient = window.sb;
+                return window.supabaseClient;
+            }
+            if (typeof sb !== 'undefined' && sb && sb.auth) {
+                window.supabaseClient = sb;
+                return window.supabaseClient;
+            }
+
+            const cfg = window.APP_CONFIG || window.AppConfig || window.CONFIG || window.ENV || {};
+            const sbUrl =
+                (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '') ||
+                cfg.SUPABASE_URL ||
+                cfg.supabaseUrl ||
+                cfg.url ||
+                window.SUPABASE_URL ||
+                '';
+            const sbKey =
+                (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '') ||
+                (typeof SUPABASE_KEY !== 'undefined' ? SUPABASE_KEY : '') ||
+                cfg.SUPABASE_ANON_KEY ||
+                cfg.supabaseAnonKey ||
+                cfg.anonKey ||
+                cfg.key ||
+                window.SUPABASE_ANON_KEY ||
+                '';
+
+            if (typeof supabase !== 'undefined' && typeof supabase.createClient === 'function' && sbUrl && sbKey) {
+                window.supabaseClient = supabase.createClient(sbUrl, sbKey);
+                return window.supabaseClient;
+            }
+            return null;
+        }
+
+        var supabaseClient = resolveSupabaseClient();
+
+        // Konstanta Default Jadwal Pengumuman (Awal Januari 2026 - Akhir Januari 2026 WIB)
+        const DEFAULT_WAKTU_BUKA_ISO = '2026-01-01T00:00:00+07:00';
+        const DEFAULT_WAKTU_TUTUP_ISO = '2026-01-31T23:59:00+07:00';
+        const DEFAULT_ZONA_WAKTU = 'WIB';
+
+        const ZONE_OFFSET_STR = {
+            WIB: '+07:00',
+            WITA: '+08:00',
+            WIT: '+09:00'
+        };
+        const ZONE_OFFSET_MINUTES = {
+            WIB: 420,
+            WITA: 480,
+            WIT: 540
+        };
+
+        let allSchools = [];
+        let activePeriodeBySchool = {};
+        let managingSchoolId = null;
+        let managingSchoolYears = [];
+        let managingSchoolSettingsByYearId = {};
+        let editingYearId = null;
+        let confirmActionCb = null;
+        let requiredDeleteConfirmPhrase = 'HAPUS';
+        let pendingDeleteYearData = null;
+        let toastTimer = null;
+        let duplicateNotifCooldown = false;
+        let codeDuplicateNotifCooldown = false;
+
+        // State Tabel & Paginasi
+        let filteredSchools = [];
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let sortColumn = 'created_at';
+        let sortAsc = false;
+        let selectedIds = new Set();
+        let pendingSaveData = null;
+        let statusTimeoutMap = {};
+
+        /* ==================== HELPER KONVERSI TANGGAL & WAKTU PENGUMUMAN ==================== */
+        function normalizeZonaWaktu(zona) {
+            const z = String(zona || '').trim().toUpperCase();
+            return (z === 'WIB' || z === 'WITA' || z === 'WIT') ? z : DEFAULT_ZONA_WAKTU;
+        }
+
+        function isoToDatetimeLocalInZone(isoStr, zonaWaktu = 'WIB') {
+            if (!isoStr) return '';
+            const ms = Date.parse(isoStr);
+            if (isNaN(ms)) return '';
+            const zona = normalizeZonaWaktu(zonaWaktu);
+            const offsetMin = ZONE_OFFSET_MINUTES[zona] || 420;
+            const d = new Date(ms + offsetMin * 60000);
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+        }
+
+        function datetimeLocalInZoneToIso(localVal, zonaWaktu = 'WIB') {
+            const clean = String(localVal || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(clean)) return '';
+            const zona = normalizeZonaWaktu(zonaWaktu);
+            const offsetStr = ZONE_OFFSET_STR[zona] || '+07:00';
+            return `${clean}:00${offsetStr}`;
+        }
+
+        function formatScheduleDisplay(isoStr, zonaWaktu = 'WIB') {
+            if (!isoStr) return '-';
+            const ms = Date.parse(isoStr);
+            if (isNaN(ms)) return '-';
+            const zona = normalizeZonaWaktu(zonaWaktu);
+            const offsetMin = ZONE_OFFSET_MINUTES[zona] || 420;
+            const d = new Date(ms + offsetMin * 60000);
+            const bulanIndo = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const pad = (n) => String(n).padStart(2, '0');
+            const tgl = `${pad(d.getUTCDate())} ${bulanIndo[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+            const jam = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+            return `${tgl}, ${jam} ${zona}`;
+        }
+
+        function getScheduleStatusBadge(bukaIso, tutupIso) {
+            const nowMs = Date.now();
+            const bukaMs = Date.parse(bukaIso || DEFAULT_WAKTU_BUKA_ISO);
+            const tutupMs = Date.parse(tutupIso || DEFAULT_WAKTU_TUTUP_ISO);
+            if (!isNaN(bukaMs) && nowMs < bukaMs) {
+                return '<span class="badge badge-free" style="font-size:0.68rem;">⏳ Belum Buka</span>';
+            }
+            if (!isNaN(tutupMs) && nowMs > tutupMs) {
+                return '<span class="badge badge-archive" style="font-size:0.68rem;">🔒 Sudah Tutup</span>';
+            }
+            return '<span class="badge badge-active" style="font-size:0.68rem;">🟢 Sedang Buka</span>';
+        }
+
+        function getSchoolAnnouncementStatusInfo(schoolId) {
+            const pInfo = activePeriodeBySchool[schoolId];
+            if (!pInfo || !pInfo.yearName) {
+                return {
+                    code: 'unset',
+                    label: 'Belum diatur',
+                    order: 4,
+                    badgeHtml: '<span style="color:var(--text-muted); font-size:0.8rem;">-</span>',
+                    tooltip: 'Periode aktif belum diatur'
+                };
+            }
+
+            const zona = normalizeZonaWaktu(pInfo.zona_waktu || DEFAULT_ZONA_WAKTU);
+            const bukaIso = pInfo.waktu_buka || DEFAULT_WAKTU_BUKA_ISO;
+            const tutupIso = pInfo.waktu_tutup || DEFAULT_WAKTU_TUTUP_ISO;
+            const bukaDisplay = formatScheduleDisplay(bukaIso, zona);
+            const tutupDisplay = formatScheduleDisplay(tutupIso, zona);
+            const tooltip = `Mulai: ${bukaDisplay} | Selesai: ${tutupDisplay}`;
+
+            const nowMs = Date.now();
+            const bukaMs = Date.parse(bukaIso);
+            const tutupMs = Date.parse(tutupIso);
+
+            if (!isNaN(bukaMs) && nowMs < bukaMs) {
+                return {
+                    code: 'belum_buka',
+                    label: 'Belum Buka',
+                    order: 1,
+                    badgeHtml: `<span class="badge badge-free" style="font-size:0.72rem;" title="${tooltip}">⏳ Belum Buka</span>`,
+                    tooltip
+                };
+            }
+            if (!isNaN(tutupMs) && nowMs > tutupMs) {
+                return {
+                    code: 'sudah_tutup',
+                    label: 'Sudah Tutup',
+                    order: 3,
+                    badgeHtml: `<span class="badge badge-archive" style="font-size:0.72rem;" title="${tooltip}">🔒 Sudah Tutup</span>`,
+                    tooltip
+                };
+            }
+            return {
+                code: 'sedang_buka',
+                label: 'Sedang Buka',
+                order: 2,
+                badgeHtml: `<span class="badge badge-active" style="font-size:0.72rem;" title="${tooltip}">🟢 Sedang Buka</span>`,
+                tooltip
+            };
+        }
+
+        /* ==================== 2. EVENT LISTENER UNTUK TOMBOL ESC ==================== */
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") {
+                const confirmModal = document.getElementById('confirmModal');
+                if (confirmModal && confirmModal.classList.contains('active')) {
+                    closeConfirmModal();
+                    return;
+                }
+                const modals = document.querySelectorAll('.modal-overlay.active');
+                modals.forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+
+        function handleOverlayClick(event, modalId) {
+            if (event.target.id === modalId) {
+                document.getElementById(modalId).classList.remove('active');
+            }
+        }
+
+        /* ==================== 3. VALIDASI INPUT, DETEKSI JENJANG OTOMATIS & TOAST ==================== */
+        function showToast(msg, isSuccess = false) {
+            const toast = document.getElementById('toastNotif');
+            const iconEl = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.toggle('toast-success', !!isSuccess);
+            if (iconEl) iconEl.innerText = isSuccess ? '✅' : '⚠️';
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2200);
+        }
+
+        function showAutoMessage(elementId, msg, isError = false) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+
+            el.style.color = isError ? "var(--danger)" : "var(--primary)";
+            if (!isError && (msg.toLowerCase().includes('berhasil') || msg.toLowerCase().includes('valid') || msg.toLowerCase().includes('ditemukan') || msg.toLowerCase().includes('masuk') || msg.toLowerCase().includes('aktif'))) {
+                el.style.color = "var(--success)";
+            }
+
+            el.innerText = msg;
+            el.style.opacity = 1;
+
+            if (statusTimeoutMap[elementId]) clearTimeout(statusTimeoutMap[elementId]);
+
+            statusTimeoutMap[elementId] = setTimeout(() => {
+                el.style.opacity = 0;
+                setTimeout(() => el.innerText = "", 300);
+            }, 2600);
+        }
+
+        function validateNumericOnly(inputEl) {
+            const original = inputEl.value;
+            const cleaned = original.replace(/[^0-9]/g, '');
+            if (original !== cleaned) {
+                inputEl.value = cleaned;
+                showToast("Input ditolak! Kolom ini hanya menerima angka.");
+            }
+        }
+
+        function isValidAcademicYearFormat(yearStr) {
+            const regex = /^(\d{4})\/(\d{4})$/;
+            const match = yearStr.trim().match(regex);
+            if (!match) return false;
+            const y1 = parseInt(match[1], 10);
+            const y2 = parseInt(match[2], 10);
+            return y2 === y1 + 1;
+        }
+
+        function adjustNumber(inputId, delta) {
+            const input = document.getElementById(inputId);
+            if (!input || input.readOnly) return;
+            let val = parseInt(input.value, 10) || 0;
+            val += delta;
+            if (val < 1) val = 1;
+            input.value = val;
+        }
+
+        function detectJenjangFromSchoolName(rawName) {
+            const upper = String(rawName || '')
+                .toUpperCase()
+                .replace(/[^A-Z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if (!upper) return '';
+
+            if (/\b(SD|SDN|SDS|SDIT|SDIP|SDK|SDI|MI|MIN|MIS|MIT|SEKOLAH DASAR|MADRASAH IBTIDAIYAH)\b/.test(upper)) {
+                return 'SD/MI';
+            }
+            if (/\b(SMP|SMPN|SMPS|SMPIT|SMPI|SMPK|MTS|MTSN|MTSS|SEKOLAH MENENGAH PERTAMA|MADRASAH TSANAWIYAH)\b/.test(upper)) {
+                return 'SMP/MTs';
+            }
+            if (/\b(SMA|SMAN|SMAS|SMAIT|SMAK|SMK|SMKN|SMKS|SMKIT|MA|MAN|MAS|MAK|SEKOLAH MENENGAH ATAS|SEKOLAH MENENGAH KEJURUAN|MADRASAH ALIYAH)\b/.test(upper)) {
+                return 'SMA/SMK';
+            }
+            return '';
+        }
+
+        function isDuplicateSchoolName(namaInput, editId = '') {
+            const normalized = namaInput.trim().replace(/\s+/g, ' ').toUpperCase();
+            if (!normalized) return false;
+            return allSchools.some(s =>
+                s.id !== editId &&
+                (s.name || '').trim().replace(/\s+/g, ' ').toUpperCase() === normalized
+            );
+        }
+
+        function isDuplicateAccessCode(codeInput, editId = '') {
+            const normalized = (codeInput || '').trim().toUpperCase();
+            if (!normalized) return false;
+            return allSchools.some(s =>
+                s.id !== editId &&
+                (s.access_code || '').trim().toUpperCase() === normalized
+            );
+        }
+
+        function updateSaveSchoolButtonState() {
+            const editId = document.getElementById('editSchoolId')?.value || '';
+            const namaVal = document.getElementById('schoolName')?.value || '';
+            const codeVal = document.getElementById('accessCode')?.value || '';
+            const btnSave = document.getElementById('btnSaveSchool');
+            if (!btnSave) return;
+
+            const isNameDup = isDuplicateSchoolName(namaVal, editId);
+            const isCodeDup = codeVal.trim().length > 0 && isDuplicateAccessCode(codeVal, editId);
+            btnSave.disabled = (isNameDup || isCodeDup);
+        }
+
+        function handleSchoolNameInput(inputEl, skipAutoTingkat = false) {
+            const start = inputEl.selectionStart;
+            const end = inputEl.selectionEnd;
+            inputEl.value = inputEl.value.toUpperCase();
+            if (start !== null && end !== null) {
+                inputEl.setSelectionRange(start, end);
+            }
+
+            if (!skipAutoTingkat) {
+                const detectedTingkat = detectJenjangFromSchoolName(inputEl.value);
+                const tingkatSelect = document.getElementById('schoolTingkat');
+                if (detectedTingkat && tingkatSelect && tingkatSelect.value !== detectedTingkat) {
+                    tingkatSelect.value = detectedTingkat;
+                }
+            }
+
+            const editId = document.getElementById('editSchoolId').value;
+            const hintEl = document.getElementById('schoolDuplicateHint');
+
+            if (isDuplicateSchoolName(inputEl.value, editId)) {
+                inputEl.classList.add('input-error');
+                hintEl.classList.remove('hidden');
+                if (!duplicateNotifCooldown) {
+                    showToast("Nama sekolah sudah dipakai! Gunakan nama lain.");
+                    duplicateNotifCooldown = true;
+                    setTimeout(() => { duplicateNotifCooldown = false; }, 2800);
+                }
+            } else {
+                inputEl.classList.remove('input-error');
+                hintEl.classList.add('hidden');
+            }
+            updateSaveSchoolButtonState();
+        }
+
+        function handleAdminTokenInput(inputEl) {
+            const original = inputEl.value;
+            const cleaned = original.replace(/[^0-9]/g, '').slice(0, 4);
+            if (original !== cleaned) {
+                inputEl.value = cleaned;
+                showToast("Token Admin hanya menerima angka (4 digit)!");
+            }
+            if (cleaned.length === 4 || cleaned.length === 0) {
+                inputEl.classList.remove('input-error');
+            }
+        }
+
+        function handleAccessCodeInput(inputEl) {
+            const original = inputEl.value;
+            const upper = original.toUpperCase();
+            const cleaned = upper.replace(/[^A-Z]/g, '').slice(0, 6);
+
+            if (upper !== cleaned) {
+                inputEl.value = cleaned;
+                showToast("Kode Akses hanya boleh berisi 6 huruf kapital (A-Z)!");
+            } else if (original !== cleaned) {
+                const start = inputEl.selectionStart;
+                const end = inputEl.selectionEnd;
+                inputEl.value = cleaned;
+                if (start !== null && end !== null) {
+                    inputEl.setSelectionRange(start, end);
+                }
+            }
+
+            const editId = document.getElementById('editSchoolId').value;
+            const hintEl = document.getElementById('codeDuplicateHint');
+
+            if (cleaned.length > 0 && isDuplicateAccessCode(cleaned, editId)) {
+                inputEl.classList.add('input-error');
+                if (hintEl) hintEl.classList.remove('hidden');
+                if (!codeDuplicateNotifCooldown) {
+                    showToast("Kode akses sudah dipakai sekolah lain! Gunakan kode berbeda.");
+                    codeDuplicateNotifCooldown = true;
+                    setTimeout(() => { codeDuplicateNotifCooldown = false; }, 2800);
+                }
+            } else {
+                inputEl.classList.remove('input-error');
+                if (hintEl) hintEl.classList.add('hidden');
+            }
+            updateSaveSchoolButtonState();
+        }
+
+        /* ==================== 4. MANAJEMEN TEMA (LIGHT / DARK SELARAS LOGIN) ==================== */
+        function updateThemeBtnText(theme) {
+            const isDark = theme === 'dark';
+            const icon = isDark ? '☀️' : '🌙';
+            const ariaLabel = isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap';
+
+            const btnHeader = document.getElementById('btnThemeToggle');
+            if (btnHeader) {
+                btnHeader.innerHTML = icon;
+                btnHeader.title = ariaLabel;
+                btnHeader.setAttribute('aria-label', ariaLabel);
+            }
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const nextTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            htmlEl.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('pk_theme', nextTheme);
+            localStorage.setItem('pk_dev_theme', nextTheme);
+            updateThemeBtnText(nextTheme);
+        }
+
+        const savedTheme =
+            localStorage.getItem('pk_theme') ||
+            localStorage.getItem('pk_dev_theme') ||
+            localStorage.getItem('theme') ||
+            localStorage.getItem('np_theme');
+        if (savedTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            updateThemeBtnText('light');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            updateThemeBtnText('dark');
+        }
+
+        /* ==================== 5. SISTEM MODAL KONFIRMASI & LOGOUT ==================== */
+        function openConfirmModal(title, message, isDelete, callback, requiredPhrase = 'HAPUS') {
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmMessage').innerHTML = message;
+
+            const btn = document.getElementById('confirmActionBtn');
+            const delGroup = document.getElementById('deleteConfirmGroup');
+            const delInput = document.getElementById('deleteConfirmInput');
+            const delLabel = document.getElementById('deleteConfirmLabel');
+
+            requiredDeleteConfirmPhrase = requiredPhrase || 'HAPUS';
+
+            if (isDelete) {
+                document.getElementById('confirmTitle').style.color = "var(--danger)";
+                document.getElementById('confirmIcon').innerText = "🗑️";
+                btn.className = "btn-danger";
+                btn.innerText = "Hapus Permanen";
+                delGroup.classList.remove('hidden');
+                if (delLabel) {
+                    delLabel.innerHTML = `Ketik <strong>"${requiredDeleteConfirmPhrase}"</strong> (huruf kapital persis) untuk konfirmasi permanen:`;
+                }
+                delInput.placeholder = requiredDeleteConfirmPhrase;
+                delInput.value = '';
+                btn.disabled = true;
+                setTimeout(() => delInput.focus(), 80);
+            } else {
+                document.getElementById('confirmTitle').style.color = "var(--text-dark)";
+                document.getElementById('confirmIcon').innerText = "❓";
+                btn.className = "btn-success";
+                btn.innerText = "Lanjutkan";
+                delGroup.classList.add('hidden');
+                btn.disabled = false;
+            }
+            confirmActionCb = callback;
+            btn.onclick = () => { if (confirmActionCb) confirmActionCb(); };
+
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function checkDeleteInput() {
+            const val = document.getElementById('deleteConfirmInput').value;
+            document.getElementById('confirmActionBtn').disabled = (val !== requiredDeleteConfirmPhrase);
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+
+        function clearAllDevSessions() {
+            const keys = [
+                'pk_active_session_v1',
+                'pk_session',
+                'pk_dev_session',
+                'devLoggedIn',
+                'devData',
+                'nilai_pro_session',
+                'kelulusan_session',
+                'pengumuman_session',
+                'user_session',
+                'auth_session'
+            ];
+            keys.forEach(k => {
+                sessionStorage.removeItem(k);
+                localStorage.removeItem(k);
+            });
+        }
+
+        function confirmLogout() {
+            openConfirmModal("Logout", "Yakin ingin keluar dari Dashboard Developer?", false, async () => {
+                try {
+                    const client = resolveSupabaseClient();
+                    if (client && client.auth) {
+                        await client.auth.signOut();
+                    }
+                } catch (e) {
+                    // Abaikan error signOut jaringan dan tetap arahkan ke halaman login
+                }
+                clearAllDevSessions();
+                if (window.AppAuth && typeof window.AppAuth.logout === 'function') {
+                    window.AppAuth.logout('index.html');
+                } else {
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+
+        /* ==================== 6. VERIFIKASI SESI DEVELOPER (ANTI-MENTAL) ==================== */
+        function persistUnifiedDevSession(devName, extra = {}) {
+            const payload = {
+                role: 'dev',
+                nama: devName || 'Developer',
+                user_id: extra.user_id || '',
+                email: extra.email || '',
+                timestamp: Date.now()
+            };
+            try {
+                sessionStorage.setItem('pk_active_session_v1', JSON.stringify(payload));
+                if (window.AppAuth && typeof window.AppAuth.setSession === 'function') {
+                    window.AppAuth.setSession(payload);
+                }
+            } catch (_) {}
+        }
+
+        function findStoredDevSession() {
+            try {
+                const helperSess =
+                    window.AppAuth?.getSession?.() ||
+                    window.Auth?.getSession?.() ||
+                    window.AuthGuard?.getSession?.();
+                if (helperSess && String(helperSess.role || '').toLowerCase() === 'dev') {
+                    return helperSess;
+                }
+            } catch (_) {}
+
+            const knownKeys = [
+                'pk_active_session_v1',
+                'pk_session',
+                'pk_dev_session',
+                'devData',
+                'kelulusan_session',
+                'pengumuman_session',
+                'nilai_pro_session',
+                'user_session',
+                'auth_session'
+            ];
+            for (const k of knownKeys) {
+                const raw = sessionStorage.getItem(k) || localStorage.getItem(k);
+                if (!raw) continue;
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && (String(parsed.role || '').toLowerCase() === 'dev' || parsed.isDev === true || String(parsed.user_role || '').toLowerCase() === 'dev')) {
+                        return parsed;
+                    }
+                } catch (_) {}
+            }
+
+            const storages = [sessionStorage, localStorage];
+            for (const store of storages) {
+                for (let i = 0; i < store.length; i++) {
+                    const key = store.key(i);
+                    if (!key || key.startsWith('sb-')) continue;
+                    const val = store.getItem(key);
+                    if (!val || !val.startsWith('{')) continue;
+                    try {
+                        const obj = JSON.parse(val);
+                        if (obj && (String(obj.role || '').toLowerCase() === 'dev' || obj.isDev === true || String(obj.user_role || '').toLowerCase() === 'dev')) {
+                            return obj;
+                        }
+                    } catch (_) {}
+                }
+            }
+
+            return null;
+        }
+
+        async function getSupabaseAuthSessionWithRetry(client) {
+            if (!client || !client.auth) return null;
+
+            const { data } = await client.auth.getSession();
+            if (data?.session?.user) return data.session;
+
+            return await new Promise((resolve) => {
+                let settled = false;
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        if (sub?.subscription) sub.subscription.unsubscribe();
+                        resolve(null);
+                    }
+                }, 450);
+
+                const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
+                    if (!settled && session?.user) {
+                        settled = true;
+                        clearTimeout(timer);
+                        if (sub?.subscription) sub.subscription.unsubscribe();
+                        resolve(session);
+                    }
+                });
+            });
+        }
+
+        function activateDevDashboard(devName, extra = {}) {
+            persistUnifiedDevSession(devName, extra);
+            document.getElementById('devWelcomeText').innerText = `Halo, ${devName || 'Developer'}`;
+            resetFormSekolah();
+            loadDataSekolah();
+        }
+
+        async function cekSesiDeveloper() {
+            supabaseClient = resolveSupabaseClient();
+
+            try {
+                const storedDev = findStoredDevSession();
+                if (storedDev) {
+                    const devName = storedDev.nama || storedDev.name || storedDev.display_name || storedDev.email || 'Developer';
+                    activateDevDashboard(devName, storedDev);
+                    return;
+                }
+
+                if (supabaseClient && supabaseClient.auth) {
+                    const session = await getSupabaseAuthSessionWithRetry(supabaseClient);
+                    if (session && session.user) {
+                        const uid = session.user.id;
+                        const email = session.user.email || '';
+                        const metaRole = String(
+                            session.user.user_metadata?.role ||
+                            session.user.app_metadata?.role ||
+                            ''
+                        ).toLowerCase();
+
+                        if (metaRole === 'dev') {
+                            const devName = session.user.user_metadata?.nama || session.user.user_metadata?.name || email || 'Developer';
+                            activateDevDashboard(devName, { user_id: uid, email });
+                            return;
+                        }
+
+                        const resProfById = await supabaseClient
+                            .from('profiles')
+                            .select('*')
+                            .eq('id', uid)
+                            .maybeSingle();
+
+                        if (resProfById.data && String(resProfById.data.role || '').toLowerCase() === 'dev') {
+                            const devName = resProfById.data.nama || resProfById.data.name || email || 'Developer';
+                            activateDevDashboard(devName, { user_id: uid, email });
+                            return;
+                        }
+
+                        const resRole = await supabaseClient
+                            .from('user_roles')
+                            .select('*')
+                            .eq('user_id', uid)
+                            .maybeSingle();
+
+                        if (resRole.data && String(resRole.data.role || '').toLowerCase() === 'dev') {
+                            const devName = resRole.data.name || resRole.data.nama || email || 'Developer';
+                            activateDevDashboard(devName, { user_id: uid, email });
+                            return;
+                        }
+
+                        const detectedNonDevRole = String(
+                            resProfById.data?.role ||
+                            resRole.data?.role ||
+                            ''
+                        ).toLowerCase();
+
+                        if (!detectedNonDevRole && (resProfById.error || resRole.error)) {
+                            const devName = email || 'Developer';
+                            activateDevDashboard(devName, { user_id: uid, email });
+                            return;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn('Pemeriksaan sesi dev:', err);
+            }
+
+            showToast('Sesi Developer tidak ditemukan. Mengarahkan ke halaman login...');
+            setTimeout(() => {
+                if (window.AppAuth && typeof window.AppAuth.navigateTo === 'function') {
+                    window.AppAuth.navigateTo('index.html');
+                } else {
+                    window.location.href = 'index.html';
+                }
+            }, 650);
+        }
+
+        /* ==================== 7. FETCH DATA & ENGINE TABEL SEKOLAH ==================== */
+        function hitungRekap(data) {
+            let total = data.length;
+            let sd = 0, smp = 0, sma = 0;
+            let free = 0, premium = 0;
+            let totalRombel = 0;
+
+            data.forEach(s => {
+                if (s.tingkat === 'SD/MI' || s.tingkat === 'SD') sd++;
+                else if (s.tingkat === 'SMP/MTs' || s.tingkat === 'SMP') smp++;
+                else if (s.tingkat === 'SMA/SMK' || s.tingkat === 'SMA' || s.tingkat === 'SMK') sma++;
+
+                if (s.is_free) free++; else premium++;
+                totalRombel += (parseInt(s.max_rombel, 10) || 0);
+            });
+
+            document.getElementById('rekTotal').innerText = total;
+            document.getElementById('rekSD').innerText = sd;
+            document.getElementById('rekSMP').innerText = smp;
+            document.getElementById('rekSMA').innerText = sma;
+            document.getElementById('rekFree').innerText = free;
+            document.getElementById('rekPremium').innerText = premium;
+            document.getElementById('rekRombel').innerText = totalRombel;
+        }
+
+        async function loadDataSekolah() {
+            supabaseClient = resolveSupabaseClient();
+            const tbody = document.getElementById('schoolTableBody');
+            if (!supabaseClient) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 24px; color: var(--warning);">⚠️ Koneksi Supabase belum dikonfigurasi pada js/config.js.</td></tr>';
+                document.getElementById('tableCountInfo').innerText = 'Supabase belum aktif';
+                return;
+            }
+            tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 28px; color: var(--text-muted);">⏳ Mengambil data dari server...</td></tr>';
+
+            // Ambil data sekolah, tahun ajaran aktif, dan jadwal pengumuman secara paralel
+            const [resSchools, resYears, resSettings] = await Promise.all([
+                supabaseClient.from('schools').select('*'),
+                supabaseClient.from('academic_years').select('id, school_id, name').eq('is_active', true),
+                supabaseClient.from('announcement_settings').select('school_id, academic_year_id, waktu_buka, waktu_tutup, zona_waktu')
+            ]);
+
+            if (!resSchools.error && resSchools.data) {
+                allSchools = resSchools.data;
+
+                // Petakan tahun ajaran aktif & jadwal pengumuman per school_id
+                activePeriodeBySchool = {};
+                if (!resYears.error && resYears.data) {
+                    resYears.data.forEach(y => {
+                        if (!activePeriodeBySchool[y.school_id]) activePeriodeBySchool[y.school_id] = {};
+                        activePeriodeBySchool[y.school_id].yearId = y.id;
+                        activePeriodeBySchool[y.school_id].yearName = y.name;
+                    });
+                }
+                if (!resSettings.error && resSettings.data) {
+                    resSettings.data.forEach(st => {
+                        const pInfo = activePeriodeBySchool[st.school_id];
+                        if (pInfo && pInfo.yearId === st.academic_year_id) {
+                            pInfo.waktu_buka = st.waktu_buka;
+                            pInfo.waktu_tutup = st.waktu_tutup;
+                            pInfo.zona_waktu = st.zona_waktu;
+                        }
+                    });
+                }
+
+                hitungRekap(resSchools.data);
+
+                const schoolNameInput = document.getElementById('schoolName');
+                if (schoolNameInput && schoolNameInput.value.trim() !== '') {
+                    handleSchoolNameInput(schoolNameInput, true);
+                }
+                const accessCodeInput = document.getElementById('accessCode');
+                if (accessCodeInput && accessCodeInput.value.trim() !== '') {
+                    handleAccessCodeInput(accessCodeInput);
+                }
+                triggerSearch();
+            } else {
+                tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; padding: 20px; color: var(--danger);">Gagal memuat data: ${resSchools.error?.message || 'Unknown error'}</td></tr>`;
+            }
+        }
+
+        function triggerSearch() {
+            currentPage = 1;
+            renderTableSekolah();
+        }
+
+        function changeItemsPerPage() {
+            itemsPerPage = parseInt(document.getElementById('itemsPerPage').value, 10);
+            currentPage = 1;
+            renderTableSekolah();
+        }
+
+        function handleSort(col) {
+            if (sortColumn === col) sortAsc = !sortAsc;
+            else { sortColumn = col; sortAsc = true; }
+
+            document.querySelectorAll('.sort-icon').forEach(el => el.innerText = '↕️');
+            const sortEl = document.getElementById(`sort-${col}`);
+            if (sortEl) sortEl.innerText = sortAsc ? '🔼' : '🔽';
+            renderTableSekolah();
+        }
+
+        function renderTableSekolah() {
+            const filterTxt = document.getElementById('searchSchoolTable').value.toLowerCase();
+            filteredSchools = allSchools.filter(s => {
+                const pName = (activePeriodeBySchool[s.id]?.yearName || '').toLowerCase();
+                const sLabel = getSchoolAnnouncementStatusInfo(s.id).label.toLowerCase();
+                return (
+                    (s.name || '').toLowerCase().includes(filterTxt) ||
+                    (s.tingkat || '').toLowerCase().includes(filterTxt) ||
+                    (s.access_code && s.access_code.toLowerCase().includes(filterTxt)) ||
+                    (s.admin_token && s.admin_token.toLowerCase().includes(filterTxt)) ||
+                    pName.includes(filterTxt) ||
+                    sLabel.includes(filterTxt)
+                );
+            });
+
+            filteredSchools.sort((a, b) => {
+                if (sortColumn === 'periode') {
+                    const perA = (activePeriodeBySchool[a.id]?.yearName || '').trim();
+                    const perB = (activePeriodeBySchool[b.id]?.yearName || '').trim();
+
+                    if (!perA && !perB) return (a.name || '').localeCompare(b.name || '');
+                    if (!perA) return 1;
+                    if (!perB) return -1;
+
+                    if (perA !== perB) {
+                        return sortAsc ? perA.localeCompare(perB) : perB.localeCompare(perA);
+                    }
+                    return (a.name || '').localeCompare(b.name || '');
+                }
+
+                if (sortColumn === 'status') {
+                    const stA = getSchoolAnnouncementStatusInfo(a.id);
+                    const stB = getSchoolAnnouncementStatusInfo(b.id);
+
+                    if (stA.code === 'unset' && stB.code === 'unset') return (a.name || '').localeCompare(b.name || '');
+                    if (stA.code === 'unset') return 1;
+                    if (stB.code === 'unset') return -1;
+
+                    if (stA.order !== stB.order) {
+                        return sortAsc ? (stA.order - stB.order) : (stB.order - stA.order);
+                    }
+                    return (a.name || '').localeCompare(b.name || '');
+                }
+
+                let valA = a[sortColumn] ?? '';
+                let valB = b[sortColumn] ?? '';
+                if (typeof valA === 'string') valA = valA.toLowerCase();
+                if (typeof valB === 'string') valB = valB.toLowerCase();
+
+                if (valA < valB) return sortAsc ? -1 : 1;
+                if (valA > valB) return sortAsc ? 1 : -1;
+                return 0;
+            });
+
+            const totalItems = filteredSchools.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+            if (currentPage > totalPages) currentPage = totalPages || 1;
+
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const paginated = filteredSchools.slice(startIdx, startIdx + itemsPerPage);
+
+            const tbody = document.getElementById('schoolTableBody');
+            if (paginated.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding: 28px; color: var(--text-muted);">Tidak ada data sekolah ditemukan.</td></tr>';
+            } else {
+                tbody.innerHTML = paginated.map((s, index) => {
+                    const isChecked = selectedIds.has(s.id);
+                    const rowClass = isChecked ? 'selected-row' : '';
+                    const tokenDisplay = s.admin_token
+                        ? `<span class="badge-token">${s.admin_token}</span>`
+                        : `<span style="color:var(--text-muted);">-</span>`;
+
+                    const pInfo = activePeriodeBySchool[s.id];
+                    const periodeDisplay = (pInfo && pInfo.yearName)
+                        ? `<span class="badge-periode-table">${pInfo.yearName}</span>`
+                        : `<span style="color:var(--danger); font-size:0.8rem; font-weight:700;">Belum diatur</span>`;
+
+                    const statusInfo = getSchoolAnnouncementStatusInfo(s.id);
+
+                    return `
+                    <tr class="${rowClass}">
+                        <td style="text-align:center;"><input type="checkbox" value="${s.id}" ${isChecked ? 'checked' : ''} onchange="toggleRowSelect(this, '${s.id}')"></td>
+                        <td style="text-align:center; color: var(--text-muted);">${startIdx + index + 1}</td>
+                        <td><strong style="color: var(--text-dark);">${s.name}</strong></td>
+                        <td style="text-align:center;">${s.tingkat || '-'}</td>
+                        <td style="text-align:center;">
+                            <div class="access-code-cell">
+                                <span class="badge-code">${s.access_code || '-'}</span>
+                                <button type="button" class="btn-copy-school" onclick="copySchoolAccountInfo('${s.id}', this)" title="Salin Informasi Akun Sekolah" aria-label="Salin Informasi Akun Sekolah">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                        <td style="text-align:center;">${tokenDisplay}</td>
+                        <td style="text-align:center;">${s.is_free ? '<span class="badge badge-free">Free</span>' : '<span class="badge badge-premium">Premium</span>'}</td>
+                        <td style="text-align:center; font-weight:bold;">${s.max_rombel ?? 1}</td>
+                        <td style="text-align:center;">${periodeDisplay}</td>
+                        <td style="text-align:center;">${statusInfo.badgeHtml}</td>
+                        <td style="text-align:center;">
+                            <div style="display:inline-flex; gap:6px; align-items:center;">
+                                <button type="button" class="btn-periode btn-sm" onclick="openPeriodeModal('${s.id}')" style="padding: 0 10px; height: 30px; border-radius:7px;" title="Kelola Tahun Ajaran & Jadwal Pengumuman">📅 Periode</button>
+                                <button type="button" class="btn-outline btn-sm" onclick="editSekolah('${s.id}')" style="padding: 0 10px; height: 30px; border-radius:7px;">Edit</button>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            document.getElementById('tableCountInfo').innerHTML = `Total: <strong>${totalItems}</strong> sekolah | Terpilih: <strong>${selectedIds.size}</strong>`;
+            document.getElementById('pageInfo').innerText = `Hal ${currentPage} / ${totalPages}`;
+            document.getElementById('btnPrevPage').disabled = (currentPage <= 1);
+            document.getElementById('btnNextPage').disabled = (currentPage >= totalPages);
+
+            syncCheckAllPageBox(paginated);
+            updateActionButtons();
+        }
+
+        /* ==================== 8. SALIN INFORMASI AKUN SEKOLAH (DASHBOARD DEV) ==================== */
+        async function copySchoolAccountInfo(schoolId, btnEl) {
+            const s = allSchools.find(item => item.id === schoolId);
+            if (!s) {
+                showToast('Data sekolah tidak ditemukan!');
+                return;
+            }
+
+            const appUrl = window.location.href.replace(/dev-dashboard[^/]*\.html.*$/i, 'index.html');
+            const formattedText = [
+                `Informasi Akun Aplikasi Pengumuman Kelulusan`,
+                `Link = ${appUrl}`,
+                `Nama Sekolah = ${s.name || '-'}`,
+                `Tingkat = ${s.tingkat || '-'}`,
+                `Kode Akses = ${s.access_code || '-'}`,
+                `Token = ${s.admin_token || '-'}`,
+                `Terimakasih sudah menggunakan aplikasi Pengumuman Kelulusan semoga bermanfaat ....`
+            ].join('\n');
+
+            let copiedOk = false;
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(formattedText);
+                    copiedOk = true;
+                } catch (err) {
+                    copiedOk = false;
+                }
+            }
+
+            if (!copiedOk) {
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = formattedText;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.top = '-9999px';
+                tempTextarea.style.left = '-9999px';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.focus();
+                tempTextarea.select();
+                try {
+                    copiedOk = document.execCommand('copy');
+                } catch (err) {
+                    copiedOk = false;
+                }
+                document.body.removeChild(tempTextarea);
+            }
+
+            if (!copiedOk) {
+                showToast('Gagal menyalin data sekolah. Coba ulangi.');
+                return;
+            }
+
+            if (btnEl) {
+                const originalIcon = btnEl.dataset.originalIcon || btnEl.innerHTML;
+                btnEl.dataset.originalIcon = originalIcon;
+                btnEl.classList.add('copied');
+                btnEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                if (btnEl._copyResetTimer) clearTimeout(btnEl._copyResetTimer);
+                btnEl._copyResetTimer = setTimeout(() => {
+                    btnEl.classList.remove('copied');
+                    btnEl.innerHTML = btnEl.dataset.originalIcon;
+                }, 1600);
+            }
+
+            showToast(`Informasi akun ${s.name} berhasil disalin!`, true);
+        }
+
+        function prevPage() { if (currentPage > 1) { currentPage--; renderTableSekolah(); } }
+        function nextPage() { const totalPages = Math.ceil(filteredSchools.length / itemsPerPage); if (currentPage < totalPages) { currentPage++; renderTableSekolah(); } }
+
+        /* ==================== 9. MANAJEMEN PERIODE (TAHUN AJARAN & TANGGAL/WAKTU PENGUMUMAN) ==================== */
+        function openPeriodeModal(schoolId) {
+            const school = allSchools.find(s => s.id === schoolId);
+            if (!school) return;
+
+            managingSchoolId = schoolId;
+            editingYearId = null;
+            managingSchoolSettingsByYearId = {};
+            document.getElementById('periodeSchoolTitle').innerText = `${school.name} (${school.tingkat})`;
+            document.getElementById('newAcademicYearInput').value = '';
+            document.getElementById('periodeStatus').innerText = '';
+            document.getElementById('periodeModal').classList.add('active');
+
+            loadPeriodeSekolah(schoolId);
+        }
+
+        function closePeriodeModal() {
+            document.getElementById('periodeModal').classList.remove('active');
+            managingSchoolId = null;
+            managingSchoolYears = [];
+            managingSchoolSettingsByYearId = {};
+            editingYearId = null;
+        }
+
+        function renderPeriodeYearList() {
+            const container = document.getElementById('periodeListContainer');
+            if (!container) return;
+
+            if (managingSchoolYears.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 24px; color: var(--text-muted);">Belum ada tahun ajaran terdaftar untuk sekolah ini. Silakan tambahkan di atas.</div>';
+                return;
+            }
+
+            container.innerHTML = managingSchoolYears.map(y => {
+                const isEditing = (editingYearId === y.id);
+                const setting = managingSchoolSettingsByYearId[y.id] || {};
+                const zona = normalizeZonaWaktu(setting.zona_waktu || DEFAULT_ZONA_WAKTU);
+                const bukaIso = setting.waktu_buka || DEFAULT_WAKTU_BUKA_ISO;
+                const tutupIso = setting.waktu_tutup || DEFAULT_WAKTU_TUTUP_ISO;
+
+                const bukaLocalVal = isoToDatetimeLocalInZone(bukaIso, zona) || '2026-01-01T00:00';
+                const tutupLocalVal = isoToDatetimeLocalInZone(tutupIso, zona) || '2026-01-31T23:59';
+
+                const bukaDisplay = formatScheduleDisplay(bukaIso, zona);
+                const tutupDisplay = formatScheduleDisplay(tutupIso, zona);
+                const scheduleStatusBadge = getScheduleStatusBadge(bukaIso, tutupIso);
+
+                const yearBadge = y.is_active
+                    ? '<span class="badge badge-active">● Aktif</span>'
+                    : '<span class="badge badge-archive">Arsip</span>';
+
+                const safeYearName = String(y.name || '').replace(/'/g, "\\'");
+
+                const activateBtn = y.is_active
+                    ? '<button type="button" class="btn-outline btn-sm" disabled style="height: 30px; font-size: 0.78rem; padding: 0 10px;">Sedang Aktif</button>'
+                    : `<button type="button" class="btn-periode btn-sm" onclick="aktifkanTahunAjaran('${y.id}', '${safeYearName}')" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">Aktifkan</button>`;
+
+                const editBtn = isEditing
+                    ? ''
+                    : `<button type="button" class="btn-outline btn-sm" onclick="startEditTahunAjaran('${y.id}')" title="Edit Tahun Ajaran & Jadwal Pengumuman" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">✏️ Edit</button>`;
+
+                const deleteBtn = y.is_active
+                    ? '<button type="button" class="btn-danger btn-sm" disabled title="Tahun ajaran yang sedang aktif tidak dapat dihapus" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">🗑️ Hapus</button>'
+                    : `<button type="button" class="btn-danger btn-sm" id="btnDelYear-${y.id}" onclick="triggerHapusTahunAjaran('${y.id}', '${safeYearName}')" title="Hapus tahun ajaran arsip ini secara permanen" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">🗑️ Hapus</button>`;
+
+                const editFormHtml = isEditing
+                    ? `
+                        <div class="year-edit-panel">
+                            <div class="year-edit-grid">
+                                <div class="year-edit-field">
+                                    <label for="editYearInput-${y.id}">Tahun Ajaran (YYYY/YYYY):</label>
+                                    <input type="text" id="editYearInput-${y.id}" maxlength="9" value="${y.name}" placeholder="YYYY/YYYY" style="font-weight: 700; letter-spacing: 1px; text-align: center;" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); simpanEditTahunAjaran('${y.id}'); }">
+                                </div>
+                                <div class="year-edit-field">
+                                    <label for="editZonaInput-${y.id}">Zona Waktu Sekolah:</label>
+                                    <select id="editZonaInput-${y.id}">
+                                        <option value="WIB" ${zona === 'WIB' ? 'selected' : ''}>WIB (UTC+7)</option>
+                                        <option value="WITA" ${zona === 'WITA' ? 'selected' : ''}>WITA (UTC+8)</option>
+                                        <option value="WIT" ${zona === 'WIT' ? 'selected' : ''}>WIT (UTC+9)</option>
+                                    </select>
+                                </div>
+                                <div class="year-edit-field">
+                                    <label for="editBukaInput-${y.id}">Mulai Pengumuman (Tanggal &amp; Jam):</label>
+                                    <input type="datetime-local" id="editBukaInput-${y.id}" value="${bukaLocalVal}">
+                                </div>
+                                <div class="year-edit-field">
+                                    <label for="editTutupInput-${y.id}">Selesai Pengumuman (Tanggal &amp; Jam):</label>
+                                    <input type="datetime-local" id="editTutupInput-${y.id}" value="${tutupLocalVal}">
+                                </div>
+                            </div>
+                            <div class="year-edit-actions">
+                                <button type="button" class="btn-outline btn-sm" onclick="cancelEditTahunAjaran()" style="height: 34px; padding: 0 12px;">Batal</button>
+                                <button type="button" class="btn-success btn-sm" id="btnSaveEditYear-${y.id}" onclick="simpanEditTahunAjaran('${y.id}')" style="height: 34px; padding: 0 14px; width: auto;">Simpan Periode &amp; Jadwal</button>
+                            </div>
+                        </div>
+                    `
+                    : '';
+
+                return `
+                    <div class="year-card ${y.is_active ? 'is-active-year' : ''}">
+                        <div class="year-card-header">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <strong style="font-size: 1rem; color: var(--text-dark);">Tahun Ajaran ${y.name}</strong>
+                                ${yearBadge}
+                            </div>
+                            <div class="year-card-actions">
+                                ${activateBtn}
+                                ${editBtn}
+                                ${deleteBtn}
+                            </div>
+                        </div>
+                        <div class="year-schedule-summary">
+                            <div class="year-schedule-times">
+                                <span><b>Mulai:</b> ${bukaDisplay}</span>
+                                <span><b>Selesai:</b> ${tutupDisplay}</span>
+                            </div>
+                            <div>${scheduleStatusBadge}</div>
+                        </div>
+                        ${editFormHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadPeriodeSekolah(schoolId) {
+            const container = document.getElementById('periodeListContainer');
+            container.innerHTML = '<div style="text-align: center; padding: 24px; color: var(--text-muted);">⏳ Memuat daftar tahun ajaran &amp; jadwal...</div>';
+
+            const [resYears, resSettings] = await Promise.all([
+                supabaseClient
+                    .from('academic_years')
+                    .select('*')
+                    .eq('school_id', schoolId)
+                    .order('name', { ascending: false }),
+                supabaseClient
+                    .from('announcement_settings')
+                    .select('id, school_id, academic_year_id, waktu_buka, waktu_tutup, zona_waktu')
+                    .eq('school_id', schoolId)
+            ]);
+
+            if (resYears.error) {
+                container.innerHTML = `<div style="text-align: center; padding: 20px; color: var(--danger);">Gagal memuat tahun ajaran: ${resYears.error.message}</div>`;
+                return;
+            }
+
+            const years = resYears.data || [];
+            managingSchoolYears = years;
+
+            managingSchoolSettingsByYearId = {};
+            if (!resSettings.error && resSettings.data) {
+                resSettings.data.forEach(st => {
+                    if (st.academic_year_id) {
+                        managingSchoolSettingsByYearId[st.academic_year_id] = st;
+                    }
+                });
+            }
+
+            if (years.length > 0) {
+                const latestMatch = years[0].name.match(/^(\d{4})\/(\d{4})$/);
+                if (latestMatch) {
+                    const nextStart = parseInt(latestMatch[2], 10);
+                    document.getElementById('newAcademicYearInput').placeholder = `Contoh: ${nextStart}/${nextStart + 1}`;
+                }
+            } else {
+                document.getElementById('newAcademicYearInput').placeholder = 'Contoh: 2026/2027';
+            }
+
+            renderPeriodeYearList();
+        }
+
+        function startEditTahunAjaran(yearId) {
+            editingYearId = yearId;
+            renderPeriodeYearList();
+            setTimeout(() => {
+                const inp = document.getElementById(`editYearInput-${yearId}`);
+                if (inp) {
+                    inp.focus();
+                    inp.select();
+                }
+            }, 40);
+        }
+
+        function cancelEditTahunAjaran() {
+            editingYearId = null;
+            renderPeriodeYearList();
+        }
+
+        async function simpanEditTahunAjaran(yearId) {
+            if (!managingSchoolId) return;
+
+            const inp = document.getElementById(`editYearInput-${yearId}`);
+            const zonaEl = document.getElementById(`editZonaInput-${yearId}`);
+            const bukaEl = document.getElementById(`editBukaInput-${yearId}`);
+            const tutupEl = document.getElementById(`editTutupInput-${yearId}`);
+            const saveBtn = document.getElementById(`btnSaveEditYear-${yearId}`);
+            if (!inp || !zonaEl || !bukaEl || !tutupEl) return;
+
+            const updatedName = inp.value.trim();
+            const zonaWaktu = normalizeZonaWaktu(zonaEl.value);
+            const bukaLocal = bukaEl.value.trim();
+            const tutupLocal = tutupEl.value.trim();
+
+            if (!updatedName) {
+                showAutoMessage('periodeStatus', "Tahun ajaran wajib diisi!", true);
+                inp.focus();
+                return;
+            }
+
+            if (!isValidAcademicYearFormat(updatedName)) {
+                showAutoMessage('periodeStatus', "Format salah! Wajib YYYY/YYYY berurutan (contoh: 2026/2027).", true);
+                showToast("Format tahun ajaran wajib YYYY/YYYY berurutan!");
+                inp.focus();
+                return;
+            }
+
+            if (managingSchoolYears.some(y => y.id !== yearId && y.name === updatedName)) {
+                showAutoMessage('periodeStatus', `Tahun Ajaran ${updatedName} sudah terdaftar pada sekolah ini!`, true);
+                showToast("Tahun ajaran sudah ada!");
+                inp.focus();
+                return;
+            }
+
+            const waktuBukaIso = datetimeLocalInZoneToIso(bukaLocal, zonaWaktu);
+            const waktuTutupIso = datetimeLocalInZoneToIso(tutupLocal, zonaWaktu);
+
+            if (!waktuBukaIso || !waktuTutupIso) {
+                showAutoMessage('periodeStatus', "Tanggal & jam mulai maupun selesai pengumuman wajib diisi lengkap!", true);
+                showToast("Lengkapi tanggal dan jam pengumuman!");
+                if (!waktuBukaIso) bukaEl.focus(); else tutupEl.focus();
+                return;
+            }
+
+            if (Date.parse(waktuTutupIso) <= Date.parse(waktuBukaIso)) {
+                showAutoMessage('periodeStatus', "Waktu selesai pengumuman harus lebih akhir dari waktu mulai!", true);
+                showToast("Waktu selesai harus setelah waktu mulai!");
+                tutupEl.focus();
+                return;
+            }
+
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.innerText = "Menyimpan... ⏳";
+            }
+
+            const { error: errYear } = await supabaseClient
+                .from('academic_years')
+                .update({ name: updatedName })
+                .eq('id', yearId)
+                .eq('school_id', managingSchoolId);
+
+            if (errYear) {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.innerText = "Simpan Periode & Jadwal";
+                }
+                showAutoMessage('periodeStatus', "Gagal memperbarui tahun ajaran: " + errYear.message, true);
+                return;
+            }
+
+            const existingSetting = managingSchoolSettingsByYearId[yearId];
+            let errSchedule = null;
+
+            if (existingSetting && existingSetting.id) {
+                const resUpd = await supabaseClient
+                    .from('announcement_settings')
+                    .update({
+                        waktu_buka: waktuBukaIso,
+                        waktu_tutup: waktuTutupIso,
+                        zona_waktu: zonaWaktu,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', existingSetting.id)
+                    .eq('school_id', managingSchoolId);
+                errSchedule = resUpd.error;
+            } else {
+                const resUps = await supabaseClient
+                    .from('announcement_settings')
+                    .upsert([{
+                        school_id: managingSchoolId,
+                        academic_year_id: yearId,
+                        waktu_buka: waktuBukaIso,
+                        waktu_tutup: waktuTutupIso,
+                        zona_waktu: zonaWaktu,
+                        tampilkan_nilai: true,
+                        mode_download: 'print_client'
+                    }], { onConflict: 'school_id,academic_year_id' });
+                errSchedule = resUps.error;
+            }
+
+            if (errSchedule) {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.innerText = "Simpan Periode & Jadwal";
+                }
+                showAutoMessage('periodeStatus', "Tahun ajaran tersimpan, namun gagal menyimpan jadwal: " + errSchedule.message, true);
+                return;
+            }
+
+            editingYearId = null;
+            showAutoMessage('periodeStatus', `✅ Tahun Ajaran ${updatedName} & jadwal pengumuman berhasil diperbarui!`);
+            showToast(`✅ Periode ${updatedName} & jadwal tersimpan!`, true);
+            await loadPeriodeSekolah(managingSchoolId);
+            await loadDataSekolah();
+        }
+
+        async function tambahTahunAjaranSekolah() {
+            if (!managingSchoolId) return;
+
+            const inputEl = document.getElementById('newAcademicYearInput');
+            const btnEl = document.getElementById('btnTambahTahunAjaran');
+            const yearName = inputEl.value.trim();
+
+            if (!yearName) {
+                showAutoMessage('periodeStatus', "Masukkan Tahun Ajaran (contoh: 2027/2028)!", true);
+                inputEl.focus();
+                return;
+            }
+
+            if (!isValidAcademicYearFormat(yearName)) {
+                showAutoMessage('periodeStatus', "Format salah! Wajib YYYY/YYYY berurutan (contoh: 2027/2028).", true);
+                showToast("Format tahun ajaran wajib YYYY/YYYY berurutan!");
+                inputEl.focus();
+                return;
+            }
+
+            if (managingSchoolYears.some(y => y.name === yearName)) {
+                showAutoMessage('periodeStatus', `Tahun Ajaran ${yearName} sudah ada di sekolah ini!`, true);
+                showToast("Tahun ajaran sudah terdaftar!");
+                return;
+            }
+
+            btnEl.disabled = true;
+            btnEl.innerText = "Menyimpan... ⏳";
+
+            const isFirstYear = managingSchoolYears.length === 0;
+
+            const { data: insertedYear, error: errYear } = await supabaseClient
+                .from('academic_years')
+                .insert([{
+                    school_id: managingSchoolId,
+                    name: yearName,
+                    is_active: isFirstYear
+                }])
+                .select('id')
+                .maybeSingle();
+
+            if (!errYear && insertedYear && insertedYear.id) {
+                await supabaseClient
+                    .from('announcement_settings')
+                    .upsert([{
+                        school_id: managingSchoolId,
+                        academic_year_id: insertedYear.id,
+                        waktu_buka: DEFAULT_WAKTU_BUKA_ISO,
+                        waktu_tutup: DEFAULT_WAKTU_TUTUP_ISO,
+                        zona_waktu: DEFAULT_ZONA_WAKTU,
+                        tampilkan_nilai: true,
+                        mode_download: 'print_client'
+                    }], { onConflict: 'school_id,academic_year_id', ignoreDuplicates: true });
+            }
+
+            btnEl.disabled = false;
+            btnEl.innerText = "+ Tambah Periode";
+
+            if (errYear) {
+                showAutoMessage('periodeStatus', "Gagal menambahkan tahun ajaran: " + errYear.message, true);
+                return;
+            }
+
+            inputEl.value = '';
+            showAutoMessage('periodeStatus', `✅ Tahun Ajaran ${yearName} berhasil ditambahkan (jadwal default 01–31 Jan 2026)!`);
+            await loadPeriodeSekolah(managingSchoolId);
+            await loadDataSekolah();
+        }
+
+        async function aktifkanTahunAjaran(yearId, yearName) {
+            if (!managingSchoolId) return;
+
+            document.getElementById('periodeStatus').style.color = "var(--primary)";
+            document.getElementById('periodeStatus').innerText = `Mengaktifkan Tahun Ajaran ${yearName}...`;
+
+            const { error: errDeactY } = await supabaseClient
+                .from('academic_years')
+                .update({ is_active: false })
+                .eq('school_id', managingSchoolId)
+                .eq('is_active', true);
+
+            if (errDeactY) {
+                showAutoMessage('periodeStatus', "Gagal menonaktifkan tahun sebelumnya: " + errDeactY.message, true);
+                return;
+            }
+
+            const { error: errActY } = await supabaseClient
+                .from('academic_years')
+                .update({ is_active: true })
+                .eq('id', yearId)
+                .eq('school_id', managingSchoolId);
+
+            if (errActY) {
+                showAutoMessage('periodeStatus', "Gagal mengaktifkan tahun ajaran: " + errActY.message, true);
+                return;
+            }
+
+            showAutoMessage('periodeStatus', `✅ Tahun Ajaran ${yearName} kini AKTIF!`);
+            await loadPeriodeSekolah(managingSchoolId);
+            await loadDataSekolah();
+        }
+
+        /* ==================== 10. HAPUS TAHUN AJARAN (CEK ISI DATA & HAPUS PERMANEN) ==================== */
+        function isMissingTableError(err) {
+            if (!err) return false;
+            const msg = String(err.message || '').toLowerCase();
+            return err.code === '42P01' || err.code === 'PGRST205' || msg.includes('does not exist') || msg.includes('could not find the table');
+        }
+
+        async function safeCountByYear(tableName, schoolId, yearId) {
+            const res = await supabaseClient
+                .from(tableName)
+                .select('id', { count: 'exact', head: true })
+                .eq('school_id', schoolId)
+                .eq('academic_year_id', yearId);
+            if (res.error) {
+                if (isMissingTableError(res.error)) return 0;
+                throw new Error(res.error.message);
+            }
+            return res.count || 0;
+        }
+
+        async function safeDeleteByYear(tableName, schoolId, yearId) {
+            const res = await supabaseClient
+                .from(tableName)
+                .delete()
+                .eq('school_id', schoolId)
+                .eq('academic_year_id', yearId);
+            if (res.error && !isMissingTableError(res.error)) {
+                throw new Error(`Gagal menghapus data ${tableName}: ${res.error.message}`);
+            }
+        }
+
+        async function triggerHapusTahunAjaran(yearId, yearName) {
+            if (!managingSchoolId) return;
+
+            const targetYear = managingSchoolYears.find(y => y.id === yearId);
+            if (!targetYear || targetYear.is_active) {
+                showToast("Tahun ajaran yang sedang aktif tidak dapat dihapus!");
+                showAutoMessage('periodeStatus', "Tahun ajaran sedang aktif dan terkunci dari penghapusan.", true);
+                return;
+            }
+
+            const school = allSchools.find(s => s.id === managingSchoolId);
+            const schoolName = school ? school.name : 'Sekolah ini';
+            const delBtn = document.getElementById(`btnDelYear-${yearId}`);
+            if (delBtn) {
+                delBtn.disabled = true;
+                delBtn.innerText = "Cek data... ⏳";
+            }
+
+            document.getElementById('periodeStatus').style.color = "var(--primary)";
+            document.getElementById('periodeStatus').innerText = `Memeriksa rincian data pada Tahun Ajaran ${yearName}...`;
+
+            try {
+                const [rombelCount, siswaCount] = await Promise.all([
+                    safeCountByYear('rombels', managingSchoolId, yearId),
+                    safeCountByYear('students', managingSchoolId, yearId)
+                ]);
+
+                const totalData = rombelCount + siswaCount;
+                const hasData = totalData > 0;
+
+                document.getElementById('periodeStatus').innerText = '';
+                if (delBtn) {
+                    delBtn.disabled = false;
+                    delBtn.innerText = "🗑️ Hapus";
+                }
+
+                pendingDeleteYearData = {
+                    schoolId: managingSchoolId,
+                    schoolName,
+                    yearId,
+                    yearName
+                };
+
+                const alertBlockHtml = hasData
+                    ? `
+                        <div class="danger-alert-box">
+                            <div class="danger-alert-title">
+                                <span style="font-size: 1.35rem;">🚨</span>
+                                <span>PERINGATAN BESAR: DATA SUDAH TERISI!</span>
+                            </div>
+                            <div style="font-size: 0.87rem; line-height: 1.48;">
+                                Tahun Ajaran <b>${yearName}</b> pada <b>${schoolName}</b> sudah memiliki data di database.
+                                Jika Anda melanjutkan, <b>SELURUH data Rombel, Siswa, dan Pengaturan Pengumuman</b> pada tahun ajaran ini akan <b>TERHAPUS PERMANEN</b> dan <b>TIDAK DAPAT DIKEMBALIKAN</b>!
+                            </div>
+                        </div>
+                    `
+                    : `
+                        <div class="safe-info-box">
+                            ℹ️ Tahun Ajaran <b>${yearName}</b> pada <b>${schoolName}</b> saat ini belum memiliki data Rombel maupun Siswa (kosong). Penghapusan akan menghapus Tahun Ajaran ini secara permanen.
+                        </div>
+                    `;
+
+                const msgHtml = `
+                    <div style="margin-bottom: 6px;">
+                        Anda akan menghapus permanen <b>Tahun Ajaran ${yearName}</b><br>
+                        <span style="color: var(--text-muted); font-size: 0.86rem;">Sekolah: <b>${schoolName}</b></span>
+                    </div>
+                    ${alertBlockHtml}
+                    <div style="text-align: left; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-top: 8px;">
+                        Ringkasan Data pada Tahun Ajaran ${yearName}:
+                    </div>
+                    <div class="periode-stats-grid">
+                        <div class="periode-stat-item ${rombelCount > 0 ? 'has-data' : ''}">
+                            <span class="periode-stat-label">🏫 Jumlah Rombel</span>
+                            <span class="periode-stat-value">${rombelCount}</span>
+                        </div>
+                        <div class="periode-stat-item ${siswaCount > 0 ? 'has-data' : ''}">
+                            <span class="periode-stat-label">🎓 Jumlah Siswa</span>
+                            <span class="periode-stat-value">${siswaCount}</span>
+                        </div>
+                    </div>
+                `;
+
+                openConfirmModal("Hapus Tahun Ajaran", msgHtml, true, executeHapusTahunAjaran, "YAKIN HAPUS");
+            } catch (err) {
+                if (delBtn) {
+                    delBtn.disabled = false;
+                    delBtn.innerText = "🗑️ Hapus";
+                }
+                showAutoMessage('periodeStatus', "Gagal memeriksa isi data tahun ajaran: " + err.message, true);
+                showToast("Gagal memeriksa data tahun ajaran!");
+            }
+        }
+
+        async function executeHapusTahunAjaran() {
+            if (!pendingDeleteYearData) return;
+
+            const { schoolId, yearId, yearName } = pendingDeleteYearData;
+            const btn = document.getElementById('confirmActionBtn');
+            btn.innerHTML = "Menghapus... ⏳";
+            btn.disabled = true;
+
+            try {
+                const { data: freshYear, error: errCheck } = await supabaseClient
+                    .from('academic_years')
+                    .select('id, is_active')
+                    .eq('id', yearId)
+                    .eq('school_id', schoolId)
+                    .maybeSingle();
+
+                if (errCheck) throw new Error("Gagal verifikasi status tahun ajaran: " + errCheck.message);
+                if (!freshYear) throw new Error("Data tahun ajaran sudah tidak ditemukan.");
+                if (freshYear.is_active) throw new Error("Tahun ajaran sedang AKTIF sehingga dibatalkan demi keamanan.");
+
+                await safeDeleteByYear('students', schoolId, yearId);
+                await safeDeleteByYear('rombels', schoolId, yearId);
+                await safeDeleteByYear('announcement_settings', schoolId, yearId);
+                await safeDeleteByYear('semesters', schoolId, yearId);
+
+                const { error: errYear } = await supabaseClient
+                    .from('academic_years')
+                    .delete()
+                    .eq('id', yearId)
+                    .eq('school_id', schoolId);
+                if (errYear) throw new Error("Gagal menghapus tahun ajaran: " + errYear.message);
+
+                pendingDeleteYearData = null;
+                closeConfirmModal();
+                showAutoMessage('periodeStatus', `✅ Tahun Ajaran ${yearName} beserta seluruh data terkait berhasil dihapus permanen!`);
+
+                await loadPeriodeSekolah(schoolId);
+                await loadDataSekolah();
+            } catch (err) {
+                btn.innerHTML = "Hapus Permanen";
+                btn.disabled = false;
+                showAutoMessage('periodeStatus', "❌ " + err.message, true);
+                showToast("Gagal menghapus tahun ajaran! " + err.message);
+            }
+        }
+
+        /* ==================== 11. SELEKSI MASSAL & HAPUS MASSAL ==================== */
+        function toggleRowSelect(checkbox, id) {
+            if (checkbox.checked) selectedIds.add(id);
+            else selectedIds.delete(id);
+            checkbox.closest('tr').classList.toggle('selected-row', checkbox.checked);
+            updateActionButtons();
+        }
+
+        function toggleSelectAllPage(headerCheckbox) {
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const paginated = filteredSchools.slice(startIdx, startIdx + itemsPerPage);
+
+            paginated.forEach(s => {
+                if (headerCheckbox.checked) selectedIds.add(s.id);
+                else selectedIds.delete(s.id);
+            });
+            renderTableSekolah();
+        }
+
+        function syncCheckAllPageBox(paginated) {
+            const box = document.getElementById('checkAllPage');
+            if (paginated.length === 0) { box.checked = false; return; }
+            box.checked = paginated.every(s => selectedIds.has(s.id));
+        }
+
+        function selectAllVisible() {
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            filteredSchools.slice(startIdx, startIdx + itemsPerPage).forEach(s => selectedIds.add(s.id));
+            renderTableSekolah();
+        }
+
+        function deselectAll() { selectedIds.clear(); renderTableSekolah(); }
+
+        function invertSelection() {
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            filteredSchools.slice(startIdx, startIdx + itemsPerPage).forEach(s => {
+                if (selectedIds.has(s.id)) selectedIds.delete(s.id);
+                else selectedIds.add(s.id);
+            });
+            renderTableSekolah();
+        }
+
+        function updateActionButtons() {
+            const btn = document.getElementById('btnBulkDelete');
+            document.getElementById('tableCountInfo').innerHTML = `Total: <strong>${filteredSchools.length}</strong> sekolah | Terpilih: <strong>${selectedIds.size}</strong>`;
+            if (selectedIds.size > 0) {
+                btn.disabled = false;
+                btn.innerText = `Hapus (${selectedIds.size})`;
+            } else {
+                btn.disabled = true;
+                btn.innerText = `Hapus`;
+            }
+        }
+
+        function triggerBulkDelete() {
+            if (selectedIds.size === 0) return;
+            const toDelete = allSchools.filter(s => selectedIds.has(s.id));
+            const hasPremium = toDelete.some(s => !s.is_free);
+
+            const listHtml = toDelete.map(s => `• <b style="color:var(--text-dark);">${s.name}</b> <span style="color:var(--text-muted);">(${s.is_free ? 'Free' : 'Premium'})</span>`).join('<br>');
+
+            let msg = `Anda yakin ingin menghapus permanen <b>${selectedIds.size} sekolah</b> berikut?<br>
+                       <div class="delete-list">${listHtml}</div>
+                       <em style="color:var(--danger);">Peringatan: Semua data tahun ajaran, rombel, siswa, dan pengaturan pengumuman sekolah tersebut akan terhapus permanen.</em>`;
+
+            if (hasPremium) {
+                msg = `<div style="background:rgba(220, 38, 38, 0.14); border-left:4px solid var(--danger); padding:8px; margin-bottom:10px;"><span style="color:var(--danger);font-weight:bold;">PERHATIAN: Terdapat sekolah PREMIUM aktif!</span></div>` + msg;
+            }
+            openConfirmModal("Hapus Massal", msg, true, executeBulkDelete);
+        }
+
+        async function executeBulkDelete() {
+            const idsArray = Array.from(selectedIds);
+            document.getElementById('confirmActionBtn').innerHTML = "Hapus... ⏳";
+            document.getElementById('confirmActionBtn').disabled = true;
+
+            const { error } = await supabaseClient.from('schools').delete().in('id', idsArray);
+            if (error) {
+                showToast("Gagal menghapus: " + error.message);
+                document.getElementById('confirmActionBtn').innerHTML = "Hapus Permanen";
+                document.getElementById('confirmActionBtn').disabled = false;
+            } else {
+                selectedIds.clear();
+                loadDataSekolah();
+                closeConfirmModal();
+                showToast("✅ Sekolah terpilih berhasil dihapus permanen!", true);
+            }
+        }
+
+        /* ==================== 12. MANAJEMEN FORM REGISTRASI & EDIT SEKOLAH ==================== */
+        function toggleRombelLock() {
+            const input = document.getElementById('maxRombel');
+            const btnMin = document.getElementById('btnRombelMin');
+            const btnPlus = document.getElementById('btnRombelPlus');
+
+            if (input) {
+                input.readOnly = false;
+                if (!input.value || isNaN(parseInt(input.value, 10)) || parseInt(input.value, 10) < 1) {
+                    input.value = 1;
+                }
+            }
+            if (btnMin) btnMin.disabled = false;
+            if (btnPlus) btnPlus.disabled = false;
+        }
+
+        function generateCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const editId = document.getElementById('editSchoolId')?.value || '';
+            let code = '';
+            let attempts = 0;
+
+            do {
+                code = '';
+                for (let i = 0; i < 6; i++) {
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                attempts++;
+            } while (isDuplicateAccessCode(code, editId) && attempts < 30);
+
+            const token = Math.floor(1000 + Math.random() * 9000).toString();
+
+            const accessCodeInput = document.getElementById('accessCode');
+            const adminTokenInput = document.getElementById('adminToken');
+
+            if (accessCodeInput) {
+                accessCodeInput.value = code;
+                handleAccessCodeInput(accessCodeInput);
+            }
+            if (adminTokenInput) {
+                adminTokenInput.value = token;
+                adminTokenInput.classList.remove('input-error');
+            }
+        }
+
+        function triggerSimpanSekolah() {
+            const schoolNameInput = document.getElementById('schoolName');
+            const accessCodeInput = document.getElementById('accessCode');
+            const adminTokenInput = document.getElementById('adminToken');
+
+            const nama = schoolNameInput.value.trim().replace(/\s+/g, ' ').toUpperCase();
+            schoolNameInput.value = nama;
+
+            const tingkat = document.getElementById('schoolTingkat').value;
+            const isFree = document.getElementById('isFree').value === 'true';
+            const maxRombel = parseInt(document.getElementById('maxRombel').value, 10);
+            const accessCode = accessCodeInput.value.trim().toUpperCase();
+            accessCodeInput.value = accessCode;
+            const adminToken = adminTokenInput.value.trim();
+            adminTokenInput.value = adminToken;
+            const editId = document.getElementById('editSchoolId').value;
+            const initialYear = document.getElementById('initialAcademicYear').value.trim();
+
+            if (!nama) {
+                showAutoMessage('formStatus', "Nama sekolah wajib diisi!", true);
+                schoolNameInput.focus();
+                return;
+            }
+
+            if (isDuplicateSchoolName(nama, editId)) {
+                schoolNameInput.classList.add('input-error');
+                document.getElementById('schoolDuplicateHint').classList.remove('hidden');
+                showAutoMessage('formStatus', "Nama sekolah sudah dipakai! Silakan gunakan nama lain.", true);
+                showToast("Nama sekolah sudah dipakai! Tidak bisa mendaftarkan nama yang sama.");
+                schoolNameInput.focus();
+                return;
+            }
+
+            if (!isValidAcademicYearFormat(initialYear)) {
+                showAutoMessage('formStatus', "Tahun Ajaran wajib berformat YYYY/YYYY berurutan (contoh: 2026/2027)!", true);
+                showToast("Format Tahun Ajaran salah! Contoh: 2026/2027");
+                document.getElementById('initialAcademicYear').focus();
+                return;
+            }
+
+            if (isNaN(maxRombel) || maxRombel < 1) {
+                showAutoMessage('formStatus', "Jumlah rombel wajib berupa angka minimal 1!", true);
+                showToast("Jumlah rombel wajib diisi angka!");
+                document.getElementById('maxRombel').focus();
+                return;
+            }
+
+            if (!/^\d{4}$/.test(adminToken)) {
+                adminTokenInput.classList.add('input-error');
+                showAutoMessage('formStatus', "Token Admin wajib berupa angka tepat 4 digit!", true);
+                showToast("Token Admin harus tepat 4 digit angka!");
+                adminTokenInput.focus();
+                return;
+            }
+            adminTokenInput.classList.remove('input-error');
+
+            if (!/^[A-Z]{6}$/.test(accessCode)) {
+                accessCodeInput.classList.add('input-error');
+                showAutoMessage('formStatus', "Kode Akses wajib tepat 6 huruf kapital (A-Z)!", true);
+                showToast("Kode Akses wajib tepat 6 huruf kapital (A-Z)!");
+                accessCodeInput.focus();
+                return;
+            }
+
+            if (isDuplicateAccessCode(accessCode, editId)) {
+                accessCodeInput.classList.add('input-error');
+                document.getElementById('codeDuplicateHint').classList.remove('hidden');
+                showAutoMessage('formStatus', "Kode akses sudah dipakai sekolah lain! Silakan ganti atau klik Acak.", true);
+                showToast("Kode akses sudah dipakai sekolah lain!");
+                accessCodeInput.focus();
+                return;
+            }
+            accessCodeInput.classList.remove('input-error');
+            document.getElementById('codeDuplicateHint').classList.add('hidden');
+
+            pendingSaveData = { editId, nama, tingkat, isFree, maxRombel, accessCode, adminToken, initialYear };
+
+            const actionTxt = editId ? "memperbarui data" : "mendaftarkan sekolah baru";
+            const periodeRowHtml = `<tr><td style="padding:3px; border:none;"><b>Tahun Ajaran:</b></td><td style="padding:3px; border:none; color:var(--success); font-weight:bold;">${initialYear} (Aktif)</td></tr>`;
+            const jadwalDefaultRowHtml = editId
+                ? ''
+                : `<tr><td style="padding:3px; border:none;"><b>Jadwal Default:</b></td><td style="padding:3px; border:none; font-size:0.84rem;">01 Jan 2026 00:00 – 31 Jan 2026 23:59 WIB</td></tr>`;
+
+            const msg = `Apakah Anda yakin ingin ${actionTxt}:<br><br>
+                         <div style="background:var(--input-bg); padding:10px; border-radius:10px; border:1px solid var(--border-color); text-align:left;">
+                            <table style="width:100%; border:none; background:transparent;">
+                                <tr><td style="padding:3px; border:none; width:38%;"><b>Nama:</b></td><td style="padding:3px; border:none;">${nama}</td></tr>
+                                <tr><td style="padding:3px; border:none;"><b>Jenjang:</b></td><td style="padding:3px; border:none;">${tingkat}</td></tr>
+                                ${periodeRowHtml}
+                                ${jadwalDefaultRowHtml}
+                                <tr><td style="padding:3px; border:none;"><b>Kode / Token:</b></td><td style="padding:3px; border:none;"><span class="badge-code">${accessCode}</span> / <span class="badge-token">${adminToken}</span></td></tr>
+                                <tr><td style="padding:3px; border:none;"><b>Tipe:</b></td><td style="padding:3px; border:none;">${isFree ? `<span class="badge badge-free">Free (${maxRombel} Rombel)</span>` : `<span class="badge badge-premium">Premium (${maxRombel} Rombel)</span>`}</td></tr>
+                            </table>
+                         </div>`;
+
+            openConfirmModal("Konfirmasi Simpan", msg, false, executeSimpanSekolah);
+        }
+
+        async function syncSchoolActiveAcademicYear(schoolId, targetYearName) {
+            const { data: existingYears, error: errFetch } = await supabaseClient
+                .from('academic_years')
+                .select('id, name, is_active')
+                .eq('school_id', schoolId);
+
+            if (errFetch) return errFetch;
+
+            const years = existingYears || [];
+            const exactMatch = years.find(y => y.name === targetYearName);
+
+            if (exactMatch) {
+                if (!exactMatch.is_active) {
+                    await supabaseClient
+                        .from('academic_years')
+                        .update({ is_active: false })
+                        .eq('school_id', schoolId)
+                        .eq('is_active', true);
+
+                    const { error: errAct } = await supabaseClient
+                        .from('academic_years')
+                        .update({ is_active: true })
+                        .eq('id', exactMatch.id);
+                    if (errAct) return errAct;
+                }
+                await supabaseClient
+                    .from('announcement_settings')
+                    .upsert([{
+                        school_id: schoolId,
+                        academic_year_id: exactMatch.id,
+                        waktu_buka: DEFAULT_WAKTU_BUKA_ISO,
+                        waktu_tutup: DEFAULT_WAKTU_TUTUP_ISO,
+                        zona_waktu: DEFAULT_ZONA_WAKTU,
+                        tampilkan_nilai: true,
+                        mode_download: 'print_client'
+                    }], { onConflict: 'school_id,academic_year_id', ignoreDuplicates: true });
+                return null;
+            }
+
+            if (years.length === 1) {
+                const singleYear = years[0];
+                const [rCnt, sCnt] = await Promise.all([
+                    safeCountByYear('rombels', schoolId, singleYear.id).catch(() => 1),
+                    safeCountByYear('students', schoolId, singleYear.id).catch(() => 1)
+                ]);
+                if (rCnt === 0 && sCnt === 0) {
+                    const { error: errUpd } = await supabaseClient
+                        .from('academic_years')
+                        .update({ name: targetYearName, is_active: true })
+                        .eq('id', singleYear.id);
+                    return errUpd || null;
+                }
+            }
+
+            await supabaseClient
+                .from('academic_years')
+                .update({ is_active: false })
+                .eq('school_id', schoolId)
+                .eq('is_active', true);
+
+            const { data: insYear, error: errIns } = await supabaseClient
+                .from('academic_years')
+                .insert([{ school_id: schoolId, name: targetYearName, is_active: true }])
+                .select('id')
+                .maybeSingle();
+
+            if (!errIns && insYear && insYear.id) {
+                await supabaseClient
+                    .from('announcement_settings')
+                    .upsert([{
+                        school_id: schoolId,
+                        academic_year_id: insYear.id,
+                        waktu_buka: DEFAULT_WAKTU_BUKA_ISO,
+                        waktu_tutup: DEFAULT_WAKTU_TUTUP_ISO,
+                        zona_waktu: DEFAULT_ZONA_WAKTU,
+                        tampilkan_nilai: true,
+                        mode_download: 'print_client'
+                    }], { onConflict: 'school_id,academic_year_id', ignoreDuplicates: true });
+            }
+
+            return errIns || null;
+        }
+
+        async function executeSimpanSekolah() {
+            const btn = document.getElementById('confirmActionBtn');
+            btn.innerHTML = "Simpan... ⏳";
+            btn.disabled = true;
+
+            const { editId, nama, tingkat, isFree, maxRombel, accessCode, adminToken, initialYear } = pendingSaveData;
+
+            let dupNameQuery = supabaseClient.from('schools').select('id').ilike('name', nama);
+            let dupCodeQuery = supabaseClient.from('schools').select('id').ilike('access_code', accessCode);
+            if (editId) {
+                dupNameQuery = dupNameQuery.neq('id', editId);
+                dupCodeQuery = dupCodeQuery.neq('id', editId);
+            }
+
+            const [resDupName, resDupCode] = await Promise.all([dupNameQuery, dupCodeQuery]);
+
+            if (resDupName.data && resDupName.data.length > 0) {
+                closeConfirmModal();
+                document.getElementById('schoolName').classList.add('input-error');
+                document.getElementById('schoolDuplicateHint').classList.remove('hidden');
+                showAutoMessage('formStatus', "Nama sekolah sudah dipakai di database!", true);
+                showToast("Nama sekolah sudah dipakai!");
+                return;
+            }
+
+            if (resDupCode.data && resDupCode.data.length > 0) {
+                closeConfirmModal();
+                document.getElementById('accessCode').classList.add('input-error');
+                document.getElementById('codeDuplicateHint').classList.remove('hidden');
+                showAutoMessage('formStatus', "Kode akses sudah dipakai sekolah lain di database!", true);
+                showToast("Kode akses sudah dipakai sekolah lain!");
+                return;
+            }
+
+            let error;
+            if (editId) {
+                const res = await supabaseClient.from('schools')
+                    .update({
+                        name: nama,
+                        tingkat: tingkat,
+                        access_code: accessCode,
+                        is_free: isFree,
+                        max_rombel: maxRombel,
+                        admin_token: adminToken
+                    })
+                    .eq('id', editId);
+                error = res.error;
+
+                if (!error) {
+                    const yearErr = await syncSchoolActiveAcademicYear(editId, initialYear);
+                    if (yearErr) error = yearErr;
+                }
+            } else {
+                const res = await supabaseClient.from('schools')
+                    .insert([{
+                        name: nama,
+                        tingkat: tingkat,
+                        access_code: accessCode,
+                        is_free: isFree,
+                        max_rombel: maxRombel,
+                        admin_token: adminToken
+                    }]).select();
+                error = res.error;
+
+                if (!error && res.data && res.data.length > 0) {
+                    const newSchoolId = res.data[0].id;
+                    const { data: newYearData, error: errYear } = await supabaseClient
+                        .from('academic_years')
+                        .insert([{ school_id: newSchoolId, name: initialYear, is_active: true }])
+                        .select('id')
+                        .maybeSingle();
+                    if (errYear) {
+                        error = errYear;
+                    } else if (newYearData && newYearData.id) {
+                        const { error: errSet } = await supabaseClient
+                            .from('announcement_settings')
+                            .upsert([{
+                                school_id: newSchoolId,
+                                academic_year_id: newYearData.id,
+                                waktu_buka: DEFAULT_WAKTU_BUKA_ISO,
+                                waktu_tutup: DEFAULT_WAKTU_TUTUP_ISO,
+                                zona_waktu: DEFAULT_ZONA_WAKTU,
+                                tampilkan_nilai: true,
+                                mode_download: 'print_client'
+                            }], { onConflict: 'school_id,academic_year_id' });
+                        if (errSet) error = errSet;
+                    }
+                }
+            }
+
+            closeConfirmModal();
+
+            if (error) {
+                showAutoMessage('formStatus', "Gagal menyimpan: " + error.message, true);
+            } else {
+                showAutoMessage('formStatus', editId ? "✅ Data sekolah & tahun ajaran berhasil diperbarui!" : "✅ Sekolah baru berhasil didaftarkan (jadwal default 01–31 Jan 2026)!");
+                resetFormSekolah();
+                loadDataSekolah();
+            }
+        }
+
+        function editSekolah(id) {
+            const s = allSchools.find(i => i.id === id);
+            if (!s) return;
+            document.getElementById('editSchoolId').value = s.id;
+
+            const schoolNameInput = document.getElementById('schoolName');
+            const accessCodeInput = document.getElementById('accessCode');
+            const adminTokenInput = document.getElementById('adminToken');
+            const yearInput = document.getElementById('initialAcademicYear');
+
+            schoolNameInput.value = (s.name || '').toUpperCase();
+            schoolNameInput.classList.remove('input-error');
+            accessCodeInput.classList.remove('input-error');
+            if (adminTokenInput) adminTokenInput.classList.remove('input-error');
+            document.getElementById('schoolDuplicateHint').classList.add('hidden');
+            document.getElementById('codeDuplicateHint').classList.add('hidden');
+            document.getElementById('btnSaveSchool').disabled = false;
+
+            document.getElementById('schoolTingkat').value = s.tingkat || 'SMP/MTs';
+            document.getElementById('isFree').value = s.is_free ? "true" : "false";
+            document.getElementById('maxRombel').value = s.max_rombel ?? 1;
+            accessCodeInput.value = (s.access_code || '').toUpperCase();
+            if (adminTokenInput) adminTokenInput.value = s.admin_token || '0000';
+
+            const activeYear = activePeriodeBySchool[s.id]?.yearName || '2026/2027';
+            document.getElementById('initialYearGroup').classList.remove('hidden');
+            if (yearInput) yearInput.value = activeYear;
+
+            toggleRombelLock();
+            updateSaveSchoolButtonState();
+
+            document.getElementById('formSchoolTitle').innerHTML = "✏️ Edit Data Sekolah";
+            document.getElementById('btnSaveSchool').innerHTML = "Update";
+            document.getElementById('btnCancelEdit').classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const formCard = document.getElementById('devFormCard');
+            formCard.style.boxShadow = '0 0 0 3px rgba(24, 59, 122, 0.35)';
+            setTimeout(() => { formCard.style.boxShadow = ''; }, 800);
+            schoolNameInput.focus();
+        }
+
+        function resetFormSekolah() {
+            document.getElementById('editSchoolId').value = '';
+            const schoolNameInput = document.getElementById('schoolName');
+            const accessCodeInput = document.getElementById('accessCode');
+            const adminTokenInput = document.getElementById('adminToken');
+
+            schoolNameInput.value = '';
+            schoolNameInput.classList.remove('input-error');
+            if (accessCodeInput) accessCodeInput.classList.remove('input-error');
+            if (adminTokenInput) adminTokenInput.classList.remove('input-error');
+            document.getElementById('schoolDuplicateHint').classList.add('hidden');
+            document.getElementById('codeDuplicateHint').classList.add('hidden');
+            document.getElementById('btnSaveSchool').disabled = false;
+
+            document.getElementById('initialYearGroup').classList.remove('hidden');
+            document.getElementById('initialAcademicYear').value = '2026/2027';
+            document.getElementById('isFree').value = 'true';
+            document.getElementById('maxRombel').value = '1';
+
+            toggleRombelLock();
+            generateCode();
+
+            document.getElementById('formSchoolTitle').innerHTML = "✨ Registrasi Sekolah Baru";
+            document.getElementById('btnSaveSchool').innerHTML = "Simpan";
+            document.getElementById('btnCancelEdit').classList.add('hidden');
+            document.getElementById('formStatus').innerText = '';
+        }
+
+        /* ==================== 13. FITUR PASTE OTOMATIS REGISTRASI SEKOLAH (DASHBOARD DEV) ==================== */
+        function openPasteRegisterModal() {
+            const modal = document.getElementById('pasteRegisterModal');
+            const textarea = document.getElementById('pasteRegisterTextarea');
+            const statusEl = document.getElementById('pasteModalStatus');
+            if (!modal || !textarea) return;
+
+            textarea.value = '';
+            textarea.style.height = '126px';
+            textarea.style.overflowY = 'hidden';
+            if (statusEl) statusEl.innerText = '';
+
+            modal.classList.add('active');
+            setTimeout(() => textarea.focus(), 60);
+        }
+
+        function closePasteRegisterModal() {
+            const modal = document.getElementById('pasteRegisterModal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function autoResizePasteTextarea(el) {
+            if (!el) return;
+            const minHeight = 126;
+            const maxHeight = Math.max(220, Math.round(window.innerHeight * 0.52));
+
+            el.style.height = 'auto';
+            const targetHeight = Math.max(minHeight, el.scrollHeight + 4);
+
+            if (targetHeight > maxHeight) {
+                el.style.height = maxHeight + 'px';
+                el.style.overflowY = 'auto';
+            } else {
+                el.style.height = targetHeight + 'px';
+                el.style.overflowY = 'hidden';
+            }
+        }
+
+        async function pasteFromClipboardToBox() {
+            const textarea = document.getElementById('pasteRegisterTextarea');
+            if (!textarea) return;
+
+            if (!navigator.clipboard || !navigator.clipboard.readText) {
+                textarea.focus();
+                showAutoMessage('pasteModalStatus', 'Browser tidak mendukung baca clipboard otomatis. Silakan tempel manual (Ctrl+V).', true);
+                return;
+            }
+
+            try {
+                const clipText = await navigator.clipboard.readText();
+                if (!clipText || !clipText.trim()) {
+                    showAutoMessage('pasteModalStatus', 'Clipboard kosong! Salin teks pendaftaran terlebih dahulu.', true);
+                    textarea.focus();
+                    return;
+                }
+
+                textarea.value = clipText;
+                autoResizePasteTextarea(textarea);
+                textarea.focus();
+                showAutoMessage('pasteModalStatus', '✅ Teks berhasil ditempel dari clipboard!');
+            } catch (err) {
+                textarea.focus();
+                showAutoMessage('pasteModalStatus', 'Izin clipboard diblokir browser. Silakan tempel manual (Ctrl+V / tahan & Tempel).', true);
+            }
+        }
+
+        function normalizeTingkatSekolah(rawTingkat) {
+            const upper = String(rawTingkat || '').trim().toUpperCase();
+            if (!upper) return '';
+            if (upper.includes('SMP') || upper.includes('MTS')) return 'SMP/MTs';
+            if (upper.includes('SMA') || upper.includes('SMK') || upper.includes('MA')) return 'SMA/SMK';
+            if (upper.includes('SD') || upper.includes('MI')) return 'SD/MI';
+            return '';
+        }
+
+        function processPastedRegistrationText() {
+            const textarea = document.getElementById('pasteRegisterTextarea');
+            const rawText = textarea ? textarea.value.trim() : '';
+
+            if (!rawText) {
+                showAutoMessage('pasteModalStatus', 'Kotak teks masih kosong! Klik "Paste" atau tempel teks pendaftaran.', true);
+                if (textarea) textarea.focus();
+                return;
+            }
+
+            let parsedSchoolName = '';
+            let parsedTingkat = '';
+            let parsedRombel = '';
+
+            const lines = rawText.split(/\r?\n/);
+            lines.forEach(line => {
+                const cleanLine = line.trim();
+                const match = cleanLine.match(/^([^=:]+?)\s*[=:]\s*(.+)$/);
+                if (!match) return;
+
+                const key = match[1].trim().toLowerCase();
+                const val = match[2].trim();
+
+                if (key.includes('nama sekolah') || key === 'sekolah') {
+                    parsedSchoolName = val.replace(/\s+/g, ' ').toUpperCase();
+                } else if (key.includes('tingkat') || key.includes('jenjang')) {
+                    parsedTingkat = normalizeTingkatSekolah(val);
+                } else if (key.includes('rombel')) {
+                    const numMatch = val.match(/\d+/);
+                    if (numMatch) {
+                        const rombelInt = parseInt(numMatch[0], 10);
+                        if (!isNaN(rombelInt) && rombelInt >= 1) {
+                            parsedRombel = String(rombelInt);
+                        }
+                    }
+                }
+            });
+
+            if (!parsedSchoolName && !parsedTingkat && !parsedRombel) {
+                showAutoMessage('pasteModalStatus', 'Format teks tidak dikenali! Pastikan memuat Nama Sekolah, Tingkat, atau Jumlah Rombel.', true);
+                if (textarea) textarea.focus();
+                return;
+            }
+
+            const editIdEl = document.getElementById('editSchoolId');
+            if (editIdEl && editIdEl.value !== '') {
+                resetFormSekolah();
+            }
+
+            const schoolNameInput = document.getElementById('schoolName');
+            const tingkatSelect = document.getElementById('schoolTingkat');
+            const rombelInput = document.getElementById('maxRombel');
+
+            if (parsedSchoolName && schoolNameInput) {
+                schoolNameInput.value = parsedSchoolName;
+                handleSchoolNameInput(schoolNameInput, !!parsedTingkat);
+            }
+            if (parsedTingkat && tingkatSelect) {
+                tingkatSelect.value = parsedTingkat;
+            }
+            if (parsedRombel && rombelInput) {
+                toggleRombelLock();
+                rombelInput.value = parsedRombel;
+            }
+
+            closePasteRegisterModal();
+
+            const formCard = document.getElementById('devFormCard');
+            if (formCard) {
+                formCard.style.boxShadow = '0 0 0 3px rgba(22, 163, 74, 0.35)';
+                setTimeout(() => { formCard.style.boxShadow = ''; }, 900);
+            }
+
+            showToast('✅ Data pendaftaran berhasil diterapkan ke form!', true);
+            if (schoolNameInput) schoolNameInput.focus();
+        }
+
+        /* ==================== 14. INISIALISASI HALAMAN ==================== */
+        resetFormSekolah();
+        cekSesiDeveloper();
+    </script>
 </body>
 </html>

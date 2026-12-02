@@ -1,14 +1,17 @@
 /* ==========================================================================
-   Logika Halaman Awal: Jam Realtime (Format Tanggal DD Mmm YYYY) + 5x Klik Dev,
-   Cek 6 Kode Akses + Tombol Reset + Auto-Hide Alert, Countdown Tersinkron,
-   Loading Antrian Otomatis, Login Siswa & Admin
+   Logika Halaman Awal (Terhubung Penuh ke Supabase):
+   - Jam Realtime (Format Tanggal DD Mmm YYYY) + 5x Klik Login Developer
+   - Cek 6 Kode Akses Sekolah via RPC get_info_sekolah
+   - Countdown Tersinkron Waktu Server Supabase + Zona Waktu Sekolah + Antrean Otomatis
+   - Login Siswa (RPC cek_kelulusan_siswa), Login Admin Sekolah (RPC login_admin_sekolah),
+     dan Login Developer (RPC login_developer)
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const { loadDB, getActiveTahunAjaran, getPengaturan, showToast, formatDateID, resetDB } = window.AppConfig;
-  const { runOpeningQueue, cacheStudentResult } = window.NetQueue;
+  const { getSupabaseClient, showToast, formatDateID, SVG_LOGO_SEKOLAH } = window.AppConfig;
+  const { runOpeningQueue, cacheStudentResult, withRetry } = window.NetQueue || {};
   const { setSession, navigateTo } = window.AppAuth;
 
   const SHORT_MONTHS_ID = [
@@ -20,6 +23,8 @@
   let selectedSchool = null;
   let selectedSetting = null;
   let selectedTA = null;
+  let selectedSemester = null;
+  let serverOffsetMs = 0;
   let countdownTimer = null;
   let activeLoginTab = "siswa";
   let loginScheduleState = "open"; // "before_open" | "open" | "closed"
@@ -27,6 +32,10 @@
   let secretClicks = 0;
   let secretResetTimer = null;
   const alertAutoHideTimers = {};
+
+  function getServerNowMs() {
+    return Date.now() + serverOffsetMs;
+  }
 
   function detectIndonesiaTZ() {
     const offsetMin = -new Date().getTimezoneOffset();
@@ -39,6 +48,22 @@
     if (tz === "WITA") return "Asia/Makassar";
     if (tz === "WIT") return "Asia/Jayapura";
     return "Asia/Jakarta";
+  }
+
+  function applyTimezoneSelection(tz) {
+    const validTz = ["WIB", "WITA", "WIT"].includes(tz) ? tz : "WIB";
+    currentTZ = validTz;
+    document.querySelectorAll(".tz-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tz === currentTZ);
+    });
+    updateRealtimeClock();
+    if (selectedSetting && selectedSetting.waktu_buka) {
+      const schedEl = document.getElementById("cd-schedule-info");
+      if (schedEl) {
+        schedEl.textContent =
+          "Dibuka pada: " + formatDateID(selectedSetting.waktu_buka, currentTZ);
+      }
+    }
   }
 
   function formatShortDateDDMmmYYYY(dateObj, ianaTz) {
@@ -63,11 +88,10 @@
     return `${day} ${monthShort} ${year}`;
   }
 
-  /* ---------- 1. Realtime Clock (Tanggal DD Mmm YYYY, Jam:Menit:Detik WIB/WITA/WIT) ---------- */
+  /* ---------- 1. Realtime Clock & 5x Klik Akses Developer ---------- */
   function updateRealtimeClock() {
-    const now = new Date();
+    const now = new Date(getServerNowMs());
     const tz = getIANAForTZ(currentTZ);
-
     const dateStr = formatShortDateDDMmmYYYY(now, tz);
 
     const timeParts = new Intl.DateTimeFormat("id-ID", {
@@ -94,20 +118,14 @@
     tzBtns.forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tz === currentTZ);
       btn.addEventListener("click", () => {
-        currentTZ = btn.dataset.tz;
-        tzBtns.forEach((b) => b.classList.toggle("active", b.dataset.tz === currentTZ));
-        updateRealtimeClock();
-        if (selectedSetting) {
-          document.getElementById("cd-schedule-info").textContent =
-            "Dibuka pada: " + formatDateID(selectedSetting.waktu_buka, currentTZ);
-        }
+        applyTimezoneSelection(btn.dataset.tz);
       });
     });
 
     updateRealtimeClock();
     setInterval(updateRealtimeClock, 1000);
 
-    // Tombol Icon Jam: Klik 5x berturut-turut untuk masuk ke form Login Developer
+    // Klik icon jam 5x berturut-turut untuk membuka Login Panel Developer
     const secretBtn = document.getElementById("btn-secret-clock");
     if (secretBtn) {
       secretBtn.addEventListener("click", () => {
@@ -126,7 +144,8 @@
           stopCountdown();
           clearBeforeOpenRedirect();
           switchView("view-dev-login");
-          document.getElementById("dev-username").focus();
+          const devUserInput = document.getElementById("dev-username");
+          if (devUserInput) devUserInput.focus();
         }
       });
     }
@@ -204,7 +223,7 @@
     el.classList.remove("hidden");
   }
 
-  /* ---------- 3. Input 6 Karakter Huruf Kapital ---------- */
+  /* ---------- 3. Input 6 Karakter Kode Akses Sekolah ---------- */
   function getCodeInputs() {
     return Array.from(document.querySelectorAll(".code-char"));
   }
@@ -284,35 +303,44 @@
       e.preventDefault();
       handleCheckSchoolCode();
     });
-
-    // Tombol cepat kode demo
-    document.querySelectorAll("[data-demo-code]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        fillAccessCode(btn.dataset.demoCode);
-        handleCheckSchoolCode();
-      });
-    });
-
-    document.getElementById("btn-reset-demo").addEventListener("click", () => {
-      resetDB();
-      showToast("Data dummy berhasil direset. Kode SMPN02 siap hitung mundur 18 detik.");
-      fillAccessCode("");
-      switchView("view-kode");
-    });
   }
 
-  /* ---------- 4. Cek Kode Sekolah & Evaluasi Jadwal ---------- */
-  function evaluateScheduleState(setting) {
-    const nowMs = Date.now();
-    const openMs = new Date(setting.waktu_buka).getTime();
-    const closeMs = new Date(setting.waktu_tutup).getTime();
+  /* ---------- 4. Helper Eksekusi RPC Supabase ---------- */
+  async function callSupabaseRpc(fnName, params) {
+    const sb = getSupabaseClient();
+    if (!sb) {
+      throw new Error("Koneksi Supabase belum terinisialisasi. Periksa js/config.js.");
+    }
 
-    if (nowMs < openMs) return "before_open";
-    if (nowMs > closeMs) return "closed";
+    const exec = async () => {
+      const { data, error } = await sb.rpc(fnName, params);
+      if (error) {
+        const err = new Error(error.message || "Gagal terhubung ke server Supabase.");
+        err.status = error.code;
+        throw err;
+      }
+      return data;
+    };
+
+    if (typeof withRetry === "function") {
+      return await withRetry(exec, { maxAttempts: 3, baseDelayMs: 1200 });
+    }
+    return await exec();
+  }
+
+  /* ---------- 5. Cek Kode Sekolah ke Supabase & Evaluasi Jadwal ---------- */
+  function evaluateScheduleState(setting) {
+    if (!setting) return "open";
+    const nowMs = getServerNowMs();
+    const openMs = setting.waktu_buka ? new Date(setting.waktu_buka).getTime() : NaN;
+    const closeMs = setting.waktu_tutup ? new Date(setting.waktu_tutup).getTime() : NaN;
+
+    if (!Number.isNaN(openMs) && nowMs < openMs) return "before_open";
+    if (!Number.isNaN(closeMs) && nowMs > closeMs) return "closed";
     return "open";
   }
 
-  function handleCheckSchoolCode() {
+  async function handleCheckSchoolCode() {
     hideAllAlerts();
     const code = getAccessCodeValue();
     if (code.length !== 6) {
@@ -325,36 +353,63 @@
       return;
     }
 
-    const db = loadDB();
-    const school = db.sekolah.find((s) => s.kode_akses.toUpperCase() === code && s.is_active);
-    if (!school) {
-      showAlert(
-        "alert-kode",
-        `Kode akses "${code}" tidak ditemukan atau sekolah sedang nonaktif.`,
-        "error",
-        4000
-      );
-      return;
+    const btnCek = document.getElementById("btn-cek-kode");
+    const origText = btnCek ? btnCek.textContent : "Cek Kode Sekolah →";
+    if (btnCek) {
+      btnCek.disabled = true;
+      btnCek.textContent = "Memeriksa...";
     }
 
-    const ta = getActiveTahunAjaran(db);
-    const setting = getPengaturan(db, school.id, ta.id);
+    try {
+      const res = await callSupabaseRpc("get_info_sekolah", { p_kode_akses: code });
 
-    selectedSchool = school;
-    selectedTA = ta;
-    selectedSetting = setting;
+      if (!res || !res.success) {
+        showAlert(
+          "alert-kode",
+          (res && res.message) || `Kode akses "${code}" tidak ditemukan atau sekolah sedang nonaktif.`,
+          "error",
+          4000
+        );
+        return;
+      }
 
-    const state = evaluateScheduleState(setting);
-    if (state === "before_open") {
-      startCountdownView(new Date(setting.waktu_buka).getTime());
-    } else if (state === "closed") {
-      openLoginView("closed", "siswa");
-    } else {
-      openLoginView("open", "siswa");
+      if (res.server_time) {
+        serverOffsetMs = new Date(res.server_time).getTime() - Date.now();
+      }
+
+      selectedSchool = res.school;
+      selectedTA = res.tahun_ajaran || { id: null, nama: res.school.tahun_pelajaran || "2026/2027" };
+      selectedSemester = res.semester || null;
+      selectedSetting = res.pengaturan || null;
+
+      if (selectedSetting && selectedSetting.zona_waktu) {
+        applyTimezoneSelection(selectedSetting.zona_waktu);
+      }
+
+      const state = evaluateScheduleState(selectedSetting);
+      if (state === "before_open") {
+        startCountdownView(new Date(selectedSetting.waktu_buka).getTime());
+      } else if (state === "closed") {
+        openLoginView("closed", "siswa");
+      } else {
+        openLoginView("open", "siswa");
+      }
+    } catch (err) {
+      showAlert(
+        "alert-kode",
+        "Terjadi kendala koneksi ke database: " + (err.message || "Coba beberapa saat lagi."),
+        "error",
+        4500
+      );
+    } finally {
+      if (btnCek) {
+        btnCek.disabled = false;
+        btnCek.textContent = origText;
+      }
     }
   }
 
-  /* ---------- 5. Countdown Pengumuman + Auto Refresh via Antrian ---------- */
+  /* ---------- 6. Countdown Pengumuman + Auto Refresh via Antrian ---------- */
   function stopCountdown() {
     if (countdownTimer) {
       clearInterval(countdownTimer);
@@ -364,16 +419,19 @@
 
   function startCountdownView(targetOpenMs) {
     stopCountdown();
-    document.getElementById("cd-jenjang-badge").textContent =
-      `${selectedSchool.jenjang} • TA ${selectedTA.nama} • ${selectedSchool.kode_akses}`;
-    document.getElementById("cd-school-name").textContent = selectedSchool.nama_sekolah;
+    const jenjang = selectedSchool.jenjang || selectedSchool.tingkat || "-";
+    const taNama = selectedTA.nama || selectedTA.name || selectedSchool.tahun_pelajaran || "-";
+    const kode = selectedSchool.kode_akses || selectedSchool.access_code || "-";
+
+    document.getElementById("cd-jenjang-badge").textContent = `${jenjang} • TA ${taNama} • ${kode}`;
+    document.getElementById("cd-school-name").textContent = selectedSchool.nama_sekolah || selectedSchool.name;
     document.getElementById("cd-schedule-info").textContent =
       "Dibuka pada: " + formatDateID(new Date(targetOpenMs).toISOString(), currentTZ);
 
     switchView("view-countdown");
 
     function renderRemaining() {
-      const diff = targetOpenMs - Date.now();
+      const diff = targetOpenMs - getServerNowMs();
       if (diff <= 0) {
         stopCountdown();
         document.getElementById("cd-days").textContent = "00";
@@ -405,16 +463,20 @@
     const bar = document.getElementById("queue-progress-bar");
     const sub = document.getElementById("queue-subtext");
 
-    await runOpeningQueue(({ pct, remaining, queueNo }) => {
-      bar.style.width = `${pct}%`;
-      sub.textContent = `Antrean #${queueNo} • Menghubungkan otomatis dalam ±${remaining} detik...`;
-    });
+    if (typeof runOpeningQueue === "function") {
+      await runOpeningQueue(({ pct, remaining, queueNo }) => {
+        bar.style.width = `${pct}%`;
+        sub.textContent = `Antrean #${queueNo} • Menghubungkan otomatis dalam ±${remaining} detik...`;
+      });
+    }
 
     openLoginView("open", "siswa");
-    showToast("Waktu pengumuman telah dibuka! Silakan login.");
+    if (typeof showToast === "function") {
+      showToast("Waktu pengumuman telah dibuka! Silakan login.");
+    }
   }
 
-  /* ---------- 6. Login Siswa (Default) & Login Admin ---------- */
+  /* ---------- 7. Login Siswa (Default) & Login Admin Sekolah ---------- */
   function setSiswaFormDisabled(disabled) {
     const siswaForm = document.getElementById("form-login-siswa");
     const nisnInput = document.getElementById("siswa-nisn");
@@ -454,11 +516,16 @@
     clearBeforeOpenRedirect();
     loginScheduleState = state || "open";
 
-    document.getElementById("login-school-logo").src =
-      selectedSetting.aset_grafis.logo_sekolah || window.AppConfig.SVG_LOGO_SEKOLAH;
-    document.getElementById("login-school-name").textContent = selectedSchool.nama_sekolah;
+    const aset = (selectedSetting && selectedSetting.aset_grafis) || {};
+    document.getElementById("login-school-logo").src = aset.logo_sekolah || SVG_LOGO_SEKOLAH;
+    document.getElementById("login-school-name").textContent =
+      selectedSchool.nama_sekolah || selectedSchool.name;
+
+    const jenjang = selectedSchool.jenjang || selectedSchool.tingkat || "-";
+    const kode = selectedSchool.kode_akses || selectedSchool.access_code || "-";
+    const taNama = selectedTA.nama || selectedTA.name || selectedSchool.tahun_pelajaran || "-";
     document.getElementById("login-school-meta").textContent =
-      `Jenjang ${selectedSchool.jenjang} • Kode ${selectedSchool.kode_akses} • TA ${selectedTA.nama}`;
+      `Jenjang ${jenjang} • Kode ${kode} • TA ${taNama}`;
 
     const closedNote = document.getElementById("login-closed-warning");
     const isClosed = loginScheduleState === "closed";
@@ -493,40 +560,28 @@
   }
 
   function initLoginAndNavigation() {
-    // Tombol Back dari Countdown -> Kode Akses
     document.getElementById("btn-back-from-cd").addEventListener("click", () => {
       stopCountdown();
       switchView("view-kode");
     });
 
-    // Tombol Simulasi 5 Detik di Countdown (khusus uji coba cepat)
-    document.getElementById("btn-sim-5s").addEventListener("click", () => {
-      const target = Date.now() + 5200;
-      startCountdownView(target);
-      showToast("Simulasi cepat aktif: countdown diset ke 5 detik.");
-    });
-
-    // Tombol Masuk Admin dari halaman Countdown:
-    // Login siswa tetap disable jika jadwal belum terlampaui, namun admin tetap bisa masuk
+    // Tombol Masuk Admin dari halaman Countdown
     document.getElementById("btn-admin-from-cd").addEventListener("click", () => {
       const currentState = selectedSetting ? evaluateScheduleState(selectedSetting) : "before_open";
       openLoginView(currentState, "admin");
-      const adminUserInput = document.getElementById("admin-username");
-      if (adminUserInput) adminUserInput.focus();
+      const adminTokenInput = document.getElementById("admin-token");
+      if (adminTokenInput) adminTokenInput.focus();
     });
 
-    // Tombol Back dari Login -> Kode Akses
     document.getElementById("btn-back-from-login").addEventListener("click", () => {
       clearBeforeOpenRedirect();
       switchView("view-kode");
     });
 
-    // Tombol Back dari Login Dev -> Kode Akses
     document.getElementById("btn-back-from-dev").addEventListener("click", () => {
       switchView("view-kode");
     });
 
-    // Switch Tab Siswa / Admin
     document.getElementById("tab-siswa").addEventListener("click", () => {
       setLoginTab("siswa");
     });
@@ -534,7 +589,6 @@
       setLoginTab("admin");
     });
 
-    // Klik pada area form siswa saat terkunci sebelum jadwal buka
     const formLoginSiswa = document.getElementById("form-login-siswa");
     if (formLoginSiswa) {
       formLoginSiswa.addEventListener("click", (e) => {
@@ -544,7 +598,6 @@
       });
     }
 
-    // Toggle lihat password
     document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.disabled) return;
@@ -554,8 +607,16 @@
       });
     });
 
-    // Submit Login Siswa
-    document.getElementById("form-login-siswa").addEventListener("submit", (e) => {
+    // Validasi angka saja pada Token Admin 4 Digit
+    const adminTokenInput = document.getElementById("admin-token");
+    if (adminTokenInput) {
+      adminTokenInput.addEventListener("input", () => {
+        adminTokenInput.value = adminTokenInput.value.replace(/[^0-9]/g, "").slice(0, 4);
+      });
+    }
+
+    // Submit Login Siswa -> RPC Supabase cek_kelulusan_siswa
+    document.getElementById("form-login-siswa").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (loginScheduleState === "before_open") {
         triggerBeforeOpenWarningAndRedirect();
@@ -570,93 +631,185 @@
       const token = document.getElementById("siswa-token").value.trim().toUpperCase();
 
       if (!identitas || !token) {
-        showAlert("alert-login", "Harap lengkapi NISN/NIS dan Token/Password Anda.");
+        showAlert("alert-login", "Harap lengkapi NISN/NIS dan Password/Token Anda.");
         return;
       }
 
-      const db = loadDB();
-      const student = db.siswa_kelulusan.find(
-        (s) =>
-          s.sekolah_id === selectedSchool.id &&
-          s.tahun_ajaran_id === selectedTA.id &&
-          (s.nisn === identitas || s.nis === identitas) &&
-          s.token_akses.toUpperCase() === token
-      );
+      const btnSubmit = document.getElementById("btn-login-siswa");
+      const origText = btnSubmit ? btnSubmit.textContent : "Lihat Hasil →";
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Memeriksa...";
+      }
 
-      if (!student) {
+      try {
+        const kodeAkses = selectedSchool.kode_akses || selectedSchool.access_code;
+        const res = await callSupabaseRpc("cek_kelulusan_siswa", {
+          p_kode_akses: kodeAkses,
+          p_identitas: identitas,
+          p_token: token,
+        });
+
+        if (!res || !res.success) {
+          showAlert(
+            "alert-login",
+            (res && res.message) || "Data NISN/NIS atau Password tidak cocok."
+          );
+          return;
+        }
+
+        const payload = {
+          role: "siswa",
+          sekolah: res.sekolah,
+          tahun_ajaran: res.tahun_ajaran,
+          pengaturan: res.pengaturan,
+          rombel: res.rombel,
+          siswa: res.siswa,
+        };
+
+        setSession({
+          role: "siswa",
+          sekolah_id: res.sekolah.id,
+          tahun_ajaran_id: res.tahun_ajaran ? res.tahun_ajaran.id : null,
+          siswa_id: res.siswa.id,
+        });
+        if (typeof cacheStudentResult === "function") {
+          cacheStudentResult(payload);
+        }
+        navigateTo("pengumuman.html");
+      } catch (err) {
         showAlert(
           "alert-login",
-          "Data NISN/NIS atau Token tidak cocok. Periksa kembali kartu ujian/pengumuman Anda."
+          "Gagal memverifikasi data siswa: " + (err.message || "Periksa koneksi internet Anda.")
         );
-        return;
+      } finally {
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = origText;
+        }
       }
-
-      const rombel = db.rombel.find((r) => r.id === student.rombel_id) || {
-        nama_rombel: "-",
-        jurusan: "-",
-      };
-
-      const payload = {
-        role: "siswa",
-        sekolah: selectedSchool,
-        tahun_ajaran: selectedTA,
-        pengaturan: selectedSetting,
-        rombel,
-        siswa: student,
-      };
-
-      setSession({
-        role: "siswa",
-        sekolah_id: selectedSchool.id,
-        tahun_ajaran_id: selectedTA.id,
-        siswa_id: student.id,
-      });
-      cacheStudentResult(payload);
-      navigateTo("pengumuman.html");
     });
 
-    // Submit Login Admin Sekolah
-    document.getElementById("form-login-admin").addEventListener("submit", (e) => {
+    // Submit Login Admin Sekolah -> RPC Supabase login_admin_sekolah
+    document.getElementById("form-login-admin").addEventListener("submit", async (e) => {
       e.preventDefault();
       clearBeforeOpenRedirect();
       hideAllAlerts();
-      const user = document.getElementById("admin-username").value.trim();
-      const pass = document.getElementById("admin-password").value;
 
-      const db = loadDB();
-      const school = db.sekolah.find((s) => s.id === selectedSchool.id);
-      if (!school || school.admin_username !== user || school.admin_password !== pass) {
-        showAlert("alert-login", "Username atau password Admin Sekolah tidak sesuai.");
+      const token = (document.getElementById("admin-token").value || "").trim();
+      if (!/^\d{4}$/.test(token)) {
+        showAlert("alert-login", "Masukkan tepat 4 digit angka Token Admin Sekolah.");
         return;
       }
 
-      setSession({
-        role: "admin_sekolah",
-        sekolah_id: school.id,
-        tahun_ajaran_id: selectedTA.id,
-        nama: `Admin ${school.nama_sekolah}`,
-      });
-      navigateTo("admin-dashboard.html");
+      const btnAdminSubmit = document.getElementById("btn-login-admin");
+      const origText = btnAdminSubmit ? btnAdminSubmit.textContent : "Masuk Admin →";
+      if (btnAdminSubmit) {
+        btnAdminSubmit.disabled = true;
+        btnAdminSubmit.textContent = "Memverifikasi...";
+      }
+
+      try {
+        const kodeAkses = selectedSchool.kode_akses || selectedSchool.access_code;
+        const res = await callSupabaseRpc("login_admin_sekolah", {
+          p_kode_akses: kodeAkses,
+          p_token: token,
+        });
+
+        if (!res || !res.success) {
+          showAlert(
+            "alert-login",
+            (res && res.message) || "Token Admin Sekolah tidak sesuai."
+          );
+          return;
+        }
+
+        const schoolData = res.school;
+        const adminDisplayName = schoolData.admin_name
+          ? `${schoolData.admin_name} (${schoolData.name})`
+          : `Admin ${schoolData.name}`;
+
+        setSession({
+          role: "admin_sekolah",
+          sekolah_id: schoolData.id,
+          tahun_ajaran_id: res.tahun_ajaran ? res.tahun_ajaran.id : null,
+          semester_id: res.semester ? res.semester.id : null,
+          nama: adminDisplayName,
+          school: schoolData,
+          tahun_ajaran: res.tahun_ajaran,
+          semester: res.semester,
+        });
+
+        if (typeof showToast === "function") {
+          showToast(`Selamat datang, ${adminDisplayName}!`);
+        }
+        navigateTo("admin-dashboard.html");
+      } catch (err) {
+        showAlert(
+          "alert-login",
+          "Gagal masuk sebagai Admin Sekolah: " + (err.message || "Periksa koneksi internet Anda.")
+        );
+      } finally {
+        if (btnAdminSubmit) {
+          btnAdminSubmit.disabled = false;
+          btnAdminSubmit.textContent = origText;
+        }
+      }
     });
 
-    // Submit Login Developer
-    document.getElementById("form-login-dev").addEventListener("submit", (e) => {
+    // Submit Login Developer -> RPC Supabase login_developer
+    document.getElementById("form-login-dev").addEventListener("submit", async (e) => {
       e.preventDefault();
       hideAllAlerts();
+
       const user = document.getElementById("dev-username").value.trim();
       const pass = document.getElementById("dev-password").value;
 
-      const db = loadDB();
-      if (user !== db.devAccount.username || pass !== db.devAccount.password) {
-        showAlert("alert-dev", "Kredensial Developer tidak valid.");
+      if (!user || !pass) {
+        showAlert("alert-dev", "Username dan password developer wajib diisi.");
         return;
       }
 
-      setSession({
-        role: "dev",
-        nama: db.devAccount.nama,
-      });
-      navigateTo("dev-dashboard.html");
+      const btnDevSubmit = document.getElementById("btn-login-dev");
+      const origText = btnDevSubmit ? btnDevSubmit.textContent : "Masuk Dev →";
+      if (btnDevSubmit) {
+        btnDevSubmit.disabled = true;
+        btnDevSubmit.textContent = "Memverifikasi...";
+      }
+
+      try {
+        const res = await callSupabaseRpc("login_developer", {
+          p_username: user,
+          p_password: pass,
+        });
+
+        if (!res || !res.success) {
+          showAlert(
+            "alert-dev",
+            (res && res.message) || "Username atau password Developer tidak valid."
+          );
+          return;
+        }
+
+        setSession({
+          role: "dev",
+          id: res.dev.id,
+          username: res.dev.username,
+          nama: res.dev.nama || "Developer",
+        });
+
+        navigateTo("dev-dashboard.html");
+      } catch (err) {
+        showAlert(
+          "alert-dev",
+          "Gagal terhubung ke database Supabase: " + (err.message || "Coba beberapa saat lagi.")
+        );
+      } finally {
+        if (btnDevSubmit) {
+          btnDevSubmit.disabled = false;
+          btnDevSubmit.textContent = origText;
+        }
+      }
     });
   }
 
