@@ -12,7 +12,7 @@
        - Tanpa scroll halaman (100dvh), memaksimalkan layar HP & Laptop
        - Toggle tema terang/gelap terintegrasi pada ikon topi wisuda
        - Panel waktu ringkas: tombol lokasi waktu, jam realtime & tanggal (DD Mmm YYYY)
-       - Antisipasi keyboard T9 & QWERTY/Laptop pada input 6 karakter kode sekolah
+       - Input kode akses sekolah 1 kotak tunggal rata tengah dengan fokus otomatis
        - Responsif penuh saat keyboard HP muncul (login dev/admin/siswa)
        - Tombol "Daftar" terkunci di pojok kanan atas + Modal Pendaftaran WhatsApp & QR
        ========================================================================= */
@@ -533,17 +533,14 @@
       color: var(--p-text);
     }
 
-    /* === 6 KOTAK KODE AKSES + DUKUNGAN KEYBOARD T9 & QWERTY === */
-    body.portal-modern-page .code-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 7px;
+    /* === 1 KOTAK KODE AKSES SEKOLAH RATA TENGAH === */
+    body.portal-modern-page .code-single-wrap {
       width: 100%;
-      max-width: 312px;
-      margin: 12px auto 8px;
+      max-width: 320px;
+      margin: 12px auto 12px;
     }
 
-    body.portal-modern-page .code-grid.code-shake {
+    body.portal-modern-page .code-single-wrap.code-shake {
       animation: codeShake 0.36s ease;
     }
 
@@ -555,130 +552,55 @@
       80% { transform: translateX(5px); }
     }
 
-    .code-cell-wrap {
-      position: relative;
+    body.portal-modern-page .code-single-input {
       width: 100%;
-    }
-
-    body.portal-modern-page .code-char {
-      width: 100%;
-      height: 48px;
+      height: 52px;
       text-align: center;
       font-family: inherit;
-      font-size: 1.3rem;
+      font-size: 1.45rem;
       font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.34em;
+      padding: 0 14px 0 calc(14px + 0.34em);
       text-transform: uppercase;
       color: var(--p-text);
       background: var(--p-code-bg);
       border: 2px solid var(--p-panel-border);
-      border-radius: 12px;
+      border-radius: 13px;
       outline: none;
-      padding: 0;
       touch-action: manipulation;
       transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
-    body.portal-modern-page .code-char:focus {
+    body.portal-modern-page .code-single-input::placeholder {
+      color: var(--p-muted);
+      opacity: 0.62;
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.34em;
+      text-transform: none;
+    }
+
+    body.portal-modern-page .code-single-input::-webkit-input-placeholder {
+      color: var(--p-muted);
+      opacity: 0.62;
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.34em;
+      text-transform: none;
+    }
+
+    body.portal-modern-page .code-single-input:focus {
       border-color: var(--p-accent);
       background: var(--p-input-focus-bg);
       box-shadow: 0 0 0 3px rgba(234, 179, 46, 0.24);
     }
 
-    body.portal-modern-page .code-char.filled {
+    body.portal-modern-page .code-single-input.filled {
       border-color: var(--p-primary-mid);
       background: var(--p-code-filled-bg);
-    }
-
-    body.portal-modern-page .code-char.is-t9-pending {
-      border-color: #d97706;
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
-    }
-
-    /* Indikator hitung mundur 3 detik saat mengetik dengan keyboard T9 */
-    .t9-cell-bar {
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      bottom: 4px;
-      height: 3px;
-      border-radius: 999px;
-      background: var(--p-accent);
-      transform-origin: left center;
-      transform: scaleX(0);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .t9-cell-bar.active {
-      opacity: 1;
-      animation: t9HoldDrain 3s linear forwards;
-    }
-
-    @keyframes t9HoldDrain {
-      from { transform: scaleX(1); }
-      to { transform: scaleX(0); }
-    }
-
-    /* Baris kontrol mode keyboard T9 / QWERTY */
-    .t9-mode-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin: 4px auto 8px;
-      flex-wrap: wrap;
-    }
-
-    .t9-mode-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      border: 1.5px solid var(--p-panel-border);
-      background: var(--p-surface-alt);
-      color: var(--p-text-secondary);
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-    }
-
-    .t9-mode-toggle:hover {
-      border-color: var(--p-primary-light);
-      color: var(--p-text);
-    }
-
-    .t9-mode-toggle.is-t9-active {
-      background: var(--p-warning-bg);
-      border-color: var(--p-warning-border);
-      color: var(--p-warning-text);
-    }
-
-    .t9-next-now-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      min-height: 32px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1.5px solid var(--p-primary-mid);
-      background: var(--p-primary-soft);
-      color: var(--p-primary);
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 800;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .t9-next-now-btn.hidden {
-      display: none !important;
     }
 
     /* === BARIS AKSI CEK KODE === */
@@ -903,6 +825,7 @@
       font-size: 0.84rem;
       font-weight: 600;
       margin-bottom: 14px;
+      text-align: center;
       opacity: 1;
       transform: translateY(0);
       transition: opacity 0.28s ease, transform 0.28s ease;
@@ -1489,14 +1412,21 @@
         padding: 26px 32px 28px;
       }
 
-      body.portal-modern-page .code-grid {
-        max-width: 390px;
-        gap: 10px;
+      body.portal-modern-page .code-single-wrap {
+        max-width: 400px;
       }
 
-      body.portal-modern-page .code-char {
-        height: 60px;
-        font-size: 1.55rem;
+      body.portal-modern-page .code-single-input {
+        height: 62px;
+        font-size: 1.85rem;
+        letter-spacing: 0.4em;
+        padding: 0 18px 0 calc(18px + 0.4em);
+      }
+
+      body.portal-modern-page .code-single-input::placeholder,
+      body.portal-modern-page .code-single-input::-webkit-input-placeholder {
+        font-size: 2rem;
+        letter-spacing: 0.4em;
       }
 
       body.portal-modern-page .btn-row-equal {
@@ -1616,16 +1546,23 @@
         margin: 12px 0 20px;
       }
 
-      body.portal-modern-page .code-grid {
-        max-width: 450px;
-        gap: 12px;
-        margin: 16px auto 10px;
+      body.portal-modern-page .code-single-wrap {
+        max-width: 460px;
+        margin: 16px auto 14px;
       }
 
-      body.portal-modern-page .code-char {
-        height: 72px;
-        font-size: 1.95rem;
+      body.portal-modern-page .code-single-input {
+        height: 74px;
+        font-size: 2.2rem;
+        letter-spacing: 0.44em;
+        padding: 0 22px 0 calc(22px + 0.44em);
         border-radius: 16px;
+      }
+
+      body.portal-modern-page .code-single-input::placeholder,
+      body.portal-modern-page .code-single-input::-webkit-input-placeholder {
+        font-size: 2.35rem;
+        letter-spacing: 0.44em;
       }
 
       .code-action-row {
@@ -1805,7 +1742,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .daftar-fab-btn,
-      body.portal-modern-page .code-grid.code-shake {
+      body.portal-modern-page .code-single-wrap.code-shake {
         animation: none !important;
       }
       .daftar-fab-btn {
@@ -1919,60 +1856,39 @@
       </header>
 
       <div class="portal-body">
-        <!-- STEP 1: CEK KODE AKSES SEKOLAH (6 KARAKTER KAPITAL) -->
+        <!-- STEP 1: CEK KODE AKSES SEKOLAH (1 KOTAK ISIAN RATA TENGAH) -->
         <div id="view-kode" class="view-panel active">
           <form id="form-kode" autocomplete="off">
-            <label class="form-label" for="code-0" style="text-align:center;">
+            <label class="form-label" for="kode-sekolah" style="text-align:center;">
               Masukkan Kode Akses Sekolah
             </label>
 
-            <div id="code-grid-wrap" class="code-grid" aria-label="6 karakter kode akses sekolah">
-              <div class="code-cell-wrap">
-                <input id="code-0" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 1" required>
-                <span class="t9-cell-bar" aria-hidden="true"></span>
-              </div>
-              <div class="code-cell-wrap">
-                <input id="code-1" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 2" required>
-                <span class="t9-cell-bar" aria-hidden="true"></span>
-              </div>
-              <div class="code-cell-wrap">
-                <input id="code-2" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 3" required>
-                <span class="t9-cell-bar" aria-hidden="true"></span>
-              </div>
-              <div class="code-cell-wrap">
-                <input id="code-3" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 4" required>
-                <span class="t9-cell-bar" aria-hidden="true"></span>
-              </div>
-              <div class="code-cell-wrap">
-                <input id="code-4" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 5" required>
-                <span class="t9-cell-bar" aria-hidden="true"></span>
-              </div>
-              <div class="code-cell-wrap">
-                <input id="code-5" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 6" required>
-                <span class="t9-cell-bar" aria-hidden="true"></span>
-              </div>
+            <div id="code-single-wrap" class="code-single-wrap">
+              <input
+                id="kode-sekolah"
+                class="code-single-input"
+                type="text"
+                maxlength="6"
+                inputmode="text"
+                autocapitalize="characters"
+                autocorrect="off"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="••••••"
+                aria-label="Kode akses sekolah"
+                autofocus
+                required
+              >
             </div>
 
-            <!-- Kontrol Mode Keyboard: QWERTY/Laptop (Langsung 0ms) vs T9 HP (Jeda 3 Detik / Pindah Manual) -->
-            <div class="t9-mode-row">
-              <button
-                type="button"
-                id="btn-toggle-t9"
-                class="t9-mode-toggle"
-                aria-pressed="false"
-                title="Aktifkan jika menggunakan keyboard T9 / 3x4 di HP agar kotak menunggu 3 detik sebelum pindah otomatis"
-              >
-                <span id="t9-mode-icon">⌨️</span>
-                <span id="t9-mode-text">Keyboard: QWERTY / Otomatis</span>
-              </button>
-              <button
-                type="button"
-                id="btn-t9-next-now"
-                class="t9-next-now-btn hidden"
-                title="Langsung pindah ke kotak berikutnya tanpa menunggu 3 detik"
-              >
-                Lanjut Kotak →
-              </button>
+            <!-- Input mirror tersembunyi untuk kompatibilitas pembacaan 6 karakter oleh js/index.js -->
+            <div class="hidden" aria-hidden="true">
+              <input id="code-0" class="code-char" type="hidden">
+              <input id="code-1" class="code-char" type="hidden">
+              <input id="code-2" class="code-char" type="hidden">
+              <input id="code-3" class="code-char" type="hidden">
+              <input id="code-4" class="code-char" type="hidden">
+              <input id="code-5" class="code-char" type="hidden">
             </div>
 
             <p class="form-hint" style="text-align:center;">
@@ -2075,7 +1991,7 @@
             Masa akses pengumuman untuk siswa telah berakhir. Admin sekolah tetap dapat masuk melalui tab Login Admin.
           </div>
 
-          <div id="alert-login" data-alert class="alert alert-error hidden"></div>
+          <div id="alert-login" data-alert class="alert alert-error hidden" role="alert"></div>
 
           <div class="segmented-tabs" role="tablist">
             <button type="button" id="tab-siswa" class="seg-tab active" role="tab">Login Siswa</button>
@@ -2131,7 +2047,7 @@
             <p class="dev-desc">Kelola akun sekolah multi-jenjang &amp; tahun pelajaran.</p>
           </div>
 
-          <div id="alert-dev" data-alert class="alert alert-error hidden"></div>
+          <div id="alert-dev" data-alert class="alert alert-error hidden" role="alert"></div>
 
           <form id="form-login-dev">
             <div class="form-group">
@@ -2288,16 +2204,15 @@
        1. Toggle Tema Terang / Gelap via Klik Ikon Topi Wisuda (localStorage)
        2. 1 Tombol Multi-Fungsi Ganti Zona Waktu (WIB -> WITA -> WIT -> WIB)
        3. Dukungan penuh akses Developer (5x tap ikon jam) di Mobile / Touch View
-       4. Antisipasi Keyboard T9 (jeda 3 detik / pindah manual) vs QWERTY/Laptop (langsung 0ms)
+       4. Input kode akses sekolah 1 kotak tunggal rata tengah + fokus otomatis awal
        5. Tombol Reset Kode: tampil hanya saat minimal 1 karakter terisi
-       6. Reset 6 kotak & auto-hilang pesan error kode
+       6. Notifikasi kesalahan input (kode, siswa, admin, dev) rata tengah & auto-hilang
        7. Modal Form Pendaftaran Aplikasi Kelulusan + Kirim wa.me + QR Lokal
        ========================================================================= */
     (function () {
       "use strict";
 
       var THEME_KEY = "pk_portal_theme_v1";
-      var T9_MODE_KEY = "pk_portal_t9_mode_v1";
       var rootEl = document.documentElement;
       var themeBtn = document.getElementById("btn-theme-toggle");
 
@@ -2712,10 +2627,7 @@
         }
 
         /* =====================================================================
-           1. PERBAIKAN AKSES DEVELOPER (5x TAP IKON JAM) DI MOBILE / TOUCH VIEW
-           - Mencegah double-tap zoom browser memakan tap ke-2 / ke-4
-           - Memberi toleransi jeda tap yang ramah jari di HP (hingga 2.5 detik)
-           - Membuka #view-dev-login secara pasti & memfokuskan #dev-username
+           1. AKSES DEVELOPER (5x TAP IKON JAM) DI MOBILE / TOUCH VIEW
            ===================================================================== */
         var secretClockBtn = document.getElementById("btn-secret-clock");
         var viewDevPanel = document.getElementById("view-dev-login");
@@ -2762,252 +2674,71 @@
         }
 
         /* =====================================================================
-           2. ANTISIPASI KEYBOARD T9 (JEDA 3 DETIK / PINDAH MANUAL) VS QWERTY/LAPTOP
-           - QWERTY / Laptop: pindah kotak langsung (0ms jeda)
-           - T9 / IME Composition (atau Mode T9 aktif): tunggu 3 detik di kotak aktif
-             agar huruf T9 (misal A -> B -> C) bisa dipilih, atau user klik "Lanjut Kotak →"
-             / tap kotak berikutnya untuk pindah manual tanpa menunggu 3 detik.
+           2. KOTAK ISIAN TUNGGAL KODE AKSES SEKOLAH (RATA TENGAH + AUTOFOKUS)
            ===================================================================== */
         var alertKode = document.getElementById("alert-kode");
-        var codeGridWrap = document.getElementById("code-grid-wrap");
+        var alertLogin = document.getElementById("alert-login");
+        var alertDev = document.getElementById("alert-dev");
+        var codeSingleWrap = document.getElementById("code-single-wrap");
+        var kodeSekolahInput = document.getElementById("kode-sekolah");
         var resetKodeBtn = document.getElementById("btn-reset-kode");
-        var btnToggleT9 = document.getElementById("btn-toggle-t9");
-        var t9ModeText = document.getElementById("t9-mode-text");
-        var btnT9NextNow = document.getElementById("btn-t9-next-now");
+        var formKode = document.getElementById("form-kode");
         var codeInputs = Array.from(document.querySelectorAll(".code-char"));
-        var t9Bars = Array.from(document.querySelectorAll(".t9-cell-bar"));
-
-        var T9_HOLD_MS = 3000;
-        var isManualT9Mode = false;
-        var isComposingIME = false;
-        var t9HoldTimer = null;
-        var t9PendingIndex = -1;
-
-        try {
-          if (localStorage.getItem(T9_MODE_KEY) === "1") {
-            isManualT9Mode = true;
-          }
-        } catch (e) {}
-
-        function renderT9ModeUI() {
-          if (btnToggleT9) {
-            btnToggleT9.classList.toggle("is-t9-active", isManualT9Mode);
-            btnToggleT9.setAttribute("aria-pressed", isManualT9Mode ? "true" : "false");
-          }
-          if (t9ModeText) {
-            t9ModeText.textContent = isManualT9Mode
-              ? "Keyboard: T9 HP (Jeda 3 Detik)"
-              : "Keyboard: QWERTY / Otomatis";
-          }
-        }
-
-        function clearT9HoldState() {
-          if (t9HoldTimer) {
-            clearTimeout(t9HoldTimer);
-            t9HoldTimer = null;
-          }
-          t9PendingIndex = -1;
-          codeInputs.forEach(function (inp) {
-            inp.classList.remove("is-t9-pending");
-          });
-          t9Bars.forEach(function (bar) {
-            bar.classList.remove("active");
-          });
-          if (btnT9NextNow) {
-            btnT9NextNow.classList.add("hidden");
-          }
-        }
-
-        function advanceFromIndex(idx) {
-          clearT9HoldState();
-          if (idx < codeInputs.length - 1) {
-            codeInputs[idx + 1].focus();
-          } else {
-            var cekBtn = document.getElementById("btn-cek-kode");
-            if (cekBtn) cekBtn.focus();
-          }
-        }
-
-        function startT9HoldForIndex(idx) {
-          if (t9HoldTimer) {
-            clearTimeout(t9HoldTimer);
-            t9HoldTimer = null;
-          }
-          codeInputs.forEach(function (inp, i) {
-            inp.classList.toggle("is-t9-pending", i === idx);
-          });
-          t9Bars.forEach(function (bar, i) {
-            bar.classList.remove("active");
-            if (i === idx) {
-              void bar.offsetWidth;
-              bar.classList.add("active");
-            }
-          });
-          t9PendingIndex = idx;
-          if (btnT9NextNow) {
-            btnT9NextNow.classList.remove("hidden");
-          }
-          t9HoldTimer = setTimeout(function () {
-            var committedIdx = t9PendingIndex;
-            clearT9HoldState();
-            if (committedIdx >= 0 && committedIdx < codeInputs.length - 1) {
-              codeInputs[committedIdx + 1].focus();
-            }
-          }, T9_HOLD_MS);
-        }
-
-        if (btnToggleT9) {
-          btnToggleT9.addEventListener("click", function () {
-            isManualT9Mode = !isManualT9Mode;
-            clearT9HoldState();
-            renderT9ModeUI();
-            try {
-              localStorage.setItem(T9_MODE_KEY, isManualT9Mode ? "1" : "0");
-            } catch (e) {}
-            var targetFocus = codeInputs.find(function (inp) {
-              return !inp.value;
-            }) || codeInputs[0];
-            if (targetFocus) targetFocus.focus();
-          });
-        }
-
-        if (btnT9NextNow) {
-          btnT9NextNow.addEventListener("click", function () {
-            if (t9PendingIndex >= 0) {
-              advanceFromIndex(t9PendingIndex);
-            }
-          });
-        }
-
-        renderT9ModeUI();
-
-        /* Capture-phase handler pada #code-grid-wrap agar berjalan SEBELUM js/index.js */
-        if (codeGridWrap) {
-          codeGridWrap.addEventListener("compositionstart", function (ev) {
-            if (!ev.target || !ev.target.classList.contains("code-char")) return;
-            isComposingIME = true;
-          }, true);
-
-          codeGridWrap.addEventListener("compositionend", function (ev) {
-            if (!ev.target || !ev.target.classList.contains("code-char")) return;
-            isComposingIME = false;
-            var inp = ev.target;
-            var idx = codeInputs.indexOf(inp);
-            var clean = (inp.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-            if (clean.length > 0) {
-              inp.value = clean.slice(-1);
-              inp.classList.add("filled");
-              updateResetBtnVisibility();
-              if (!isManualT9Mode) {
-                setTimeout(function () {
-                  advanceFromIndex(idx);
-                }, 10);
-              } else {
-                startT9HoldForIndex(idx);
-              }
-            }
-          }, true);
-
-          codeGridWrap.addEventListener("keydown", function (ev) {
-            var inp = ev.target;
-            if (!inp || !inp.classList.contains("code-char")) return;
-            var idx = codeInputs.indexOf(inp);
-
-            if (ev.key === "ArrowRight") {
-              ev.preventDefault();
-              ev.stopImmediatePropagation();
-              advanceFromIndex(idx);
-              return;
-            }
-            if (ev.key === "ArrowLeft") {
-              ev.preventDefault();
-              ev.stopImmediatePropagation();
-              clearT9HoldState();
-              if (idx > 0) codeInputs[idx - 1].focus();
-              return;
-            }
-            if (ev.key === "Backspace") {
-              clearT9HoldState();
-              if (!inp.value && idx > 0) {
-                ev.preventDefault();
-                ev.stopImmediatePropagation();
-                codeInputs[idx - 1].value = "";
-                codeInputs[idx - 1].classList.remove("filled");
-                codeInputs[idx - 1].focus();
-                updateResetBtnVisibility();
-              }
-            }
-          }, true);
-
-          codeGridWrap.addEventListener("input", function (ev) {
-            var inp = ev.target;
-            if (!inp || !inp.classList.contains("code-char")) return;
-            var idx = codeInputs.indexOf(inp);
-            var rawUpper = (inp.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-
-            /* Jika paste multi-karakter sekaligus (misal 6 karakter) */
-            if (rawUpper.length > 2 && !isComposingIME && !ev.isComposing) {
-              clearT9HoldState();
-              for (var p = 0; p < codeInputs.length; p++) {
-                var ch = rawUpper[p] || "";
-                codeInputs[p].value = ch;
-                codeInputs[p].classList.toggle("filled", !!ch);
-              }
-              updateResetBtnVisibility();
-              var nextEmpty = codeInputs.findIndex(function (el) { return !el.value; });
-              if (nextEmpty >= 0) {
-                codeInputs[nextEmpty].focus();
-              } else {
-                codeInputs[codeInputs.length - 1].focus();
-              }
-              ev.stopImmediatePropagation();
-              return;
-            }
-
-            /* Ambil karakter terakhir (mendukung multi-tap T9 di kotak yang sama) */
-            var finalChar = rawUpper ? rawUpper.slice(-1) : "";
-            inp.value = finalChar;
-            inp.classList.toggle("filled", !!finalChar);
-            updateResetBtnVisibility();
-
-            /* Mode T9 aktif ATAU sedang komposisi IME T9: tahan fokus 3 detik di kotak saat ini */
-            if (finalChar && (isManualT9Mode || isComposingIME || ev.isComposing)) {
-              ev.stopImmediatePropagation();
-              startT9HoldForIndex(idx);
-              return;
-            }
-
-            /* Mode QWERTY / Laptop: pindah kotak langsung tanpa jeda (0ms) */
-            if (finalChar) {
-              clearT9HoldState();
-              ev.stopImmediatePropagation();
-              if (idx < codeInputs.length - 1) {
-                codeInputs[idx + 1].focus();
-              }
-            }
-          }, true);
-
-          codeGridWrap.addEventListener("focusin", function (ev) {
-            var inp = ev.target;
-            if (!inp || !inp.classList.contains("code-char")) return;
-            var idx = codeInputs.indexOf(inp);
-            if (t9PendingIndex !== -1 && t9PendingIndex !== idx) {
-              clearT9HoldState();
-            }
-          }, true);
-        }
-
-        var fallbackAlertTimer = null;
-        var fallbackFadeTimer = null;
 
         var daftarFabBtn = document.getElementById("btn-open-daftar");
         var viewKodePanel = document.getElementById("view-kode");
         var isSchoolCodeMatched = false;
 
-        function areAllCodeBoxesEmpty() {
-          return codeInputs.every(function (inp) {
-            return (inp.value || "").trim().length === 0;
-          });
+        function focusKodeSekolahInput() {
+          if (!kodeSekolahInput) return;
+          var onKodeView = !viewKodePanel || viewKodePanel.classList.contains("active");
+          var modalDaftarEl = document.getElementById("modal-daftar");
+          var modalOpen = modalDaftarEl && !modalDaftarEl.classList.contains("hidden");
+          if (!onKodeView || modalOpen) return;
+
+          if (document.activeElement !== kodeSekolahInput) {
+            try {
+              kodeSekolahInput.focus({ preventScroll: true });
+            } catch (e) {
+              kodeSekolahInput.focus();
+            }
+          }
+          var len = (kodeSekolahInput.value || "").length;
+          if (typeof kodeSekolahInput.setSelectionRange === "function") {
+            try {
+              kodeSekolahInput.setSelectionRange(len, len);
+            } catch (e) {}
+          }
+        }
+
+        function syncSingleToHiddenChars() {
+          if (!kodeSekolahInput) return "";
+          var clean = (kodeSekolahInput.value || "")
+            .toUpperCase()
+            .replace(/[^A-Z0-9]/g, "")
+            .slice(0, 6);
+          if (kodeSekolahInput.value !== clean) {
+            kodeSekolahInput.value = clean;
+          }
+          kodeSekolahInput.classList.toggle("filled", clean.length > 0);
+          for (var i = 0; i < codeInputs.length; i++) {
+            codeInputs[i].value = clean[i] || "";
+          }
+          return clean;
+        }
+
+        function syncHiddenCharsToSingleIfNeeded() {
+          if (!kodeSekolahInput || !codeInputs.length) return;
+          var combined = codeInputs
+            .map(function (inp) { return (inp.value || "").toUpperCase(); })
+            .join("")
+            .replace(/[^A-Z0-9]/g, "")
+            .slice(0, 6);
+          if (combined && kodeSekolahInput.value !== combined) {
+            kodeSekolahInput.value = combined;
+            kodeSekolahInput.classList.add("filled");
+            updateResetBtnVisibility();
+          }
         }
 
         function syncDaftarButtonVisibility() {
@@ -3024,7 +2755,8 @@
             return;
           }
 
-          if (areAllCodeBoxesEmpty()) {
+          var isEmpty = !kodeSekolahInput || (kodeSekolahInput.value || "").trim().length === 0;
+          if (isEmpty) {
             isSchoolCodeMatched = false;
           }
 
@@ -3032,22 +2764,27 @@
         }
 
         function updateResetBtnVisibility() {
-          var hasAnyChar = codeInputs.some(function (inp) {
-            return (inp.value || "").trim().length > 0;
-          });
+          var hasAnyChar = !!(kodeSekolahInput && (kodeSekolahInput.value || "").trim().length > 0);
           if (resetKodeBtn) {
             resetKodeBtn.classList.toggle("hidden", !hasAnyChar);
           }
           syncDaftarButtonVisibility();
         }
 
-        codeInputs.forEach(function (inp) {
-          ["input", "keyup", "change", "paste", "blur"].forEach(function (evtName) {
-            inp.addEventListener(evtName, function () {
-              requestAnimationFrame(updateResetBtnVisibility);
+        if (kodeSekolahInput) {
+          ["input", "change", "paste", "blur"].forEach(function (evtName) {
+            kodeSekolahInput.addEventListener(evtName, function () {
+              syncSingleToHiddenChars();
+              updateResetBtnVisibility();
             });
           });
-        });
+        }
+
+        if (formKode) {
+          formKode.addEventListener("submit", function () {
+            syncSingleToHiddenChars();
+          }, true);
+        }
 
         if (typeof MutationObserver !== "undefined") {
           var viewPanelObs = new MutationObserver(function () {
@@ -3058,100 +2795,156 @@
           });
         }
 
+        function hideAlertImmediately(alertEl) {
+          if (!alertEl) return;
+          alertEl.classList.remove("alert-fading");
+          alertEl.classList.add("hidden");
+          alertEl.textContent = "";
+        }
+
         ["btn-back-from-cd", "btn-back-from-login", "btn-back-from-dev"].forEach(function (btnId) {
           var backEl = document.getElementById(btnId);
           if (backEl) {
             backEl.addEventListener("click", function () {
-              requestAnimationFrame(updateResetBtnVisibility);
+              hideAlertImmediately(alertLogin);
+              hideAlertImmediately(alertDev);
+              requestAnimationFrame(function () {
+                updateResetBtnVisibility();
+                focusKodeSekolahInput();
+              });
             });
           }
         });
 
-        updateResetBtnVisibility();
-        setTimeout(updateResetBtnVisibility, 120);
+        ["tab-siswa", "tab-admin"].forEach(function (tabId) {
+          var tabEl = document.getElementById(tabId);
+          if (tabEl) {
+            tabEl.addEventListener("click", function () {
+              hideAlertImmediately(alertLogin);
+            });
+          }
+        });
 
-        function clearFallbackAlertTimers() {
-          if (fallbackAlertTimer) {
-            clearTimeout(fallbackAlertTimer);
-            fallbackAlertTimer = null;
+        syncHiddenCharsToSingleIfNeeded();
+        updateResetBtnVisibility();
+        focusKodeSekolahInput();
+        requestAnimationFrame(focusKodeSekolahInput);
+        setTimeout(function () {
+          syncHiddenCharsToSingleIfNeeded();
+          updateResetBtnVisibility();
+          focusKodeSekolahInput();
+        }, 120);
+        window.addEventListener("load", focusKodeSekolahInput, { once: true });
+
+        /* =====================================================================
+           3. AUTO-HILANG NOTIFIKASI KESALAHAN (KODE, DEV, ADMIN, SISWA)
+           ===================================================================== */
+        function setupAutoHideAlert(alertEl, delayMs, onShownCallback) {
+          if (!alertEl || typeof MutationObserver === "undefined") return;
+          var hideTimer = null;
+          var fadeTimer = null;
+          var lastRenderedText = "";
+
+          function clearTimers() {
+            if (hideTimer) {
+              clearTimeout(hideTimer);
+              hideTimer = null;
+            }
+            if (fadeTimer) {
+              clearTimeout(fadeTimer);
+              fadeTimer = null;
+            }
           }
-          if (fallbackFadeTimer) {
-            clearTimeout(fallbackFadeTimer);
-            fallbackFadeTimer = null;
+
+          function scheduleHide() {
+            clearTimers();
+            alertEl.classList.remove("alert-fading");
+            hideTimer = setTimeout(function () {
+              if (!alertEl || alertEl.classList.contains("hidden")) return;
+              alertEl.classList.add("alert-fading");
+              fadeTimer = setTimeout(function () {
+                if (!alertEl) return;
+                alertEl.classList.add("hidden");
+                alertEl.classList.remove("alert-fading");
+                alertEl.textContent = "";
+                lastRenderedText = "";
+              }, 280);
+            }, delayMs);
           }
+
+          var observer = new MutationObserver(function () {
+            var currentText = (alertEl.textContent || "").trim();
+            var isVisible = !alertEl.classList.contains("hidden") && currentText !== "";
+            if (!isVisible) {
+              clearTimers();
+              lastRenderedText = "";
+              return;
+            }
+            if (currentText !== lastRenderedText || !hideTimer) {
+              lastRenderedText = currentText;
+              if (typeof onShownCallback === "function") {
+                onShownCallback();
+              }
+              scheduleHide();
+            }
+          });
+
+          observer.observe(alertEl, {
+            attributes: true,
+            attributeFilter: ["class"],
+            childList: true,
+            characterData: true,
+            subtree: true
+          });
+
+          return {
+            clearTimers: clearTimers
+          };
         }
 
-        function clearAndFocusFirstCode(withShake) {
-          clearT9HoldState();
+        function clearAndFocusSingleCode(withShake) {
+          if (kodeSekolahInput) {
+            kodeSekolahInput.value = "";
+            kodeSekolahInput.classList.remove("filled");
+          }
           codeInputs.forEach(function (inp) {
             inp.value = "";
-            inp.classList.remove("filled");
           });
           updateResetBtnVisibility();
 
-          if (withShake && codeGridWrap) {
-            codeGridWrap.classList.remove("code-shake");
-            void codeGridWrap.offsetWidth;
-            codeGridWrap.classList.add("code-shake");
+          if (withShake && codeSingleWrap) {
+            codeSingleWrap.classList.remove("code-shake");
+            void codeSingleWrap.offsetWidth;
+            codeSingleWrap.classList.add("code-shake");
           }
 
           requestAnimationFrame(function () {
-            if (codeInputs[0]) {
-              codeInputs[0].focus();
-            }
+            focusKodeSekolahInput();
           });
         }
 
+        var kodeAlertCtrl = setupAutoHideAlert(alertKode, 4000, function () {
+          if (kodeSekolahInput && kodeSekolahInput.value.trim() !== "") {
+            clearAndFocusSingleCode(true);
+          }
+        });
+
+        /* Auto-hilang notif kesalahan input username/password/token pada Siswa, Admin & Developer */
+        setupAutoHideAlert(alertLogin, 4000);
+        setupAutoHideAlert(alertDev, 4000);
+
         if (resetKodeBtn) {
           resetKodeBtn.addEventListener("click", function () {
-            clearFallbackAlertTimers();
-            if (alertKode) {
-              alertKode.classList.remove("alert-fading");
-              alertKode.classList.add("hidden");
-              alertKode.textContent = "";
-            }
+            if (kodeAlertCtrl) kodeAlertCtrl.clearTimers();
+            hideAlertImmediately(alertKode);
             resetKodeBtn.classList.remove("spin-reset");
             void resetKodeBtn.offsetWidth;
             resetKodeBtn.classList.add("spin-reset");
             setTimeout(function () {
               resetKodeBtn.classList.remove("spin-reset");
             }, 340);
-            clearAndFocusFirstCode(false);
+            clearAndFocusSingleCode(false);
           });
-        }
-
-        function scheduleFallbackAutoHide() {
-          if (!alertKode || alertKode.dataset.autoHideManaged === "true") return;
-          clearFallbackAlertTimers();
-          alertKode.classList.remove("alert-fading");
-          fallbackAlertTimer = setTimeout(function () {
-            if (!alertKode || alertKode.classList.contains("hidden")) return;
-            alertKode.classList.add("alert-fading");
-            fallbackFadeTimer = setTimeout(function () {
-              if (!alertKode) return;
-              alertKode.classList.add("hidden");
-              alertKode.classList.remove("alert-fading");
-              alertKode.textContent = "";
-            }, 280);
-          }, 4000);
-        }
-
-        if (alertKode && typeof MutationObserver !== "undefined") {
-          var obs = new MutationObserver(function () {
-            var isVisible = !alertKode.classList.contains("hidden") && alertKode.textContent.trim() !== "";
-            if (!isVisible) {
-              clearFallbackAlertTimers();
-              return;
-            }
-            var hasAnyValue = codeInputs.some(function (inp) {
-              return inp.value.trim() !== "";
-            });
-            if (hasAnyValue) {
-              clearAndFocusFirstCode(true);
-            }
-            scheduleFallbackAutoHide();
-          });
-          obs.observe(alertKode, { attributes: true, attributeFilter: ["class"], childList: true });
         }
 
         /* =====================================================================
@@ -3342,6 +3135,8 @@
             requestAnimationFrame(function () {
               if (inpSekolah) inpSekolah.focus();
             });
+          } else {
+            requestAnimationFrame(focusKodeSekolahInput);
           }
         }
 
