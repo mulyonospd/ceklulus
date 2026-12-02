@@ -12,7 +12,8 @@
        - Tanpa scroll halaman (100dvh), memaksimalkan layar HP & Laptop
        - Toggle tema terang/gelap terintegrasi pada ikon topi wisuda
        - Panel waktu ringkas: tombol lokasi waktu, jam realtime & tanggal (DD Mmm YYYY)
-       - Tombol reset kode muncul otomatis saat minimal 1 karakter terisi
+       - Antisipasi keyboard T9 & QWERTY/Laptop pada input 6 karakter kode sekolah
+       - Responsif penuh saat keyboard HP muncul (login dev/admin/siswa)
        - Tombol "Daftar" terkunci di pojok kanan atas + Modal Pendaftaran WhatsApp & QR
        ========================================================================= */
 
@@ -174,6 +175,7 @@
       justify-content: center;
       gap: 7px;
       cursor: pointer;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       animation: daftarSoftBlink 3s ease-in-out infinite;
       transition: transform 0.18s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
@@ -282,6 +284,7 @@
       place-items: center;
       flex-shrink: 0;
       cursor: pointer;
+      touch-action: manipulation;
       appearance: none;
       -webkit-appearance: none;
       -webkit-tap-highlight-color: transparent;
@@ -349,7 +352,7 @@
       border: 2px solid var(--p-hero-clock-border);
       border-radius: 13px;
       padding: 6px 8px;
-      width: 118px;
+      width: 122px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -357,42 +360,58 @@
       gap: 4px;
       flex-shrink: 0;
       text-align: center;
+      touch-action: manipulation;
     }
 
     .hero-clock-top {
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
+    /* Perbaikan Akses Dev di Mobile View: touch-action manipulation + area sentuh 44px */
     body.portal-modern-page .clock-icon-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      border: 1.5px solid rgba(242, 193, 68, 0.55);
-      background: rgba(255, 255, 255, 0.12);
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(242, 193, 68, 0.65);
+      background: rgba(255, 255, 255, 0.14);
       color: var(--p-accent-bright);
       display: grid;
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
       padding: 0;
-      transition: transform 0.14s ease, background-color 0.2s ease;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    body.portal-modern-page .clock-icon-btn::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
     }
 
     body.portal-modern-page .clock-icon-btn svg {
-      width: 15px;
-      height: 15px;
+      width: 17px;
+      height: 17px;
+      pointer-events: none;
     }
 
     body.portal-modern-page .clock-icon-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.24);
     }
 
     body.portal-modern-page .clock-icon-btn:active,
     body.portal-modern-page .clock-icon-btn.tap-pulse {
-      transform: scale(0.9);
+      transform: scale(0.88);
+      background: rgba(244, 196, 70, 0.32);
+      border-color: #ffffff;
     }
 
     .tz-cycle-btn {
@@ -402,10 +421,10 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      height: 28px;
-      min-height: 28px;
+      height: 34px;
+      min-height: 34px;
       padding: 0 6px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1.5px solid rgba(242, 193, 68, 0.68);
       background: rgba(242, 193, 68, 0.22);
       color: #fde49b;
@@ -415,6 +434,7 @@
       letter-spacing: 0.03em;
       cursor: pointer;
       white-space: nowrap;
+      touch-action: manipulation;
       transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
       -webkit-tap-highlight-color: transparent;
     }
@@ -481,6 +501,7 @@
       flex: 1 1 auto;
       padding: 20px 18px 22px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
 
@@ -512,14 +533,14 @@
       color: var(--p-text);
     }
 
-    /* === 6 KOTAK KODE AKSES === */
+    /* === 6 KOTAK KODE AKSES + DUKUNGAN KEYBOARD T9 & QWERTY === */
     body.portal-modern-page .code-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 7px;
       width: 100%;
       max-width: 312px;
-      margin: 12px auto 10px;
+      margin: 12px auto 8px;
     }
 
     body.portal-modern-page .code-grid.code-shake {
@@ -532,6 +553,11 @@
       40% { transform: translateX(7px); }
       60% { transform: translateX(-5px); }
       80% { transform: translateX(5px); }
+    }
+
+    .code-cell-wrap {
+      position: relative;
+      width: 100%;
     }
 
     body.portal-modern-page .code-char {
@@ -548,6 +574,7 @@
       border-radius: 12px;
       outline: none;
       padding: 0;
+      touch-action: manipulation;
       transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
@@ -560,6 +587,98 @@
     body.portal-modern-page .code-char.filled {
       border-color: var(--p-primary-mid);
       background: var(--p-code-filled-bg);
+    }
+
+    body.portal-modern-page .code-char.is-t9-pending {
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+
+    /* Indikator hitung mundur 3 detik saat mengetik dengan keyboard T9 */
+    .t9-cell-bar {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 4px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--p-accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .t9-cell-bar.active {
+      opacity: 1;
+      animation: t9HoldDrain 3s linear forwards;
+    }
+
+    @keyframes t9HoldDrain {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    /* Baris kontrol mode keyboard T9 / QWERTY */
+    .t9-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 4px auto 8px;
+      flex-wrap: wrap;
+    }
+
+    .t9-mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--p-panel-border);
+      background: var(--p-surface-alt);
+      color: var(--p-text-secondary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .t9-mode-toggle:hover {
+      border-color: var(--p-primary-light);
+      color: var(--p-text);
+    }
+
+    .t9-mode-toggle.is-t9-active {
+      background: var(--p-warning-bg);
+      border-color: var(--p-warning-border);
+      color: var(--p-warning-text);
+    }
+
+    .t9-next-now-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--p-primary-mid);
+      background: var(--p-primary-soft);
+      color: var(--p-primary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .t9-next-now-btn.hidden {
+      display: none !important;
     }
 
     /* === BARIS AKSI CEK KODE === */
@@ -584,6 +703,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
       -webkit-tap-highlight-color: transparent;
     }
@@ -639,6 +759,7 @@
       border: 2px solid var(--p-panel-border);
       border-radius: 12px;
       outline: none;
+      touch-action: manipulation;
       transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
@@ -677,6 +798,7 @@
       color: var(--p-muted);
       width: 38px;
       height: 38px;
+      touch-action: manipulation;
     }
 
     body.portal-modern-page .toggle-pass-btn:hover {
@@ -698,6 +820,7 @@
       gap: 6px;
       text-align: center;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     body.portal-modern-page .btn-primary {
@@ -893,6 +1016,7 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      touch-action: manipulation;
       transition: background-color 0.18s ease, transform 0.15s ease;
     }
 
@@ -1094,6 +1218,7 @@
       font-size: 0.9rem;
       font-weight: 700;
       border-radius: 9px;
+      touch-action: manipulation;
     }
 
     body.portal-modern-page .seg-tab.active {
@@ -1242,6 +1367,44 @@
       font-size: 0.78rem;
     }
 
+    /* Penyesuaian saat keyboard virtual HP muncul (tinggi layar menyusut) */
+    @media (max-height: 540px) {
+      .daftar-fab-btn {
+        top: 8px;
+        right: 10px;
+        min-height: 34px;
+        padding: 0 11px;
+        font-size: 0.78rem;
+      }
+
+      body.portal-modern-page .portal-shell {
+        padding: 46px 12px 10px;
+      }
+
+      body.portal-modern-page .portal-card {
+        max-height: calc(100dvh - 56px);
+      }
+
+      body.portal-modern-page .portal-hero {
+        padding: 9px 12px;
+      }
+
+      body.portal-modern-page .portal-hero-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+      }
+
+      body.portal-modern-page .portal-hero-icon svg {
+        width: 28px;
+        height: 28px;
+      }
+
+      body.portal-modern-page .portal-body {
+        padding: 12px 14px 14px;
+      }
+    }
+
     /* =========================================================================
        TABLET (640px - 899px)
        ========================================================================= */
@@ -1297,8 +1460,8 @@
       }
 
       body.portal-modern-page .clock-icon-btn {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         border-radius: 9px;
       }
 
@@ -1308,8 +1471,8 @@
       }
 
       .tz-cycle-btn {
-        height: 34px;
-        min-height: 34px;
+        height: 36px;
+        min-height: 36px;
         font-size: 0.82rem;
         border-radius: 9px;
       }
@@ -1456,7 +1619,7 @@
       body.portal-modern-page .code-grid {
         max-width: 450px;
         gap: 12px;
-        margin: 16px auto 12px;
+        margin: 16px auto 10px;
       }
 
       body.portal-modern-page .code-char {
@@ -1764,12 +1927,52 @@
             </label>
 
             <div id="code-grid-wrap" class="code-grid" aria-label="6 karakter kode akses sekolah">
-              <input id="code-0" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 1" required>
-              <input id="code-1" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 2" required>
-              <input id="code-2" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 3" required>
-              <input id="code-3" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 4" required>
-              <input id="code-4" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 5" required>
-              <input id="code-5" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 6" required>
+              <div class="code-cell-wrap">
+                <input id="code-0" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 1" required>
+                <span class="t9-cell-bar" aria-hidden="true"></span>
+              </div>
+              <div class="code-cell-wrap">
+                <input id="code-1" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 2" required>
+                <span class="t9-cell-bar" aria-hidden="true"></span>
+              </div>
+              <div class="code-cell-wrap">
+                <input id="code-2" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 3" required>
+                <span class="t9-cell-bar" aria-hidden="true"></span>
+              </div>
+              <div class="code-cell-wrap">
+                <input id="code-3" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 4" required>
+                <span class="t9-cell-bar" aria-hidden="true"></span>
+              </div>
+              <div class="code-cell-wrap">
+                <input id="code-4" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 5" required>
+                <span class="t9-cell-bar" aria-hidden="true"></span>
+              </div>
+              <div class="code-cell-wrap">
+                <input id="code-5" class="code-char" type="text" maxlength="2" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Karakter 6" required>
+                <span class="t9-cell-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Kontrol Mode Keyboard: QWERTY/Laptop (Langsung 0ms) vs T9 HP (Jeda 3 Detik / Pindah Manual) -->
+            <div class="t9-mode-row">
+              <button
+                type="button"
+                id="btn-toggle-t9"
+                class="t9-mode-toggle"
+                aria-pressed="false"
+                title="Aktifkan jika menggunakan keyboard T9 / 3x4 di HP agar kotak menunggu 3 detik sebelum pindah otomatis"
+              >
+                <span id="t9-mode-icon">⌨️</span>
+                <span id="t9-mode-text">Keyboard: QWERTY / Otomatis</span>
+              </button>
+              <button
+                type="button"
+                id="btn-t9-next-now"
+                class="t9-next-now-btn hidden"
+                title="Langsung pindah ke kotak berikutnya tanpa menunggu 3 detik"
+              >
+                Lanjut Kotak →
+              </button>
             </div>
 
             <p class="form-hint" style="text-align:center;">
@@ -1884,7 +2087,7 @@
             <div id="siswa-locked-wrap" class="siswa-locked-zone">
               <div class="form-group">
                 <label class="form-label" for="siswa-nisn">NISN / NIS Siswa</label>
-                <input id="siswa-nisn" class="input" type="text" placeholder="Masukkan NISN atau NIS" autocomplete="username" required>
+                <input id="siswa-nisn" class="input" type="text" placeholder="Masukkan NISN atau NIS" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
               </div>
               <div class="form-group">
                 <label class="form-label" for="siswa-token">Password / Token Siswa</label>
@@ -1933,7 +2136,7 @@
           <form id="form-login-dev">
             <div class="form-group">
               <label class="form-label" for="dev-username">Username Developer</label>
-              <input id="dev-username" class="input" type="text" placeholder="Masukkan username developer" autocomplete="username" required>
+              <input id="dev-username" class="input" type="text" placeholder="Masukkan username developer" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
             </div>
             <div class="form-group">
               <label class="form-label" for="dev-password">Password</label>
@@ -2084,14 +2287,17 @@
        Interaksi UI Portal & Form Pendaftaran:
        1. Toggle Tema Terang / Gelap via Klik Ikon Topi Wisuda (localStorage)
        2. 1 Tombol Multi-Fungsi Ganti Zona Waktu (WIB -> WITA -> WIT -> WIB)
-       3. Tombol Reset Kode: tampil hanya saat minimal 1 karakter terisi
-       4. Reset 6 kotak & auto-hilang pesan error kode
-       5. Modal Form Pendaftaran Aplikasi Kelulusan + Kirim wa.me + QR Lokal
+       3. Dukungan penuh akses Developer (5x tap ikon jam) di Mobile / Touch View
+       4. Antisipasi Keyboard T9 (jeda 3 detik / pindah manual) vs QWERTY/Laptop (langsung 0ms)
+       5. Tombol Reset Kode: tampil hanya saat minimal 1 karakter terisi
+       6. Reset 6 kotak & auto-hilang pesan error kode
+       7. Modal Form Pendaftaran Aplikasi Kelulusan + Kirim wa.me + QR Lokal
        ========================================================================= */
     (function () {
       "use strict";
 
       var THEME_KEY = "pk_portal_theme_v1";
+      var T9_MODE_KEY = "pk_portal_t9_mode_v1";
       var rootEl = document.documentElement;
       var themeBtn = document.getElementById("btn-theme-toggle");
 
@@ -2505,11 +2711,292 @@
           });
         }
 
+        /* =====================================================================
+           1. PERBAIKAN AKSES DEVELOPER (5x TAP IKON JAM) DI MOBILE / TOUCH VIEW
+           - Mencegah double-tap zoom browser memakan tap ke-2 / ke-4
+           - Memberi toleransi jeda tap yang ramah jari di HP (hingga 2.5 detik)
+           - Membuka #view-dev-login secara pasti & memfokuskan #dev-username
+           ===================================================================== */
+        var secretClockBtn = document.getElementById("btn-secret-clock");
+        var viewDevPanel = document.getElementById("view-dev-login");
+        var devUsernameInput = document.getElementById("dev-username");
+        var devTapCount = 0;
+        var devTapResetTimer = null;
+
+        function openDeveloperViewFallback() {
+          if (!viewDevPanel || viewDevPanel.classList.contains("active")) return;
+          document.querySelectorAll(".view-panel").forEach(function (panel) {
+            panel.classList.remove("active");
+          });
+          viewDevPanel.classList.add("active");
+          requestAnimationFrame(function () {
+            if (devUsernameInput) {
+              devUsernameInput.focus();
+            }
+          });
+        }
+
+        if (secretClockBtn) {
+          secretClockBtn.addEventListener("click", function () {
+            secretClockBtn.classList.remove("tap-pulse");
+            void secretClockBtn.offsetWidth;
+            secretClockBtn.classList.add("tap-pulse");
+            setTimeout(function () {
+              secretClockBtn.classList.remove("tap-pulse");
+            }, 160);
+
+            devTapCount += 1;
+            if (devTapResetTimer) {
+              clearTimeout(devTapResetTimer);
+            }
+            devTapResetTimer = setTimeout(function () {
+              devTapCount = 0;
+            }, 2500);
+
+            if (devTapCount >= 5) {
+              devTapCount = 0;
+              clearTimeout(devTapResetTimer);
+              setTimeout(openDeveloperViewFallback, 40);
+            }
+          });
+        }
+
+        /* =====================================================================
+           2. ANTISIPASI KEYBOARD T9 (JEDA 3 DETIK / PINDAH MANUAL) VS QWERTY/LAPTOP
+           - QWERTY / Laptop: pindah kotak langsung (0ms jeda)
+           - T9 / IME Composition (atau Mode T9 aktif): tunggu 3 detik di kotak aktif
+             agar huruf T9 (misal A -> B -> C) bisa dipilih, atau user klik "Lanjut Kotak →"
+             / tap kotak berikutnya untuk pindah manual tanpa menunggu 3 detik.
+           ===================================================================== */
         var alertKode = document.getElementById("alert-kode");
-        var formKode = document.getElementById("form-kode");
         var codeGridWrap = document.getElementById("code-grid-wrap");
         var resetKodeBtn = document.getElementById("btn-reset-kode");
+        var btnToggleT9 = document.getElementById("btn-toggle-t9");
+        var t9ModeText = document.getElementById("t9-mode-text");
+        var btnT9NextNow = document.getElementById("btn-t9-next-now");
         var codeInputs = Array.from(document.querySelectorAll(".code-char"));
+        var t9Bars = Array.from(document.querySelectorAll(".t9-cell-bar"));
+
+        var T9_HOLD_MS = 3000;
+        var isManualT9Mode = false;
+        var isComposingIME = false;
+        var t9HoldTimer = null;
+        var t9PendingIndex = -1;
+
+        try {
+          if (localStorage.getItem(T9_MODE_KEY) === "1") {
+            isManualT9Mode = true;
+          }
+        } catch (e) {}
+
+        function renderT9ModeUI() {
+          if (btnToggleT9) {
+            btnToggleT9.classList.toggle("is-t9-active", isManualT9Mode);
+            btnToggleT9.setAttribute("aria-pressed", isManualT9Mode ? "true" : "false");
+          }
+          if (t9ModeText) {
+            t9ModeText.textContent = isManualT9Mode
+              ? "Keyboard: T9 HP (Jeda 3 Detik)"
+              : "Keyboard: QWERTY / Otomatis";
+          }
+        }
+
+        function clearT9HoldState() {
+          if (t9HoldTimer) {
+            clearTimeout(t9HoldTimer);
+            t9HoldTimer = null;
+          }
+          t9PendingIndex = -1;
+          codeInputs.forEach(function (inp) {
+            inp.classList.remove("is-t9-pending");
+          });
+          t9Bars.forEach(function (bar) {
+            bar.classList.remove("active");
+          });
+          if (btnT9NextNow) {
+            btnT9NextNow.classList.add("hidden");
+          }
+        }
+
+        function advanceFromIndex(idx) {
+          clearT9HoldState();
+          if (idx < codeInputs.length - 1) {
+            codeInputs[idx + 1].focus();
+          } else {
+            var cekBtn = document.getElementById("btn-cek-kode");
+            if (cekBtn) cekBtn.focus();
+          }
+        }
+
+        function startT9HoldForIndex(idx) {
+          if (t9HoldTimer) {
+            clearTimeout(t9HoldTimer);
+            t9HoldTimer = null;
+          }
+          codeInputs.forEach(function (inp, i) {
+            inp.classList.toggle("is-t9-pending", i === idx);
+          });
+          t9Bars.forEach(function (bar, i) {
+            bar.classList.remove("active");
+            if (i === idx) {
+              void bar.offsetWidth;
+              bar.classList.add("active");
+            }
+          });
+          t9PendingIndex = idx;
+          if (btnT9NextNow) {
+            btnT9NextNow.classList.remove("hidden");
+          }
+          t9HoldTimer = setTimeout(function () {
+            var committedIdx = t9PendingIndex;
+            clearT9HoldState();
+            if (committedIdx >= 0 && committedIdx < codeInputs.length - 1) {
+              codeInputs[committedIdx + 1].focus();
+            }
+          }, T9_HOLD_MS);
+        }
+
+        if (btnToggleT9) {
+          btnToggleT9.addEventListener("click", function () {
+            isManualT9Mode = !isManualT9Mode;
+            clearT9HoldState();
+            renderT9ModeUI();
+            try {
+              localStorage.setItem(T9_MODE_KEY, isManualT9Mode ? "1" : "0");
+            } catch (e) {}
+            var targetFocus = codeInputs.find(function (inp) {
+              return !inp.value;
+            }) || codeInputs[0];
+            if (targetFocus) targetFocus.focus();
+          });
+        }
+
+        if (btnT9NextNow) {
+          btnT9NextNow.addEventListener("click", function () {
+            if (t9PendingIndex >= 0) {
+              advanceFromIndex(t9PendingIndex);
+            }
+          });
+        }
+
+        renderT9ModeUI();
+
+        /* Capture-phase handler pada #code-grid-wrap agar berjalan SEBELUM js/index.js */
+        if (codeGridWrap) {
+          codeGridWrap.addEventListener("compositionstart", function (ev) {
+            if (!ev.target || !ev.target.classList.contains("code-char")) return;
+            isComposingIME = true;
+          }, true);
+
+          codeGridWrap.addEventListener("compositionend", function (ev) {
+            if (!ev.target || !ev.target.classList.contains("code-char")) return;
+            isComposingIME = false;
+            var inp = ev.target;
+            var idx = codeInputs.indexOf(inp);
+            var clean = (inp.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+            if (clean.length > 0) {
+              inp.value = clean.slice(-1);
+              inp.classList.add("filled");
+              updateResetBtnVisibility();
+              if (!isManualT9Mode) {
+                setTimeout(function () {
+                  advanceFromIndex(idx);
+                }, 10);
+              } else {
+                startT9HoldForIndex(idx);
+              }
+            }
+          }, true);
+
+          codeGridWrap.addEventListener("keydown", function (ev) {
+            var inp = ev.target;
+            if (!inp || !inp.classList.contains("code-char")) return;
+            var idx = codeInputs.indexOf(inp);
+
+            if (ev.key === "ArrowRight") {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              advanceFromIndex(idx);
+              return;
+            }
+            if (ev.key === "ArrowLeft") {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              clearT9HoldState();
+              if (idx > 0) codeInputs[idx - 1].focus();
+              return;
+            }
+            if (ev.key === "Backspace") {
+              clearT9HoldState();
+              if (!inp.value && idx > 0) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                codeInputs[idx - 1].value = "";
+                codeInputs[idx - 1].classList.remove("filled");
+                codeInputs[idx - 1].focus();
+                updateResetBtnVisibility();
+              }
+            }
+          }, true);
+
+          codeGridWrap.addEventListener("input", function (ev) {
+            var inp = ev.target;
+            if (!inp || !inp.classList.contains("code-char")) return;
+            var idx = codeInputs.indexOf(inp);
+            var rawUpper = (inp.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+            /* Jika paste multi-karakter sekaligus (misal 6 karakter) */
+            if (rawUpper.length > 2 && !isComposingIME && !ev.isComposing) {
+              clearT9HoldState();
+              for (var p = 0; p < codeInputs.length; p++) {
+                var ch = rawUpper[p] || "";
+                codeInputs[p].value = ch;
+                codeInputs[p].classList.toggle("filled", !!ch);
+              }
+              updateResetBtnVisibility();
+              var nextEmpty = codeInputs.findIndex(function (el) { return !el.value; });
+              if (nextEmpty >= 0) {
+                codeInputs[nextEmpty].focus();
+              } else {
+                codeInputs[codeInputs.length - 1].focus();
+              }
+              ev.stopImmediatePropagation();
+              return;
+            }
+
+            /* Ambil karakter terakhir (mendukung multi-tap T9 di kotak yang sama) */
+            var finalChar = rawUpper ? rawUpper.slice(-1) : "";
+            inp.value = finalChar;
+            inp.classList.toggle("filled", !!finalChar);
+            updateResetBtnVisibility();
+
+            /* Mode T9 aktif ATAU sedang komposisi IME T9: tahan fokus 3 detik di kotak saat ini */
+            if (finalChar && (isManualT9Mode || isComposingIME || ev.isComposing)) {
+              ev.stopImmediatePropagation();
+              startT9HoldForIndex(idx);
+              return;
+            }
+
+            /* Mode QWERTY / Laptop: pindah kotak langsung tanpa jeda (0ms) */
+            if (finalChar) {
+              clearT9HoldState();
+              ev.stopImmediatePropagation();
+              if (idx < codeInputs.length - 1) {
+                codeInputs[idx + 1].focus();
+              }
+            }
+          }, true);
+
+          codeGridWrap.addEventListener("focusin", function (ev) {
+            var inp = ev.target;
+            if (!inp || !inp.classList.contains("code-char")) return;
+            var idx = codeInputs.indexOf(inp);
+            if (t9PendingIndex !== -1 && t9PendingIndex !== idx) {
+              clearT9HoldState();
+            }
+          }, true);
+        }
+
         var fallbackAlertTimer = null;
         var fallbackFadeTimer = null;
 
@@ -2595,6 +3082,7 @@
         }
 
         function clearAndFocusFirstCode(withShake) {
+          clearT9HoldState();
           codeInputs.forEach(function (inp) {
             inp.value = "";
             inp.classList.remove("filled");
