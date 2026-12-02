@@ -188,7 +188,7 @@
             color: var(--text-dark);
             min-height: 100vh;
             display: block;
-            padding: 10px 16px 60px 16px;
+            padding: 10px 16px 74px 16px;
         }
 
         .container {
@@ -209,7 +209,7 @@
         }
 
         @media (max-width: 640px) {
-            body { padding: 8px 8px 56px 8px; }
+            body { padding: 8px 8px 68px 8px; }
             .card { padding: 12px 12px; border-radius: 14px; }
         }
 
@@ -494,15 +494,14 @@
                 text-overflow: ellipsis;
             }
 
-            /* Baris 1: Nama Sekolah, Tingkat (Jenjang), Tahun Ajaran */
-            .fg-school-name { grid-column: span 10; }
+            /* Baris 1: Nama Sekolah (lega) & Tingkat (Jenjang) */
+            .fg-school-name { grid-column: span 17; }
             .fg-school-tingkat { grid-column: span 7; }
-            .fg-school-year { grid-column: span 7; }
 
             .fg-school-name input {
                 text-align: center !important;
-                padding: 6px 6px !important;
-                font-size: 0.85rem !important;
+                padding: 6px 8px !important;
+                font-size: 0.87rem !important;
             }
             .fg-school-tingkat select {
                 text-align: center !important;
@@ -512,27 +511,28 @@
                 background-position: right 6px center !important;
                 background-size: 13px !important;
             }
+
+            /* Baris 2: Tahun Ajaran, Langganan & Jumlah Rombel */
+            .fg-school-year { grid-column: span 8; }
+            .fg-school-plan { grid-column: span 8; }
+            .fg-school-rombel { grid-column: span 8; }
+
             .fg-school-year input {
                 text-align: center !important;
                 padding: 6px 4px !important;
                 font-size: 0.82rem !important;
             }
-
-            /* Baris 2: Langganan & Jumlah Rombel */
-            .fg-school-plan { grid-column: span 12; }
-            .fg-school-rombel { grid-column: span 12; }
-
             .fg-school-plan select {
                 text-align: center !important;
                 text-align-last: center !important;
-                padding: 6px 24px 6px 8px !important;
-                font-size: 0.86rem !important;
-                background-position: right 8px center !important;
-                background-size: 14px !important;
+                padding: 6px 20px 6px 6px !important;
+                font-size: 0.82rem !important;
+                background-position: right 6px center !important;
+                background-size: 13px !important;
             }
             .fg-school-rombel .num-btn {
-                width: 26px !important;
-                min-width: 26px !important;
+                width: 24px !important;
+                min-width: 24px !important;
             }
 
             /* Baris 3: Token, Kode + Acak, dan Tombol-tombol Aksi */
@@ -702,6 +702,59 @@
         @media (max-width: 768px) {
             .mobile-hide-select-btn {
                 display: none !important;
+            }
+            #dashboardDevSection .action-bar {
+                flex-wrap: nowrap;
+                gap: 5px;
+                padding: 6px 7px;
+            }
+            #dashboardDevSection .action-bar .action-group {
+                display: contents;
+            }
+            #dashboardDevSection .action-bar label[for="itemsPerPage"] {
+                display: none !important;
+            }
+            #searchSchoolTable {
+                order: 1;
+                flex: 1 1 0% !important;
+                min-width: 0 !important;
+                width: auto !important;
+                max-width: none !important;
+                height: 34px !important;
+                padding: 0 9px !important;
+                font-size: 0.8rem !important;
+            }
+            #btnBulkDelete {
+                order: 2;
+                flex: 0 0 auto;
+                height: 34px;
+                padding: 0 8px;
+                font-size: 0.78rem;
+            }
+            #btnRefreshSchool {
+                order: 3;
+                flex: 0 0 auto;
+                height: 34px;
+                padding: 0 8px;
+                font-size: 0.82rem;
+            }
+            #itemsPerPage {
+                order: 4;
+                flex: 0 0 auto;
+                width: 74px !important;
+                min-width: 74px !important;
+                height: 34px !important;
+                padding: 0 20px 0 7px !important;
+                font-size: 0.78rem !important;
+                background-position: right 5px center !important;
+                background-size: 12px !important;
+            }
+        }
+        @media (max-width: 640px) {
+            #btnRefreshSchool {
+                width: 34px;
+                min-width: 34px;
+                padding: 0;
             }
         }
 
@@ -1269,7 +1322,7 @@
             flex: 1;
         }
 
-        /* ==================== 13. LOCKED REALTIME FOOTER (WARNA MENYALA) ==================== */
+        /* ==================== 13. LOCKED REALTIME FOOTER (WARNA MENYALA - FONT 2X) ==================== */
         .locked-realtime-footer {
             position: fixed;
             bottom: 0;
@@ -1281,16 +1334,16 @@
             -webkit-backdrop-filter: blur(8px);
             border-top: 1px solid rgba(56, 189, 248, 0.42);
             box-shadow: 0 -4px 18px rgba(2, 6, 16, 0.42);
-            padding: 7px 14px;
+            padding: 9px 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 10px;
             user-select: none;
         }
         .footer-live-dot {
-            width: 8px;
-            height: 8px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
             background-color: #22d3ee;
             box-shadow: 0 0 8px #22d3ee, 0 0 14px #06b6d4;
@@ -1303,21 +1356,16 @@
         }
         .footer-glow-datetime {
             color: #38bdf8;
-            font-size: 0.84rem;
+            font-size: clamp(1.02rem, 4.2vw, 1.68rem);
             font-weight: 700;
             letter-spacing: 0.35px;
+            line-height: 1.25;
             font-variant-numeric: tabular-nums;
             text-align: center;
             text-shadow: 0 0 8px rgba(56, 189, 248, 0.85), 0 0 18px rgba(14, 165, 233, 0.55);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-        }
-        @media (max-width: 400px) {
-            .footer-glow-datetime {
-                font-size: 0.78rem;
-                letter-spacing: 0.2px;
-            }
         }
     </style>
 </head>
@@ -1439,7 +1487,7 @@
                     <div>
                         <input type="hidden" id="editSchoolId">
                         <div class="inline-form">
-                            <!-- Baris 1 (Mobile): Nama Sekolah, Jenjang, Tahun Ajaran -->
+                            <!-- Baris 1 (Mobile): Nama Sekolah (lega) & Jenjang -->
                             <div class="form-group fg-school-name" style="flex: 1 1 220px;">
                                 <label for="schoolName">Nama Sekolah<span class="hide-mobile"> (Otomatis Kapital)</span>:</label>
                                 <input type="text" id="schoolName" placeholder="CONTOH: SMPN 1 NUSANTARA" style="text-transform: uppercase; font-weight: 600;" oninput="handleSchoolNameInput(this)" required>
@@ -1454,12 +1502,12 @@
                                 </select>
                             </div>
 
+                            <!-- Baris 2 (Mobile): Tahun Ajaran, Langganan & Jml Rombel -->
                             <div class="form-group fg-school-year" id="initialYearGroup" style="width: 120px; flex: 0 0 auto;">
                                 <label for="initialAcademicYear" id="initialYearLabel">Tahun Ajaran:</label>
                                 <input type="text" id="initialAcademicYear" maxlength="9" value="2026/2027" placeholder="2026/2027" style="text-align: center; font-weight: 700;">
                             </div>
 
-                            <!-- Baris 2 (Mobile): Langganan & Jml Rombel -->
                             <div class="form-group fg-school-plan" style="width: 112px; flex: 0 0 auto;">
                                 <label for="isFree">Langganan:</label>
                                 <select id="isFree" onchange="toggleRombelLock()">
@@ -1521,18 +1569,18 @@
                     <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;" id="tableCountInfo">Memuat data...</p>
                 </div>
 
-                <!-- Action Bar 1 Baris -->
+                <!-- Action Bar 1 Baris (Mobile: Cari -> Hapus -> Refresh -> Dropdown Paging) -->
                 <div class="action-bar">
                     <div class="action-group" style="flex: 1 1 auto;">
                         <button type="button" class="btn-outline btn-sm mobile-hide-select-btn" onclick="selectAllVisible()">Pilih Semua</button>
                         <button type="button" class="btn-outline btn-sm mobile-hide-select-btn" onclick="deselectAll()">Batal Pilih</button>
                         <button type="button" class="btn-outline btn-sm mobile-hide-select-btn" onclick="invertSelection()">Balik Pilih</button>
-                        <button type="button" class="btn-outline btn-sm" onclick="loadDataSekolah()" title="Refresh Data">🔄 Refresh</button>
+                        <button type="button" class="btn-outline btn-sm" id="btnRefreshSchool" onclick="loadDataSekolah()" title="Refresh Data">🔄 <span class="hide-mobile">Refresh</span></button>
                         <button type="button" class="btn-danger btn-sm" id="btnBulkDelete" onclick="triggerBulkDelete()" disabled>Hapus</button>
-                        <input type="text" id="searchSchoolTable" placeholder="🔍 Cari nama sekolah, kode, token, status..." oninput="triggerSearch()" style="flex: 1 1 220px; max-width: 340px; height: 34px; border-radius: 8px; padding: 0 12px; font-size: 0.88rem;">
+                        <input type="text" id="searchSchoolTable" placeholder="🔍 Cari sekolah, kode, token..." oninput="triggerSearch()" style="flex: 1 1 220px; max-width: 340px; height: 34px; border-radius: 8px; padding: 0 12px; font-size: 0.88rem;">
                     </div>
                     <div class="action-group" style="flex: 0 0 auto;">
-                        <label for="itemsPerPage" style="margin: 0; font-size: 0.86rem;">Baris:</label>
+                        <label for="itemsPerPage" class="hide-mobile" style="margin: 0; font-size: 0.86rem;">Baris:</label>
                         <select id="itemsPerPage" onchange="changeItemsPerPage()" style="width: 100px; height: 34px; padding: 0 26px 0 10px; font-size: 0.86rem; border-radius: 8px;">
                             <option value="10">10 / hal</option>
                             <option value="20">20 / hal</option>
