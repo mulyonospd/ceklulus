@@ -131,6 +131,7 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
+      opacity: 1 !important;
       transform: none !important;
       font-family: var(--p-font);
       color: var(--p-text);
@@ -139,6 +140,21 @@
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       transition: background 0.3s ease, color 0.25s ease;
+    }
+
+    /* === PENGATURAN VISIBILITAS PANEL LOGIN (STEP 1 - STEP DEV) === */
+    .hidden,
+    [hidden],
+    body.portal-modern-page .alert.hidden {
+      display: none !important;
+    }
+
+    body.portal-modern-page .view-panel {
+      display: none;
+    }
+
+    body.portal-modern-page .view-panel.active {
+      display: block;
     }
 
     /* === TOMBOL "DAFTAR" POJOK KANAN ATAS === */
@@ -716,10 +732,31 @@
       pointer-events: none;
     }
 
+    body.portal-modern-page .input-password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    body.portal-modern-page .input-password-wrap .input {
+      padding-right: 48px;
+    }
+
     body.portal-modern-page .toggle-pass-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
       color: var(--p-muted);
       width: 38px;
       height: 38px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
       touch-action: manipulation;
     }
 
@@ -1128,6 +1165,9 @@
 
     /* === TABS === */
     body.portal-modern-page .segmented-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
       background: var(--p-tab-bg);
       border: 2px solid var(--p-panel-border);
       border-radius: 13px;
@@ -1136,11 +1176,19 @@
     }
 
     body.portal-modern-page .seg-tab {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       min-height: 40px;
       color: var(--p-text-secondary);
+      font-family: inherit;
       font-size: 0.9rem;
       font-weight: 700;
       border-radius: 9px;
+      cursor: pointer;
       touch-action: manipulation;
     }
 
@@ -1248,11 +1296,28 @@
     }
 
     /* === QUEUE & DEV PANEL === */
+    @keyframes portalQueueSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
     body.portal-modern-page .queue-box {
       background: var(--p-surface-alt);
       border: 2px solid var(--p-panel-border);
       border-radius: 16px;
       padding: 22px 16px;
+      text-align: center;
+    }
+
+    body.portal-modern-page .queue-spinner {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 3.5px solid var(--p-primary-soft);
+      border-top-color: var(--p-primary-mid);
+      animation: portalQueueSpin 0.85s linear infinite;
     }
 
     .queue-heading,
@@ -1277,9 +1342,21 @@
     }
 
     body.portal-modern-page .progress-track {
+      width: 100%;
       background: var(--p-tab-bg);
       border: 1.5px solid var(--p-panel-border-soft);
+      border-radius: 999px;
+      overflow: hidden;
       height: 11px;
+      margin: 14px 0 8px;
+    }
+
+    body.portal-modern-page .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--p-primary-mid) 0%, var(--p-accent) 100%);
+      transition: width 0.3s ease;
     }
 
     body.portal-modern-page .badge-gold {
@@ -1742,7 +1819,8 @@
 
     @media (prefers-reduced-motion: reduce) {
       .daftar-fab-btn,
-      body.portal-modern-page .code-single-wrap.code-shake {
+      body.portal-modern-page .code-single-wrap.code-shake,
+      body.portal-modern-page .queue-spinner {
         animation: none !important;
       }
       .daftar-fab-btn {

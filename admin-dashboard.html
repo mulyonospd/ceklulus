@@ -1,291 +1,2018 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Dashboard Admin Sekolah — Pengumuman Kelulusan</title>
   <link rel="stylesheet" href="css/base.css">
+  <style>
+    /* ==========================================================================
+       OVERRIDE & PENYEMPURNAAN LAYOUT DASHBOARD ADMIN (DESKTOP & MOBILE)
+       ========================================================================== */
+    :root {
+      --panel-border-strong: #c4d1e0;
+      --subpanel-border: #d3dfec;
+      --sidebar-grad-bg: linear-gradient(175deg, #ffffff 0%, #f3f8fe 48%, #e5effa 100%);
+      --sidebar-text-main: #0f243e;
+      --sidebar-text-muted: #4b6079;
+      --sidebar-box-bg: rgba(255, 255, 255, 0.86);
+      --sidebar-box-border: #c2d4e8;
+      --sidebar-item-hover: rgba(29, 120, 116, 0.10);
+      --sidebar-item-active-bg: linear-gradient(135deg, #154c79 0%, #1d7874 100%);
+      --sidebar-item-active-text: #ffffff;
+      --sidebar-code-color: #0e4f78;
+      --mobile-bar-bg: linear-gradient(135deg, #0f2942 0%, #154c79 52%, #1d7874 100%);
+      --shell-pad: 18px;
+      --shell-gap: 18px;
+    }
+
+    html[data-theme="dark"] {
+      --panel-border-strong: #324663;
+      --subpanel-border: #283a54;
+      --sidebar-grad-bg: linear-gradient(175deg, #17243a 0%, #111b2e 54%, #0c1524 100%);
+      --sidebar-text-main: #f1f5f9;
+      --sidebar-text-muted: #94a3b8;
+      --sidebar-box-bg: rgba(24, 38, 62, 0.78);
+      --sidebar-box-border: #314563;
+      --sidebar-item-hover: rgba(56, 189, 248, 0.11);
+      --sidebar-item-active-bg: linear-gradient(135deg, #1d7874 0%, #2563eb 100%);
+      --sidebar-item-active-text: #ffffff;
+      --sidebar-code-color: #5eead4;
+      --mobile-bar-bg: linear-gradient(135deg, #0b1526 0%, #132844 55%, #155e5b 100%);
+    }
+
+    /* Border Line Tegas pada Setiap Kotak Panel (Light & Dark) */
+    .dash-panel-card,
+    .dash-stat-box,
+    .card,
+    .asset-card,
+    .modal-card {
+      border: 1.5px solid var(--panel-border-strong) !important;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
+    }
+
+    html[data-theme="dark"] .dash-panel-card,
+    html[data-theme="dark"] .dash-stat-box,
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .asset-card,
+    html[data-theme="dark"] .modal-card {
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .realtime-hero-box,
+    .schedule-mini-box,
+    .dash-cd-cell,
+    .pie3d-legend-item,
+    .table-wrap {
+      border: 1.25px solid var(--subpanel-border) !important;
+    }
+
+    /* Rata Tengah Tanggal & Jam Realtime + Jadwal Buka & Tutup */
+    .time-schedule-trio {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .realtime-hero-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .realtime-date-line {
+      text-align: center;
+      width: 100%;
+    }
+
+    .realtime-clock-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .schedule-pair-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .schedule-mini-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .schedule-mini-label,
+    .schedule-mini-val {
+      text-align: center;
+      width: 100%;
+    }
+
+    /* Label Jadwal Responsif (Panjang di Desktop, Singkat di Mobile) */
+    .lbl-mobile {
+      display: none;
+    }
+
+    .lbl-desktop {
+      display: inline;
+    }
+
+    /* Animasi Minimalis Muncul Semua Panel Kiri ke Kanan Saat Ganti Halaman */
+    @keyframes panelRevealLeftToRight {
+      0% {
+        opacity: 0;
+        transform: translateX(-16px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .admin-tab-panel:not(.hidden) .dash-row-1 > .dash-panel-card:nth-child(1),
+    .admin-tab-panel:not(.hidden) > .card:nth-child(1) {
+      animation: panelRevealLeftToRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+    }
+
+    .admin-tab-panel:not(.hidden) .dash-row-1 > .dash-panel-card:nth-child(2),
+    .admin-tab-panel:not(.hidden) > .card:nth-child(2) {
+      animation: panelRevealLeftToRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
+    }
+
+    .admin-tab-panel:not(.hidden) .dash-stats-4 > .dash-stat-box:nth-child(1) {
+      animation: panelRevealLeftToRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+    }
+    .admin-tab-panel:not(.hidden) .dash-stats-4 > .dash-stat-box:nth-child(2) {
+      animation: panelRevealLeftToRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) 95ms both;
+    }
+    .admin-tab-panel:not(.hidden) .dash-stats-4 > .dash-stat-box:nth-child(3) {
+      animation: panelRevealLeftToRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) 130ms both;
+    }
+    .admin-tab-panel:not(.hidden) .dash-stats-4 > .dash-stat-box:nth-child(4) {
+      animation: panelRevealLeftToRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) 165ms both;
+    }
+
+    .admin-tab-panel:not(.hidden) > .card:last-child {
+      animation: panelRevealLeftToRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .admin-tab-panel:not(.hidden) * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ==========================================================================
+       DESKTOP / LAPTOP (>= 768px): PANEL KIRI TETAP, FIT TINGGI LAYAR TANPA SCROLL,
+       JARAK ANTAR PANEL PROPORSIONAL SERAGAM
+       ========================================================================== */
+    @media (min-width: 768px) {
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        margin: 0;
+      }
+
+      .admin-shell {
+        display: grid !important;
+        grid-template-columns: 278px minmax(0, 1fr) !important;
+        column-gap: var(--shell-gap) !important;
+        row-gap: var(--shell-gap) !important;
+        gap: var(--shell-gap) !important;
+        padding: var(--shell-pad) !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+      }
+
+      .admin-left-sidebar {
+        position: relative !important;
+        top: auto !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--sidebar-grad-bg) !important;
+        color: var(--sidebar-text-main) !important;
+        border: 1.5px solid var(--panel-border-strong) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
+        z-index: 40;
+        padding: 16px 14px 14px;
+        box-sizing: border-box;
+        overflow: hidden;
+      }
+
+      html[data-theme="dark"] .admin-left-sidebar {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      }
+
+      .admin-left-sidebar .sidebar-scroll-area {
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: none;
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 12px;
+      }
+
+      .admin-left-sidebar .sidebar-scroll-area::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Tanpa garis pemisah antara Tahun Ajaran dan Kode Akses */
+      .admin-left-sidebar .sidebar-logo-wrap {
+        text-align: center;
+        padding-bottom: 2px;
+        border-bottom: none !important;
+        flex-shrink: 0;
+      }
+
+      /* Logo Sekolah Diperbesar 2x (136px x 136px) */
+      .admin-left-sidebar .sidebar-logo-circle {
+        width: 136px;
+        height: 136px;
+        margin: 0 auto 8px;
+        border-radius: 50%;
+        background: var(--sidebar-box-bg);
+        border: 1.5px solid var(--sidebar-box-border);
+        color: var(--sidebar-code-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow: 0 6px 16px rgba(15, 34, 56, 0.08);
+      }
+
+      .admin-left-sidebar .sidebar-logo-circle img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 10px;
+      }
+
+      .admin-left-sidebar .sidebar-logo-circle svg {
+        width: 84px;
+        height: 84px;
+      }
+
+      .admin-left-sidebar .sidebar-school-name {
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: var(--sidebar-text-main);
+        line-height: 1.28;
+        margin-bottom: 6px;
+      }
+
+      /* Tombol Pill TA 2026/2027 Berfungsi sebagai Tombol Hubungi Developer */
+      .admin-left-sidebar .sidebar-ta-locked {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 800;
+        background: var(--sidebar-box-bg);
+        border: 1.25px solid var(--sidebar-box-border);
+        color: var(--sidebar-code-color);
+        cursor: pointer;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+      }
+
+      .admin-left-sidebar .sidebar-ta-locked:hover {
+        border-color: var(--sidebar-code-color);
+        background: var(--sidebar-item-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(15, 34, 56, 0.09);
+      }
+
+      /* Kotak Kode Akses Setema */
+      .admin-left-sidebar .sidebar-code-box {
+        background: var(--sidebar-box-bg);
+        border: 1.25px solid var(--sidebar-box-border);
+        border-radius: 12px;
+        padding: 8px 10px;
+        flex-shrink: 0;
+      }
+
+      .admin-left-sidebar .sidebar-code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--sidebar-text-muted);
+        margin-bottom: 5px;
+      }
+
+      .admin-left-sidebar .sidebar-code-pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        background: rgba(29, 120, 116, 0.08);
+        border: 1px solid var(--sidebar-box-border);
+        border-radius: 9px;
+        padding: 5px 8px;
+      }
+
+      .admin-left-sidebar .sidebar-code-text {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        color: var(--sidebar-code-color);
+      }
+
+      .admin-left-sidebar .sidebar-code-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .admin-left-sidebar .code-mini-btn {
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        border: 1px solid var(--sidebar-box-border);
+        background: var(--surface, #ffffff);
+        color: var(--sidebar-text-main);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .admin-left-sidebar .code-mini-btn:hover {
+        background: var(--sidebar-item-hover);
+      }
+
+      .admin-left-sidebar .sidebar-code-edit-form {
+        margin-top: 7px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .admin-left-sidebar .sidebar-code-input {
+        width: 100%;
+        text-align: center;
+        font-family: monospace;
+        font-weight: 800;
+        font-size: 0.92rem;
+        letter-spacing: 0.16em;
+        padding: 5px 8px;
+        border-radius: 8px;
+        border: 1.25px solid var(--sidebar-box-border);
+        background: var(--surface, #ffffff);
+        color: var(--sidebar-text-main);
+        box-sizing: border-box;
+      }
+
+      .admin-left-sidebar .sidebar-cooldown-note {
+        margin-top: 5px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #d97706;
+        text-align: center;
+      }
+
+      /* Menu Navigasi di Panel Kiri Mepet Atas */
+      .admin-left-sidebar .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 0 0 auto;
+        justify-content: flex-start;
+      }
+
+      .admin-left-sidebar .sidebar-nav-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--sidebar-text-main);
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+      }
+
+      .admin-left-sidebar .sidebar-nav-item:hover {
+        background: var(--sidebar-item-hover);
+        border-color: var(--sidebar-box-border);
+        transform: translateX(2px);
+      }
+
+      .admin-left-sidebar .sidebar-nav-item.active {
+        background: var(--sidebar-item-active-bg);
+        color: var(--sidebar-item-active-text);
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(21, 76, 121, 0.22);
+      }
+
+      .admin-left-sidebar .sidebar-nav-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .admin-left-sidebar .sidebar-nav-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0;
+      }
+
+      .admin-left-sidebar .sidebar-nav-item.active .sidebar-nav-dot {
+        opacity: 0.9;
+      }
+
+      /* Footer Sidebar Terkunci di Bawah */
+      .admin-left-sidebar .sidebar-footer-locked {
+        padding-top: 10px;
+        margin-top: 8px;
+        border-top: 1.25px solid var(--subpanel-border);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        flex-shrink: 0;
+      }
+
+      .admin-left-sidebar .sidebar-admin-box {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 10px;
+        border-radius: 10px;
+        background: var(--sidebar-box-bg);
+        border: 1.25px solid var(--sidebar-box-border);
+      }
+
+      .admin-left-sidebar .sidebar-admin-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--sidebar-item-active-bg);
+        color: #ffffff;
+        font-size: 0.76rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .admin-left-sidebar .sidebar-admin-name {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: var(--sidebar-text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .admin-left-sidebar .sidebar-admin-role {
+        font-size: 0.68rem;
+        color: var(--sidebar-text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .admin-left-sidebar .sidebar-theme-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--sidebar-box-bg);
+        border: 1.25px solid var(--sidebar-box-border);
+      }
+
+      .admin-left-sidebar .theme-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 5px 8px;
+        border-radius: 7px;
+        border: none;
+        background: transparent;
+        color: var(--sidebar-text-muted);
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .admin-left-sidebar .theme-pill-btn.active {
+        background: var(--sidebar-item-active-bg);
+        color: #ffffff;
+      }
+
+      .admin-left-sidebar .sidebar-logout-btn {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1.25px solid rgba(220, 38, 38, 0.35);
+        background: rgba(220, 38, 38, 0.08);
+        color: #dc2626;
+        font-size: 0.8rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background-color 0.18s ease;
+      }
+
+      html[data-theme="dark"] .admin-left-sidebar .sidebar-logout-btn {
+        color: #fca5a5;
+        background: rgba(239, 68, 68, 0.14);
+      }
+
+      .admin-left-sidebar .sidebar-logout-btn:hover {
+        background: rgba(220, 38, 38, 0.16);
+      }
+
+      /* ======================================================================
+         AREA KONTEN KANAN: TINGGI OTOMATIS MENGIKUTI LAYAR TANPA SCROLL
+         ====================================================================== */
+      .admin-main {
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Header Desktop: Judul & Deskripsi Rata Tengah */
+      .admin-topbar-desktop {
+        flex-shrink: 0 !important;
+        margin-bottom: 0 !important;
+        padding: 2px 4px 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        position: relative !important;
+      }
+
+      .admin-topbar-desktop .topbar-title-center {
+        width: 100%;
+        text-align: center;
+      }
+
+      #desk-page-title,
+      #desk-page-sub {
+        text-align: center !important;
+      }
+
+      #btn-back-dev {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      /* Halaman Dashboard Utama Pas 1 Layar Penuh Tanpa Scroll */
+      #tab-dashboard:not(.hidden) {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: var(--shell-gap) !important;
+        overflow: hidden !important;
+      }
+
+      #tab-dashboard .dash-row-1 {
+        flex-shrink: 0 !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: var(--shell-gap) !important;
+        margin-bottom: 0 !important;
+        align-items: stretch !important;
+      }
+
+      #tab-dashboard .dash-panel-card {
+        padding: 15px 16px !important;
+        gap: 10px !important;
+        justify-content: space-between !important;
+      }
+
+      /* Teks Tanggal Realtime Diperbesar Agar Ruang Kosong di Atas Countdown Proporsional */
+      #tab-dashboard .realtime-hero-box {
+        padding: 12px 14px !important;
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+      }
+
+      #tab-dashboard .realtime-date-line {
+        font-size: clamp(1.32rem, 1.85vw, 1.72rem) !important;
+        font-weight: 800 !important;
+        line-height: 1.22 !important;
+        letter-spacing: -0.015em !important;
+        margin-bottom: 5px !important;
+      }
+
+      #tab-dashboard .realtime-clock-digits {
+        font-size: clamp(1.75rem, 2.3vw, 2.2rem) !important;
+        line-height: 1.1 !important;
+      }
+
+      #tab-dashboard .schedule-mini-box {
+        padding: 7px 10px !important;
+      }
+
+      #tab-dashboard .dash-countdown-wrap {
+        padding: 9px 12px !important;
+      }
+
+      #tab-dashboard .dash-cd-head {
+        margin-bottom: 6px !important;
+      }
+
+      #tab-dashboard .dash-cd-cell {
+        padding: 6px 4px !important;
+      }
+
+      #tab-dashboard .pie3d-stage {
+        padding: 0 !important;
+        gap: 8px !important;
+      }
+
+      #tab-dashboard #pie3d-canvas {
+        max-height: 172px !important;
+        width: auto !important;
+      }
+
+      #tab-dashboard .dash-stats-4 {
+        flex-shrink: 0 !important;
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: var(--shell-gap) !important;
+        margin-bottom: 0 !important;
+      }
+
+      #tab-dashboard .dash-stat-box {
+        padding: 12px 15px !important;
+      }
+
+      /* Panel 3: Log Realtime Mengisi Sisa Tinggi Layar & Scroll Internal di Tabel */
+      #tab-dashboard > .card {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        margin-bottom: 0 !important;
+        padding: 15px 16px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+
+      #tab-dashboard > .card .table-wrap {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+      }
+
+      /* Tab Menu Lain (Jadwal, Redaksi, Siswa, Dokumen) Tetap Dapat Digulir Rapi */
+      .admin-tab-panel:not(#tab-dashboard):not(.hidden) {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        padding-right: 2px;
+      }
+    }
+
+    /* ==========================================================================
+       MOBILE VIEW (< 768px):
+       - Header & Footer terkunci (tidak ikut terscroll), flat, gradasi & bayangan sama
+       - Tanggal realtime setema & setinggi Jadwal Buka/Tutup (format Dddd, DD Mmm YYY)
+       - Label Jadwal Buka & Jadwal Tutup singkat
+       - Angka waktu mundur besar di kiri, teks hari/jam/menit/detik di kanannya
+       ========================================================================== */
+    @media (max-width: 767px) {
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        margin: 0;
+        padding: 0;
+      }
+
+      .admin-left-sidebar {
+        display: none !important;
+      }
+
+      .lbl-desktop {
+        display: none !important;
+      }
+
+      .lbl-mobile {
+        display: inline !important;
+      }
+
+      /* Header Atas Terkunci & Flat (Tanpa Sudut Membulat) */
+      .mobile-admin-header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        border-radius: 0 !important;
+        z-index: 1050 !important;
+        padding: calc(7px + env(safe-area-inset-top)) 12px 7px !important;
+        min-height: 54px;
+        background: var(--mobile-bar-bg) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: 0 4px 16px rgba(15, 34, 56, 0.24) !important;
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
+      }
+
+      .mobile-admin-header .mob-school-title,
+      .mobile-admin-header .mob-school-meta {
+        color: #ffffff !important;
+      }
+
+      .mobile-admin-header .mob-school-meta {
+        opacity: 0.86;
+      }
+
+      .mobile-admin-header .mob-icon-btn {
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        color: #ffffff !important;
+      }
+
+      /* Footer Bawah Terkunci, Warna Gradasi & Efek Bayangan Sama dengan Header */
+      .mobile-bottom-nav {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        z-index: 1050 !important;
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) !important;
+        background: var(--mobile-bar-bg) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: 0 -4px 16px rgba(15, 34, 56, 0.24) !important;
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
+      }
+
+      .mobile-bottom-nav .mob-nav-btn {
+        color: rgba(255, 255, 255, 0.78) !important;
+        background: transparent !important;
+        border-radius: 10px !important;
+      }
+
+      .mobile-bottom-nav .mob-nav-btn.active {
+        background: rgba(255, 255, 255, 0.22) !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+      }
+
+      /* Area Konten Scroll di Dalam Ruang Antara Header & Footer Terkunci */
+      .admin-shell {
+        height: 100dvh;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .admin-main {
+        height: 100%;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: calc(62px + env(safe-area-inset-top)) 10px calc(68px + env(safe-area-inset-bottom)) !important;
+        box-sizing: border-box;
+      }
+
+      .dash-row-1 {
+        gap: 8px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .dash-panel-card {
+        padding: 9px 10px !important;
+        gap: 7px !important;
+        border-radius: 12px !important;
+      }
+
+      /* Waktu Realtime, Jadwal Buka, Jadwal Tutup dalam 1 Baris & Tinggi Seragam */
+      .time-schedule-trio {
+        display: grid !important;
+        grid-template-columns: 1.06fr 1fr 1fr !important;
+        gap: 6px !important;
+        align-items: stretch !important;
+      }
+
+      .schedule-pair-grid {
+        display: contents !important;
+      }
+
+      /* Tanggal Realtime Setema (Warna & Tinggi) dengan Jadwal Buka & Tutup */
+      .realtime-hero-box,
+      .schedule-mini-box {
+        background: var(--surface, #ffffff) !important;
+        color: var(--text, #0f172a) !important;
+        border: 1.25px solid var(--subpanel-border) !important;
+        box-shadow: none !important;
+        padding: 7px 5px !important;
+        border-radius: 9px !important;
+        min-width: 0;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+      }
+
+      html[data-theme="dark"] .realtime-hero-box,
+      html[data-theme="dark"] .schedule-mini-box {
+        background: var(--surface, #162236) !important;
+        color: var(--text, #f1f5f9) !important;
+      }
+
+      .realtime-date-line,
+      .schedule-mini-label {
+        font-size: 0.62rem !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+        margin-bottom: 3px !important;
+        color: var(--muted, #4b6079) !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .realtime-clock-line {
+        gap: 3px !important;
+        flex-wrap: nowrap;
+        justify-content: center;
+      }
+
+      .realtime-clock-digits {
+        font-size: 0.82rem !important;
+        font-weight: 800 !important;
+        line-height: 1.2 !important;
+        color: var(--text, #0f172a) !important;
+      }
+
+      html[data-theme="dark"] .realtime-clock-digits {
+        color: var(--text, #f1f5f9) !important;
+      }
+
+      .realtime-tz-pill {
+        font-size: 0.54rem !important;
+        font-weight: 800 !important;
+        padding: 1px 4px !important;
+        border-radius: 4px !important;
+        background: rgba(29, 120, 116, 0.12) !important;
+        color: #15605c !important;
+        border: 1px solid rgba(29, 120, 116, 0.25) !important;
+      }
+
+      html[data-theme="dark"] .realtime-tz-pill {
+        background: rgba(94, 234, 212, 0.14) !important;
+        color: #5eead4 !important;
+        border-color: rgba(94, 234, 212, 0.28) !important;
+      }
+
+      .schedule-mini-val {
+        font-size: 0.68rem !important;
+        font-weight: 800 !important;
+        line-height: 1.2 !important;
+        color: var(--text, #0f172a) !important;
+        word-break: break-word;
+      }
+
+      html[data-theme="dark"] .schedule-mini-val {
+        color: var(--text, #f1f5f9) !important;
+      }
+
+      /* Countdown Mobile: Angka Besar di Kiri, Teks Hari/Jam/Menit/Detik di Kanannya */
+      .dash-countdown-wrap {
+        padding: 7px 8px !important;
+        border-radius: 10px !important;
+      }
+
+      .dash-cd-head {
+        margin-bottom: 5px !important;
+        font-size: 0.72rem !important;
+      }
+
+      .dash-cd-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+
+      .dash-cd-cell {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        padding: 6px 3px !important;
+        border-radius: 8px !important;
+        min-width: 0;
+      }
+
+      .dash-cd-num {
+        font-size: 1.24rem !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+        flex-shrink: 0;
+      }
+
+      .dash-cd-lbl {
+        font-size: 0.60rem !important;
+        font-weight: 700 !important;
+        line-height: 1.1 !important;
+        text-align: left !important;
+        white-space: nowrap;
+      }
+
+      /* Sembunyikan Keterangan Sudah Cek Lulus & Belum Cek Lulus pada Grafik di Mobile */
+      .pie3d-legend-grid,
+      .mobile-hide-sub {
+        display: none !important;
+      }
+
+      .pie3d-stage {
+        padding: 2px 0 !important;
+        min-height: auto !important;
+      }
+
+      #pie3d-canvas {
+        max-width: 225px !important;
+        height: auto !important;
+      }
+
+      /* 4 Panel Jumlah Siswa, Lulus, Tidak Lulus, Rombel -> 1 Baris & Tinggi Ringkas */
+      .dash-stats-4 {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .dash-stat-box {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 7px 4px !important;
+        gap: 3px !important;
+        border-radius: 10px !important;
+        min-height: auto !important;
+      }
+
+      .dash-stat-icon {
+        width: 24px !important;
+        height: 24px !important;
+        border-radius: 7px !important;
+      }
+
+      .dash-stat-icon svg {
+        width: 14px !important;
+        height: 14px !important;
+      }
+
+      .dash-stat-meta {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .dash-stat-label {
+        font-size: 0.61rem !important;
+        line-height: 1.15 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dash-stat-value {
+        font-size: 1.02rem !important;
+        line-height: 1.15 !important;
+      }
+
+      /* Kurangi Padding Vertikal Card, Form & Tabel di Mobile */
+      .card {
+        padding: 10px 10px !important;
+        margin-bottom: 8px !important;
+        border-radius: 12px !important;
+      }
+
+      .card-title {
+        font-size: 0.90rem !important;
+      }
+
+      .card-sub {
+        font-size: 0.76rem !important;
+        margin-bottom: 8px !important;
+      }
+
+      .form-group {
+        margin-bottom: 9px !important;
+      }
+
+      .data-table th,
+      .data-table td {
+        padding: 7px 8px !important;
+        font-size: 0.76rem !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-wrap">
-        <div class="brand-badge">🏫</div>
-        <div>
-          <div id="top-school-title" class="brand-title">Admin Sekolah</div>
-          <div id="top-school-sub" class="brand-sub">Pengaturan Pengumuman</div>
+  <div id="admin-shell" class="admin-shell">
+
+    <!-- ====================================================================
+         MOBILE HEADER TERKUNCI DI ATAS (< 768px) — FLAT & SETEMA FOOTER
+         ==================================================================== -->
+    <header class="mobile-admin-header" aria-label="Header Sekolah Mobile">
+      <div class="mob-school-left">
+        <div id="mob-logo-box" class="mob-logo-circle" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div id="mob-school-name" class="mob-school-title">Memuat Sekolah...</div>
+          <div id="mob-ta-badge" class="mob-school-meta">TA Aktif • Kode ------</div>
         </div>
       </div>
-      <div class="topbar-actions">
-        <select id="admin-ta-select" class="select" style="min-height:36px;padding:4px 10px;width:auto;font-size:0.82rem;"></select>
-        <button type="button" id="btn-back-admin" class="btn btn-ghost-light btn-sm">← Portal</button>
-        <button type="button" id="btn-next-siswa" class="btn btn-accent btn-sm">Data Siswa →</button>
-        <button type="button" id="btn-logout" class="btn btn-ghost-light btn-sm">Logout</button>
+      <div class="mob-header-actions">
+        <button type="button" id="btn-mob-dev-info" class="mob-icon-btn" title="Info Tahun Ajaran &amp; Developer" aria-label="Info Tahun Ajaran dan Developer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </button>
+        <button type="button" id="btn-mob-theme" class="mob-icon-btn" title="Ganti Tema Terang / Gelap" aria-label="Ganti Tema">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button type="button" id="btn-mob-logout" class="mob-icon-btn" title="Logout" aria-label="Logout">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         PANEL NAVIGASI KIRI — SIDEBAR TETAP (PC / LAPTOP >= 768px)
+         Setema & Gradasi Soft Selaras dengan Panel Isi
+         ==================================================================== -->
+    <aside class="admin-right-sidebar admin-left-sidebar" aria-label="Panel Navigasi Admin">
+      <div class="sidebar-scroll-area">
+        <!-- 1. Logo Sekolah (2x), Nama Sekolah & Tombol TA 2026/2027 (Hubungi Dev) -->
+        <div class="sidebar-logo-wrap">
+          <div id="sidebar-logo-circle" class="sidebar-logo-circle" title="Logo Sekolah">
+            <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <div id="sidebar-school-name" class="sidebar-school-name">Admin Sekolah</div>
+          <button type="button" id="btn-contact-dev" class="sidebar-ta-locked" title="Tahun ajaran dikelola Developer. Klik untuk lihat arsip / tambah tahun ajaran." aria-label="Tahun Ajaran Aktif — Klik untuk Info Developer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="sidebar-ta-text">TA 2026/2027</span>
+          </button>
+        </div>
+
+        <!-- 2. Kode Akses Sekolah -->
+        <div class="sidebar-code-box">
+          <div class="sidebar-code-header">
+            <span>Kode Akses</span>
+            <span style="font-size:0.65rem;opacity:0.85;">6 Karakter</span>
+          </div>
+          <div class="sidebar-code-pill">
+            <span id="sidebar-code-display" class="sidebar-code-text">------</span>
+            <div class="sidebar-code-actions">
+              <button type="button" id="btn-copy-code" class="code-mini-btn" title="Salin Kode Akses" aria-label="Salin Kode Akses">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button type="button" id="btn-edit-code" class="code-mini-btn" title="Ubah Kode Akses" aria-label="Ubah Kode Akses">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="sidebar-code-edit-form" class="sidebar-code-edit-form hidden">
+            <input id="input-new-code" class="sidebar-code-input" type="text" maxlength="6" placeholder="ABCDEF" autocomplete="off">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button type="button" id="btn-save-code" class="btn btn-accent btn-xs">Simpan</button>
+              <button type="button" id="btn-cancel-code" class="btn btn-outline btn-xs">Batal</button>
+            </div>
+          </div>
+          <div id="sidebar-code-cooldown" class="sidebar-cooldown-note hidden"></div>
+        </div>
+
+        <!-- 3. Menu Navigasi Utama -->
+        <nav class="sidebar-nav" aria-label="Menu Utama Admin">
+          <button type="button" class="sidebar-nav-item active" data-nav-tab="tab-dashboard" title="Dashboard">
+            <span class="sidebar-nav-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span class="sidebar-nav-label">Dashboard</span>
+            </span>
+            <span class="sidebar-nav-dot"></span>
+          </button>
+
+          <button type="button" class="sidebar-nav-item" data-nav-tab="tab-jadwal" title="Setting Jadwal">
+            <span class="sidebar-nav-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span class="sidebar-nav-label">Setting Jadwal</span>
+            </span>
+            <span class="sidebar-nav-dot"></span>
+          </button>
+
+          <button type="button" class="sidebar-nav-item" data-nav-tab="tab-redaksi" title="Redaksi &amp; Logo">
+            <span class="sidebar-nav-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span class="sidebar-nav-label">Redaksi &amp; Logo</span>
+            </span>
+            <span class="sidebar-nav-dot"></span>
+          </button>
+
+          <button type="button" class="sidebar-nav-item" data-nav-tab="tab-siswa" title="Rombel &amp; Siswa">
+            <span class="sidebar-nav-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span class="sidebar-nav-label">Rombel &amp; Siswa</span>
+            </span>
+            <span class="sidebar-nav-dot"></span>
+          </button>
+
+          <button type="button" class="sidebar-nav-item" data-nav-tab="tab-dokumen" title="Dokumen">
+            <span class="sidebar-nav-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span class="sidebar-nav-label">Dokumen</span>
+            </span>
+            <span class="sidebar-nav-dot"></span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- 4. Terkunci di Bawah Panel Kiri: Nama Admin, Ganti Tema, Logout -->
+      <div class="sidebar-footer-locked">
+        <div class="sidebar-admin-box">
+          <div id="sidebar-admin-avatar" class="sidebar-admin-avatar">AS</div>
+          <div class="sidebar-admin-meta" style="min-width:0;">
+            <div id="sidebar-admin-name" class="sidebar-admin-name">Admin Sekolah</div>
+            <div id="sidebar-admin-sub" class="sidebar-admin-role">Administrator</div>
+          </div>
+        </div>
+
+        <div class="sidebar-theme-switch" role="group" aria-label="Pilih Tema Tampilan">
+          <button type="button" class="theme-pill-btn" data-set-theme="dark" title="Tema Gelap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span class="theme-pill-label">Dark</span>
+          </button>
+          <button type="button" class="theme-pill-btn active" data-set-theme="light" title="Tema Terang">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            <span class="theme-pill-label">Light</span>
+          </button>
+        </div>
+
+        <button type="button" id="btn-logout" class="sidebar-logout-btn" title="Logout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="logout-label">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         AREA KONTEN UTAMA (KANAN DI DESKTOP, PENUH DI MOBILE)
+         ==================================================================== -->
+    <main class="admin-main">
+      <!-- Desktop Top Header (Rata Tengah Tanpa Tombol Simpan Global) -->
+      <div class="admin-topbar-desktop">
+        <button type="button" id="btn-back-dev" class="btn btn-outline btn-sm hidden">← Kembali ke Dev</button>
+        <div class="topbar-title-center">
+          <h1 id="desk-page-title" class="admin-topbar-title">Dashboard Ringkasan</h1>
+          <p id="desk-page-sub" class="admin-topbar-sub">Pemantauan pengumuman kelulusan realtime.</p>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           1. MENU DASHBOARD (DEFAULT AKTIF)
+           ================================================================== -->
+      <section id="tab-dashboard" class="admin-tab-panel">
+        <!-- Panel 1: Baris Pertama — 2 Kolom Sama Lebar (1 : 1) -->
+        <div class="dash-row-1">
+          <!-- Kolom 1: Tanggal & Waktu Sekarang, Buka/Tutup Pengumuman, Countdown -->
+          <div class="dash-panel-card">
+            <div class="time-schedule-trio">
+              <div class="realtime-hero-box">
+                <div class="realtime-date-line" id="dash-now-date">Memuat tanggal...</div>
+                <div class="realtime-clock-line">
+                  <span id="dash-now-time" class="realtime-clock-digits tabular">--:--:--</span>
+                  <span id="dash-now-tz" class="realtime-tz-pill">WIB</span>
+                </div>
+              </div>
+
+              <div class="schedule-pair-grid">
+                <div class="schedule-mini-box">
+                  <div class="schedule-mini-label">
+                    <span class="lbl-desktop">Jadwal Buka Pengumuman</span>
+                    <span class="lbl-mobile">Jadwal Buka</span>
+                  </div>
+                  <div id="dash-sched-buka" class="schedule-mini-val tabular">-</div>
+                </div>
+                <div class="schedule-mini-box">
+                  <div class="schedule-mini-label">
+                    <span class="lbl-desktop">Jadwal Tutup Pengumuman</span>
+                    <span class="lbl-mobile">Jadwal Tutup</span>
+                  </div>
+                  <div id="dash-sched-tutup" class="schedule-mini-val tabular">-</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-countdown-wrap">
+              <div class="dash-cd-head">
+                <span id="dash-cd-status-label">Waktu Mundur ke Jadwal Pengumuman</span>
+                <span id="dash-cd-badge" class="badge badge-teal">Terjadwal</span>
+              </div>
+              <div class="dash-cd-grid tabular">
+                <div class="dash-cd-cell">
+                  <span id="cd-days" class="dash-cd-num">00</span>
+                  <span class="dash-cd-lbl">Hari</span>
+                </div>
+                <div class="dash-cd-cell">
+                  <span id="cd-hours" class="dash-cd-num">00</span>
+                  <span class="dash-cd-lbl">Jam</span>
+                </div>
+                <div class="dash-cd-cell">
+                  <span id="cd-mins" class="dash-cd-num">00</span>
+                  <span class="dash-cd-lbl">Menit</span>
+                </div>
+                <div class="dash-cd-cell">
+                  <span id="cd-secs" class="dash-cd-num">00</span>
+                  <span class="dash-cd-lbl">Detik</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom 2: Grafik Pie 3D Realtime Siswa Sudah Cek Kelulusan -->
+          <div class="dash-panel-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;">
+              <div>
+                <h2 class="card-title" style="margin:0;">Statistik Cek Kelulusan (Pie 3D)</h2>
+                <p class="card-sub mobile-hide-sub" style="margin:2px 0 0;">Siswa yang berhasil login otomatis tercatat timestamp pengecekan.</p>
+              </div>
+              <button type="button" id="btn-refresh-dashboard" class="btn btn-outline btn-xs" title="Muat ulang data realtime">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Refresh
+              </button>
+            </div>
+
+            <div class="pie3d-stage">
+              <div class="pie3d-canvas-wrap">
+                <canvas id="pie3d-canvas" width="320" height="205" aria-label="Grafik Pie 3D Siswa Cek Kelulusan"></canvas>
+              </div>
+
+              <div class="pie3d-legend-grid">
+                <div class="pie3d-legend-item">
+                  <span class="pie3d-swatch" style="background:#248678;"></span>
+                  <div>
+                    <div style="font-size:0.74rem;color:var(--muted);font-weight:700;">Sudah Cek Lulus</div>
+                    <div class="tabular" style="font-size:0.96rem;font-weight:800;">
+                      <span id="pie-checked-count">0</span> siswa (<span id="pie-checked-pct">0%</span>)
+                    </div>
+                  </div>
+                </div>
+                <div class="pie3d-legend-item">
+                  <span class="pie3d-swatch" style="background:#eab32e;"></span>
+                  <div>
+                    <div style="font-size:0.74rem;color:var(--muted);font-weight:700;">Belum Cek Lulus</div>
+                    <div class="tabular" style="font-size:0.96rem;font-weight:800;">
+                      <span id="pie-unchecked-count">0</span> siswa (<span id="pie-unchecked-pct">0%</span>)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Baris Kedua — Total Siswa, Jumlah Lulus, Jumlah Tidak Lulus, Jumlah Rombel -->
+        <div class="dash-stats-4">
+          <div class="dash-stat-box">
+            <div class="dash-stat-icon blue" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="dash-stat-meta">
+              <div class="dash-stat-label">Total Siswa</div>
+              <div id="st-siswa" class="dash-stat-value tabular">0</div>
+            </div>
+          </div>
+
+          <div class="dash-stat-box">
+            <div class="dash-stat-icon green" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <div class="dash-stat-meta">
+              <div class="dash-stat-label">Jumlah Lulus</div>
+              <div id="st-lulus" class="dash-stat-value tabular">0</div>
+            </div>
+          </div>
+
+          <div class="dash-stat-box">
+            <div class="dash-stat-icon red" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </div>
+            <div class="dash-stat-meta">
+              <div class="dash-stat-label">Tidak Lulus</div>
+              <div id="st-tidak" class="dash-stat-value tabular">0</div>
+            </div>
+          </div>
+
+          <div class="dash-stat-box">
+            <div class="dash-stat-icon gold" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="20" x2="9" y2="10"/></svg>
+            </div>
+            <div class="dash-stat-meta">
+              <div class="dash-stat-label">Jumlah Rombel</div>
+              <div id="st-rombel" class="dash-stat-value tabular">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Baris Ketiga — List Realtime Siswa Terakhir Ngecek -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;flex-shrink:0;">
+            <div>
+              <h2 class="card-title">Log Realtime Siswa Terakhir Mengecek Kelulusan</h2>
+              <p class="card-sub mobile-hide-sub" style="margin:0;">Menampilkan riwayat siswa yang telah login dan membuka pengumuman kelulusan.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="check-log-count-badge" class="badge badge-teal">0 Tercatat</span>
+              <input id="search-check-log" class="input" type="search" placeholder="Cari kelas, nama, atau NIS..." style="min-height:34px;width:230px;font-size:0.82rem;">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kelas</th>
+                  <th>Nama Siswa</th>
+                  <th>NIS</th>
+                  <th>Status</th>
+                  <th>Tanggal &amp; Jam Cek Lulus</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-check-log">
+                <tr>
+                  <td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Belum ada siswa yang tercatat mengecek kelulusan.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           2. MENU SETTING JADWAL
+           ================================================================== -->
+      <section id="tab-jadwal" class="admin-tab-panel hidden">
+        <div class="card">
+          <h2 class="card-title">Setting Jadwal Buka &amp; Tutup Pengumuman</h2>
+          <p class="card-sub">Atur tanggal, jam, dan zona waktu pengumuman. Sebelum waktu buka tercapai, siswa otomatis melihat layar countdown.</p>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="cfg-tgl-buka">Setting Tanggal Buka</label>
+              <input id="cfg-tgl-buka" class="input" type="date">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cfg-jam-buka">Setting Waktu Buka</label>
+              <input id="cfg-jam-buka" class="input" type="time">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cfg-zona">Setting Zona Waktu</label>
+              <select id="cfg-zona" class="select">
+                <option value="WIB">WIB (UTC+7 — Waktu Indonesia Barat)</option>
+                <option value="WITA">WITA (UTC+8 — Waktu Indonesia Tengah)</option>
+                <option value="WIT">WIT (UTC+9 — Waktu Indonesia Timur)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="cfg-tgl-tutup">Setting Tanggal Tutup</label>
+              <input id="cfg-tgl-tutup" class="input" type="date">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cfg-jam-tutup">Setting Waktu Tutup</label>
+              <input id="cfg-jam-tutup" class="input" type="time">
+            </div>
+          </div>
+
+          <div class="alert alert-info" style="margin-top:6px;">
+            <strong>Tautan Langsung Portal Siswa:</strong>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+              <input id="portal-direct-url" class="input" type="text" readonly style="flex:1 1 260px;min-height:38px;font-family:monospace;font-size:0.82rem;">
+              <button type="button" id="btn-copy-portal-url" class="btn btn-outline btn-sm">Salin Link Portal</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="justify-content:flex-end;margin-top:14px;">
+            <button type="button" id="btn-save-jadwal" class="btn btn-primary">Simpan Jadwal Pengumuman</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           3. MENU REDAKSI & LOGO
+           ================================================================== -->
+      <section id="tab-redaksi" class="admin-tab-panel hidden">
+        <div class="card">
+          <h2 class="card-title">Editor Variabel Redaksi Pengumuman &amp; SKL</h2>
+          <p class="card-sub">Klik tombol variabel di bawah untuk menyisipkan otomatis ke kolom teks yang sedang aktif.</p>
+
+          <div class="var-chips">
+            <button type="button" class="var-chip" data-insert-var="{{nama_siswa}}">{{nama_siswa}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{nis}}">{{nis}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{nisn}}">{{nisn}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{rombel}}">{{rombel}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{jurusan}}">{{jurusan}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{alamat}}">{{alamat}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{nama_ortu}}">{{nama_ortu}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{status_lulus}}">{{status_lulus}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{keterangan}}">{{keterangan}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{nama_sekolah}}">{{nama_sekolah}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{tahun_ajaran}}">{{tahun_ajaran}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{nama_ks}}">{{nama_ks}}</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="red-pakai-kop">Mode Kop Surat</label>
+              <select id="red-pakai-kop" class="select">
+                <option value="kop_teks_logo">Pakai Kop Teks + Logo</option>
+                <option value="kop_gambar">Pakai Kop Gambar Utuh</option>
+                <option value="tanpa_kop">Tanpa Kop Surat</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="red-judul">Judul Pengumuman</label>
+              <input id="red-judul" class="input" type="text" placeholder="SURAT KETERANGAN KELULUSAN">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="red-kop-teks">Kop Teks (Header Instansi)</label>
+              <textarea id="red-kop-teks" class="textarea" style="min-height:76px;" placeholder="PEMERINTAH PROVINSI ...&#10;DINAS PENDIDIKAN ...&#10;NAMA SEKOLAH &amp; ALAMAT"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="red-nomor">Nomor Surat (Setting Nomor)</label>
+              <input id="red-nomor" class="input" type="text" placeholder="421.3/105/SMAN1/2026">
+              <p class="form-hint">Mendukung teks statis maupun variabel seperti <code>{{tahun_ajaran}}</code>.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="red-p1a">Paragraf 1.a (Pembuka Awal)</label>
+              <textarea id="red-p1a" class="textarea" placeholder="Yang bertanda tangan di bawah ini Kepala {{nama_sekolah}} menerangkan bahwa:"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="red-p1b">Paragraf 1.b (Pengantar Data Siswa)</label>
+              <textarea id="red-p1b" class="textarea" placeholder="Berdasarkan kriteria kelulusan peserta didik Tahun Ajaran {{tahun_ajaran}}, dengan ini menyatakan data peserta didik berikut:"></textarea>
+            </div>
+          </div>
+
+          <!-- Pengaturan Blok Data Siswa -->
+          <div class="form-group" style="background:var(--surface-alt);border:1.25px solid var(--subpanel-border);border-radius:14px;padding:14px;">
+            <label class="form-label" style="margin-bottom:8px;">Variabel Blok Data Siswa pada Surat</label>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.84rem;font-weight:600;">
+              <label><input type="checkbox" class="bio-field-chk" value="nama" checked> Nama Siswa</label>
+              <label><input type="checkbox" class="bio-field-chk" value="nis" checked> NIS</label>
+              <label><input type="checkbox" class="bio-field-chk" value="nisn" checked> NISN</label>
+              <label><input type="checkbox" class="bio-field-chk" value="rombel" checked> Rombel / Kelas</label>
+              <label><input type="checkbox" class="bio-field-chk" value="jurusan" checked> Jurusan</label>
+              <label><input type="checkbox" class="bio-field-chk" value="nama_ortu"> Nama Orang Tua</label>
+              <label><input type="checkbox" class="bio-field-chk" value="alamat"> Alamat</label>
+              <label><input type="checkbox" class="bio-field-chk" value="status_lulus" checked> Status Kelulusan</label>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.84rem;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+              <input id="cfg-tampil-nilai" type="checkbox"> Tampilkan tabel nilai mata pelajaran siswa di pengumuman &amp; SKL
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="red-p2a">Paragraf 2.a (Pernyataan Keputusan)</label>
+              <textarea id="red-p2a" class="textarea" placeholder="Dinyatakan {{status_lulus}} dari satuan pendidikan pada Tahun Ajaran {{tahun_ajaran}}."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="red-p2b">Paragraf 2.b (Catatan / Keterangan Tambahan)</label>
+              <textarea id="red-p2b" class="textarea" placeholder="Surat Keterangan Kelulusan ini berlaku sementara sampai diterbitkannya Ijazah asli."></textarea>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="red-penutup">Paragraf Penutup</label>
+            <textarea id="red-penutup" class="textarea" style="min-height:68px;" placeholder="Demikian surat keterangan ini dibuat untuk dapat dipergunakan sebagaimana mestinya."></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="red-kata-lulus">Kata Lulus (Ucapan Banner LULUS)</label>
+              <textarea id="red-kata-lulus" class="textarea" style="min-height:70px;" placeholder="SELAMAT! Anda dinyatakan LULUS. Teruslah berkarya dan raih cita-cita terbaik."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="red-kata-tidak">Kata-kata Tidak Lulus (Pesan Banner TIDAK LULUS)</label>
+              <textarea id="red-kata-tidak" class="textarea" style="min-height:70px;" placeholder="Tetap semangat. Silakan menghubungi wali kelas atau bagian kurikulum sekolah untuk informasi tindak lanjut."></textarea>
+            </div>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;">
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="red-nama-ks">Nama Kepala Sekolah (Nama KS)</label>
+              <input id="red-nama-ks" class="input" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="red-nip-ks">NIP Kepala Sekolah</label>
+              <input id="red-nip-ks" class="input" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="red-jabatan-ks">Jabatan Penandatangan</label>
+              <input id="red-jabatan-ks" class="input" type="text" placeholder="Kepala Sekolah">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="red-kota">Kota Surat</label>
+              <input id="red-kota" class="input" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="red-tgl">Tanggal Surat</label>
+              <input id="red-tgl" class="input" type="text" placeholder="2 Juni 2026">
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload 5 Aset Gambar (Auto Preview & Kompresi Browser) -->
+        <div class="card">
+          <h2 class="card-title">Upload Gambar &amp; Aset Sekolah (Auto Preview &amp; Kompresi)</h2>
+          <p class="card-sub">Gambar dikompresi otomatis di browser sebelum disimpan. Transparansi dijaga untuk logo, stempel, dan tanda tangan.</p>
+
+          <div class="grid-3">
+            <div class="asset-card">
+              <strong>1. Kop Sekolah</strong>
+              <small style="color:var(--muted);">Max lebar 1200px • Target &lt; 100 KB</small>
+              <div class="asset-preview-box"><img id="preview-kop" class="hidden" alt="Preview Kop Sekolah"></div>
+              <input type="file" accept="image/*" data-asset-input="kop" class="input" style="padding:7px;">
+              <small id="info-kop" style="color:var(--adm-teal);font-weight:700;">Belum ada gambar kop.</small>
+              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="kop">Hapus Kop</button>
+            </div>
+
+            <div class="asset-card">
+              <strong>2. Logo Sekolah</strong>
+              <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
+              <div class="asset-preview-box"><img id="preview-logo_sekolah" class="hidden" alt="Preview Logo Sekolah"></div>
+              <input type="file" accept="image/*" data-asset-input="logo_sekolah" class="input" style="padding:7px;">
+              <small id="info-logo_sekolah" style="color:var(--adm-teal);font-weight:700;">Default memakai ikon topi wisuda.</small>
+              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_sekolah">Reset Logo</button>
+            </div>
+
+            <div class="asset-card">
+              <strong>3. Logo Kab / Prov / Dinas</strong>
+              <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
+              <div class="asset-preview-box"><img id="preview-logo_daerah" class="hidden" alt="Preview Logo Daerah"></div>
+              <input type="file" accept="image/*" data-asset-input="logo_daerah" class="input" style="padding:7px;">
+              <small id="info-logo_daerah" style="color:var(--adm-teal);font-weight:700;">Opsional untuk kop 2 logo.</small>
+              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_daerah">Hapus Logo Daerah</button>
+            </div>
+
+            <div class="asset-card">
+              <strong>4. Stempel Sekolah</strong>
+              <small style="color:var(--muted);">Max 260×260px • Transparan &lt; 40 KB</small>
+              <div class="asset-preview-box"><img id="preview-stempel" class="hidden" alt="Preview Stempel"></div>
+              <input type="file" accept="image/*" data-asset-input="stempel" class="input" style="padding:7px;">
+              <small id="info-stempel" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
+              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="stempel">Hapus Stempel</button>
+            </div>
+
+            <div class="asset-card">
+              <strong>5. TTD Kepala Sekolah</strong>
+              <small style="color:var(--muted);">Max 320×180px • Transparan &lt; 40 KB</small>
+              <div class="asset-preview-box"><img id="preview-ttd_ks" class="hidden" alt="Preview TTD KS"></div>
+              <input type="file" accept="image/*" data-asset-input="ttd_ks" class="input" style="padding:7px;">
+              <small id="info-ttd_ks" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
+              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="ttd_ks">Hapus TTD</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="justify-content:flex-end;margin-top:16px;">
+            <button type="button" id="btn-save-redaksi" class="btn btn-primary">Simpan Redaksi &amp; Logo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           4. MENU ROMBEL & SISWA
+           ================================================================== -->
+      <section id="tab-siswa" class="admin-tab-panel hidden">
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <div>
+              <h2 class="card-title">Manajemen Rombel &amp; Data Siswa</h2>
+              <p class="card-sub" style="margin:0;">Unduh template, isi data siswa per rombel, lalu unggah kembali. Nama rombel otomatis terbentuk sesuai isi template.</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-download-template" class="btn btn-outline btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download Template
+              </button>
+              <label class="btn btn-primary btn-sm" style="margin:0;cursor:pointer;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload Template (CSV/Excel)
+                <input id="input-upload-template" type="file" accept=".csv,.xlsx,.xls" class="hidden">
+              </label>
+              <button type="button" id="btn-add-student-manual" class="btn btn-accent btn-sm">+ Tambah Siswa</button>
+            </div>
+          </div>
+
+          <div id="upload-progress-alert" class="alert alert-info hidden"></div>
+
+          <!-- Filter Pill Nama Rombel Otomatis dari Isi Template -->
+          <div id="rombel-filter-pills" class="rombel-pill-bar"></div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <span id="siswa-table-summary" class="badge badge-teal">Total 0 Siswa</span>
+            <input id="search-siswa-input" class="input" type="search" placeholder="Cari nama, NIS, NISN, alamat, atau orang tua..." style="min-height:36px;max-width:300px;font-size:0.83rem;">
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Rombel</th>
+                  <th>Jurusan</th>
+                  <th>NIS</th>
+                  <th>NISN</th>
+                  <th>Nama</th>
+                  <th>Alamat</th>
+                  <th>Nama Ortu</th>
+                  <th>Lulus atau Tidak</th>
+                  <th>Keterangan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-siswa">
+                <tr>
+                  <td colspan="11" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data siswa pada tahun ajaran aktif.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           5. MENU DOKUMEN (KERTAS, MARGIN, PENEMPATAN, LINK 1,2,3..., PREVIEW)
+           ================================================================== -->
+      <section id="tab-dokumen" class="admin-tab-panel hidden">
+        <div class="card">
+          <h2 class="card-title">Pengaturan Kertas, Tata Letak Dokumen &amp; Link Unduhan</h2>
+          <p class="card-sub">Atur ukuran kertas, margin, penempatan elemen surat, serta daftar link unduhan eksternal.</p>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="prt-kertas">Setting Ukuran Kertas</label>
+              <select id="prt-kertas" class="select">
+                <option value="A4">A4 (210 × 297 mm)</option>
+                <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                <option value="Letter">Letter (216 × 279 mm)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prt-font">Ukuran Font Surat (pt)</label>
+              <input id="prt-font" class="input" type="number" min="9" max="15" value="12">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cfg-mode-dl">Format Unduhan Siswa</label>
+              <select id="cfg-mode-dl" class="select">
+                <option value="print_client">Cetak / Download PDF Browser</option>
+                <option value="link_eksternal">Link Eksternal Saja</option>
+                <option value="keduanya">Keduanya (PDF Browser + Link Eksternal)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="form-group">
+              <label class="form-label" for="prt-margin-top">Margin Atas (mm)</label>
+              <input id="prt-margin-top" class="input" type="number" min="5" max="40" value="16">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prt-margin-bottom">Margin Bawah (mm)</label>
+              <input id="prt-margin-bottom" class="input" type="number" min="5" max="40" value="16">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prt-margin-left">Margin Kiri (mm)</label>
+              <input id="prt-margin-left" class="input" type="number" min="5" max="40" value="18">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prt-margin-right">Margin Kanan (mm)</label>
+              <input id="prt-margin-right" class="input" type="number" min="5" max="40" value="18">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="prt-posisi-logo">Penempatan Logo</label>
+              <select id="prt-posisi-logo" class="select">
+                <option value="kiri_kanan">Logo Daerah Kiri &amp; Logo Sekolah Kanan</option>
+                <option value="kiri_saja">Logo Sekolah di Kiri Saja</option>
+                <option value="kanan_saja">Logo Sekolah di Kanan Saja</option>
+                <option value="tanpa_logo">Tanpa Logo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prt-posisi-ttd">Penempatan Blok TTD KS</label>
+              <select id="prt-posisi-ttd" class="select">
+                <option value="kanan">Rata Kanan (Standar Dinas)</option>
+                <option value="tengah">Rata Tengah</option>
+                <option value="kiri">Rata Kiri</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex;flex-direction:column;justify-content:center;gap:8px;padding-top:14px;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
+                <input id="prt-tampil-kop" type="checkbox" checked> Tampilkan Kop &amp; Garis Pembatas
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
+                <input id="prt-stempel" type="checkbox" checked> Tampilkan Stempel Menumpuk TTD KS
+              </label>
+            </div>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
+
+          <div class="form-group">
+            <label class="form-label" for="cfg-link-umum">Link Unduhan Utama (Opsional)</label>
+            <input id="cfg-link-umum" class="input" type="url" placeholder="https://drive.google.com/drive/folders/...">
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <label class="form-label" style="margin:0;">Setting Link Tambahan (Link 1, Link 2, Link 3, dst.)</label>
+              <button type="button" id="btn-add-ext-link" class="btn btn-outline btn-xs">+ Tambah Link</button>
+            </div>
+            <div id="ext-links-container"></div>
+          </div>
+
+          <div class="btn-row" style="justify-content:flex-end;margin-top:12px;">
+            <button type="button" id="btn-open-full-preview" class="btn btn-outline btn-sm">Buka Halaman Pratinjau Penuh</button>
+            <button type="button" id="btn-save-dokumen" class="btn btn-primary">Simpan Setting Dokumen</button>
+          </div>
+        </div>
+
+        <!-- Live Preview Dokumen -->
+        <div class="card">
+          <h2 class="card-title">Live Preview Dokumen SKL / Pengumuman</h2>
+          <p class="card-sub">Pratinjau langsung menyesuaikan ukuran kertas, margin, penempatan logo, stempel, TTD, dan variabel redaksi.</p>
+          <div class="doc-preview-frame">
+            <div id="doc-live-preview-sheet" class="skl-sheet"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ====================================================================
+         MOBILE ICON-ONLY BOTTOM BAR TERKUNCI DI BAWAH (< 768px)
+         Urutan: Jadwal -> Pengumuman -> Home (Default Aktif) -> Rombel+Siswa -> Dokumen
+         ==================================================================== -->
+    <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah Mobile">
+      <button type="button" class="mob-nav-btn" data-nav-tab="tab-jadwal" aria-label="Jadwal" title="Setting Jadwal">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </button>
+
+      <button type="button" class="mob-nav-btn" data-nav-tab="tab-redaksi" aria-label="Pengumuman" title="Redaksi dan Logo">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </button>
+
+      <button type="button" class="mob-nav-btn active" data-nav-tab="tab-dashboard" aria-label="Home" title="Dashboard Ringkasan">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </button>
+
+      <button type="button" class="mob-nav-btn" data-nav-tab="tab-siswa" aria-label="Rombel dan Siswa" title="Rombel dan Siswa">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </button>
+
+      <button type="button" class="mob-nav-btn" data-nav-tab="tab-dokumen" aria-label="Dokumen" title="Dokumen dan Unduhan">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ======================================================================
+       MODAL INFO TAHUN AJARAN & HUBUNGI DEVELOPER
+       ====================================================================== -->
+  <div id="dev-info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dev-modal-title">
+    <div class="modal-card">
+      <h2 id="dev-modal-title" class="card-title" style="margin-bottom:8px;">Pengelolaan Tahun Ajaran oleh Developer</h2>
+      <p style="font-size:0.88rem;color:var(--text-secondary);margin-top:0;">
+        Untuk menjaga konsistensi data lintas periode, pergantian <strong>Tahun Ajaran Aktif</strong>, pembukaan arsip tahun ajaran sebelumnya, maupun penambahan tahun ajaran baru hanya dapat dilakukan oleh <strong>Developer Sistem</strong>.
+      </p>
+      <div class="alert alert-info" style="margin-bottom:16px;">
+        <div><strong>Sekolah:</strong> <span id="modal-dev-school">-</span></div>
+        <div><strong>Tahun Ajaran Aktif Saat Ini:</strong> <span id="modal-dev-ta">-</span></div>
+        <div><strong>Kode Akses Sekolah:</strong> <span id="modal-dev-code">-</span></div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" id="btn-close-dev-modal" class="btn btn-primary btn-sm">Mengerti</button>
       </div>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <div class="page-header">
-      <div>
-        <h1>Pengaturan Pengumuman &amp; SKL</h1>
-        <p>Atur jadwal buka-tutup, 5 aset grafis terkompresi, redaksi surat, dan kualitas cetak PDF.</p>
-      </div>
-      <div class="btn-row">
-        <button type="button" id="btn-preview-skl" class="btn btn-outline">👁 Pratinjau SKL</button>
-        <button type="button" id="btn-save-all-top" class="btn btn-primary">💾 Simpan Pengaturan</button>
-      </div>
-    </div>
-
-    <!-- Ringkasan Statistik -->
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Total Siswa</div>
-        <div id="st-siswa" class="stat-val tabular">0</div>
-      </div>
-      <div class="stat-card green">
-        <div class="stat-label">Dinyatakan Lulus</div>
-        <div id="st-lulus" class="stat-val tabular">0</div>
-      </div>
-      <div class="stat-card red">
-        <div class="stat-label">Belum Lulus</div>
-        <div id="st-tidak" class="stat-val tabular">0</div>
-      </div>
-      <div class="stat-card gold">
-        <div class="stat-label">Jumlah Rombel</div>
-        <div id="st-rombel" class="stat-val tabular">0</div>
-      </div>
-    </section>
-
-    <!-- Tab Pengaturan -->
-    <div class="nav-pills" role="tablist">
-      <button type="button" class="nav-pill active" data-tab="tab-jadwal">1. Jadwal &amp; Kode Akses</button>
-      <button type="button" class="nav-pill" data-tab="tab-aset">2. Upload 5 Aset (Kompresi)</button>
-      <button type="button" class="nav-pill" data-tab="tab-redaksi">3. Editor Redaksi &amp; Variabel</button>
-      <button type="button" class="nav-pill" data-tab="tab-cetak">4. Kertas &amp; PDF</button>
-    </div>
-
-    <!-- TAB 1: JADWAL & KODE AKSES -->
-    <section id="tab-jadwal" class="card admin-tab-panel">
-      <h2 class="card-title">Jadwal Pengumuman &amp; Kode Akses</h2>
-      <p class="card-sub">Jika waktu buka belum terlampaui, portal siswa otomatis menampilkan countdown.</p>
-
+  <!-- ======================================================================
+       MODAL TAMBAH / EDIT DATA SISWA
+       ====================================================================== -->
+  <div id="student-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stu-modal-title">
+    <div class="modal-card">
+      <h2 id="stu-modal-title" class="card-title" style="margin-bottom:12px;">Tambah / Edit Data Siswa</h2>
+      <input type="hidden" id="stu-edit-id">
       <div class="grid-2">
         <div class="form-group">
-          <label class="form-label" for="cfg-kode">Kode Akses Sekolah (6 Karakter Kapital)</label>
-          <input id="cfg-kode" class="input" type="text" maxlength="6" style="text-transform:uppercase;font-weight:800;">
+          <label class="form-label" for="stu-rombel">Rombel / Kelas</label>
+          <input id="stu-rombel" class="input" type="text" placeholder="XII MIPA 1">
         </div>
         <div class="form-group">
-          <label class="form-label" for="cfg-zona">Zona Waktu Sekolah</label>
-          <select id="cfg-zona" class="select">
-            <option value="WIB">WIB (UTC+7)</option>
-            <option value="WITA">WITA (UTC+8)</option>
-            <option value="WIT">WIT (UTC+9)</option>
+          <label class="form-label" for="stu-jurusan">Jurusan</label>
+          <input id="stu-jurusan" class="input" type="text" placeholder="MIPA / IPS / -">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="stu-nis">NIS</label>
+          <input id="stu-nis" class="input" type="text" placeholder="2026001">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-nisn">NISN</label>
+          <input id="stu-nisn" class="input" type="text" placeholder="0081234567">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="stu-nama">Nama Lengkap Siswa</label>
+        <input id="stu-nama" class="input" type="text">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="stu-ortu">Nama Orang Tua / Wali</label>
+          <input id="stu-ortu" class="input" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-status">Status Kelulusan</label>
+          <select id="stu-status" class="select">
+            <option value="LULUS">LULUS</option>
+            <option value="TIDAK LULUS">TIDAK LULUS</option>
+            <option value="DITUNDA">DITUNDA</option>
           </select>
         </div>
       </div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label" for="cfg-waktu-buka">Waktu Buka Pengumuman</label>
-          <input id="cfg-waktu-buka" class="input" type="datetime-local">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="cfg-waktu-tutup">Waktu Tutup Pengumuman</label>
-          <input id="cfg-waktu-tutup" class="input" type="datetime-local">
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label" for="cfg-mode-dl">Mode Download SKL Siswa</label>
-          <select id="cfg-mode-dl" class="select">
-            <option value="print_client">Cetak / Download PDF Sisi Browser</option>
-            <option value="link_eksternal">Link Download Eksternal Saja</option>
-            <option value="keduanya">Keduanya (PDF Browser + Link Eksternal)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="cfg-link-umum">Link Download Eksternal Umum (Opsional)</label>
-          <input id="cfg-link-umum" class="input" type="url" placeholder="https://drive.google.com/...">
-        </div>
-      </div>
-
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem;font-weight:600;margin-top:4px;">
-        <input id="cfg-tampil-nilai" type="checkbox"> Tampilkan tabel nilai mata pelajaran di halaman &amp; SKL siswa
-      </label>
-    </section>
-
-    <!-- TAB 2: 5 ASET GRAFIS KOMPRESI OTOMATIS -->
-    <section id="tab-aset" class="card admin-tab-panel hidden">
-      <h2 class="card-title">Upload Aset Grafis dengan Kompresi Otomatis Browser</h2>
-      <p class="card-sub">Foto HP berukuran besar akan otomatis di-resize dan dikompresi (transparansi dijaga untuk logo, stempel, &amp; TTD).</p>
-
-      <div class="grid-3">
-        <div class="asset-card">
-          <strong>1. Kop Sekolah (Opsional)</strong>
-          <small style="color:var(--muted);">Max lebar 1200px • Target &lt; 100 KB</small>
-          <div class="asset-preview-box"><img id="preview-kop" class="hidden" alt="Preview Kop"></div>
-          <input type="file" accept="image/*" data-asset-input="kop" class="input" style="padding:7px;">
-          <small id="info-kop" style="color:var(--primary);font-weight:600;">Kosongkan jika ingin memakai kop teks + 2 logo.</small>
-          <button type="button" class="btn btn-outline btn-sm" data-clear-asset="kop">Hapus Kop Gambar</button>
-        </div>
-
-        <div class="asset-card">
-          <strong>2. Logo Sekolah</strong>
-          <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
-          <div class="asset-preview-box"><img id="preview-logo_sekolah" alt="Logo Sekolah"></div>
-          <input type="file" accept="image/*" data-asset-input="logo_sekolah" class="input" style="padding:7px;">
-          <small id="info-logo_sekolah" style="color:var(--primary);font-weight:600;">Menggunakan aset aktif.</small>
-        </div>
-
-        <div class="asset-card">
-          <strong>3. Logo Kab/Kota/Provinsi</strong>
-          <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
-          <div class="asset-preview-box"><img id="preview-logo_daerah" alt="Logo Daerah"></div>
-          <input type="file" accept="image/*" data-asset-input="logo_daerah" class="input" style="padding:7px;">
-          <small id="info-logo_daerah" style="color:var(--primary);font-weight:600;">Menggunakan aset aktif.</small>
-        </div>
-
-        <div class="asset-card">
-          <strong>4. Stempel Sekolah</strong>
-          <small style="color:var(--muted);">Max 260×260px • Wajib Transparan &lt; 40 KB</small>
-          <div class="asset-preview-box"><img id="preview-stempel" alt="Stempel Sekolah"></div>
-          <input type="file" accept="image/*" data-asset-input="stempel" class="input" style="padding:7px;">
-          <small id="info-stempel" style="color:var(--primary);font-weight:600;">Menggunakan aset aktif.</small>
-        </div>
-
-        <div class="asset-card">
-          <strong>5. TTD Kepala Sekolah</strong>
-          <small style="color:var(--muted);">Max 320×180px • Wajib Transparan &lt; 40 KB</small>
-          <div class="asset-preview-box"><img id="preview-ttd_ks" alt="TTD KS"></div>
-          <input type="file" accept="image/*" data-asset-input="ttd_ks" class="input" style="padding:7px;">
-          <small id="info-ttd_ks" style="color:var(--primary);font-weight:600;">Menggunakan aset aktif.</small>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: EDITOR REDAKSI & VARIABEL DINAMIS -->
-    <section id="tab-redaksi" class="card admin-tab-panel hidden">
-      <h2 class="card-title">Editor Redaksi Pengumuman &amp; Variabel Dinamis</h2>
-      <p class="card-sub">Klik variabel di bawah untuk menyisipkan otomatis ke kolom teks yang sedang aktif.</p>
-
-      <div class="var-chips">
-        <button type="button" class="var-chip" data-insert-var="{{nama_siswa}}">{{nama_siswa}}</button>
-        <button type="button" class="var-chip" data-insert-var="{{nis}}">{{nis}}</button>
-        <button type="button" class="var-chip" data-insert-var="{{nisn}}">{{nisn}}</button>
-        <button type="button" class="var-chip" data-insert-var="{{rombel}}">{{rombel}}</button>
-        <button type="button" class="var-chip" data-insert-var="{{jurusan}}">{{jurusan}}</button>
-        <button type="button" class="var-chip" data-insert-var="{{status_lulus}}">{{status_lulus}}</button>
-        <button type="button" class="var-chip" data-insert-var="{{nama_sekolah}}">{{nama_sekolah}}</button>
-        <button type="button" class="var-chip" data-insert-var="{{tahun_ajaran}}">{{tahun_ajaran}}</button>
-        <button type="button" class="var-chip" data-insert-var="{{nama_ks}}">{{nama_ks}}</button>
-      </div>
-
       <div class="form-group">
-        <label class="form-label" for="red-instansi">Header Instansi Kop Surat (2 Baris)</label>
-        <textarea id="red-instansi" class="textarea" style="min-height:66px;"></textarea>
-      </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label" for="red-judul">Judul Surat / Pengumuman</label>
-          <input id="red-judul" class="input" type="text">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="red-nomor">Nomor Surat</label>
-          <input id="red-nomor" class="input" type="text">
-        </div>
+        <label class="form-label" for="stu-alamat">Alamat</label>
+        <input id="stu-alamat" class="input" type="text">
       </div>
       <div class="form-group">
-        <label class="form-label" for="red-p1">Paragraf Pembuka (Paragraf 1)</label>
-        <textarea id="red-p1" class="textarea"></textarea>
+        <label class="form-label" for="stu-ket">Keterangan</label>
+        <input id="stu-ket" class="input" type="text" placeholder="Lulus dengan predikat Baik">
       </div>
-      <div class="form-group">
-        <label class="form-label" for="red-p2">Paragraf Isi / Pernyataan Kelulusan</label>
-        <textarea id="red-p2" class="textarea"></textarea>
+      <div class="btn-row" style="justify-content:flex-end;margin-top:14px;">
+        <button type="button" id="btn-cancel-student" class="btn btn-outline btn-sm">Batal</button>
+        <button type="button" id="btn-save-student" class="btn btn-primary btn-sm">Simpan Siswa</button>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="red-p3">Paragraf Penutup</label>
-        <textarea id="red-p3" class="textarea"></textarea>
-      </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label" for="red-pesan-lulus">Ucapan Banner Jika LULUS</label>
-          <textarea id="red-pesan-lulus" class="textarea" style="min-height:74px;"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="red-pesan-tidak">Pesan Banner Jika TIDAK LULUS</label>
-          <textarea id="red-pesan-tidak" class="textarea" style="min-height:74px;"></textarea>
-        </div>
-      </div>
-
-      <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;">
-      <div class="grid-3">
-        <div class="form-group">
-          <label class="form-label" for="red-nama-ks">Nama Kepala Sekolah</label>
-          <input id="red-nama-ks" class="input" type="text">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="red-nip-ks">NIP Kepala Sekolah</label>
-          <input id="red-nip-ks" class="input" type="text">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="red-jabatan-ks">Jabatan Penandatangan</label>
-          <input id="red-jabatan-ks" class="input" type="text">
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label" for="red-kota">Kota Surat</label>
-          <input id="red-kota" class="input" type="text">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="red-tgl">Tanggal Surat</label>
-          <input id="red-tgl" class="input" type="text">
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: PENGATURAN KERTAS & KUALITAS PDF -->
-    <section id="tab-cetak" class="card admin-tab-panel hidden">
-      <h2 class="card-title">Pengaturan Kertas &amp; Kualitas Cetak PDF</h2>
-      <p class="card-sub">Menggunakan rendering teks vektor tajam (@media print) agar hasil PDF kecil (&lt; 300 KB) namun jernih saat diperbesar.</p>
-
-      <div class="grid-3">
-        <div class="form-group">
-          <label class="form-label" for="prt-kertas">Ukuran Kertas Cetak</label>
-          <select id="prt-kertas" class="select">
-            <option value="A4">A4 (210 × 297 mm)</option>
-            <option value="F4">F4 / Folio (215 × 330 mm)</option>
-            <option value="Letter">Letter (216 × 279 mm)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="prt-margin">Margin Cetak (mm)</label>
-          <input id="prt-margin" class="input" type="number" min="8" max="30" value="16">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="prt-font">Ukuran Font Surat (pt)</label>
-          <input id="prt-font" class="input" type="number" min="9" max="15" value="12">
-        </div>
-      </div>
-
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem;font-weight:600;">
-        <input id="prt-stempel" type="checkbox"> Tampilkan stempel sekolah menumpuk rapi dengan TTD Kepala Sekolah
-      </label>
-    </section>
-
-    <!-- Footer Aksi Bawah -->
-    <div class="btn-row" style="justify-content:space-between;margin-top:8px;">
-      <button type="button" id="btn-save-all" class="btn btn-primary">💾 Simpan Semua Perubahan</button>
-      <button type="button" id="btn-next-siswa-bottom" class="btn btn-accent">Lanjut: Kelola Rombel &amp; Data Siswa →</button>
     </div>
-  </main>
+  </div>
 
+  <!-- Supabase & Modul Inti -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/net-queue.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/image-compress.js"></script>
   <script src="js/admin-dashboard.js"></script>
+  <script>
+    /* Format singkat tanggal realtime pada tampilan Mobile (Dddd, DD Mmm YYY) */
+    (function () {
+      const dateEl = document.getElementById('dash-now-date');
+      if (!dateEl) return;
+
+      const dayShort = {
+        senin: 'Sen',
+        selasa: 'Sel',
+        rabu: 'Rab',
+        kamis: 'Kam',
+        jumat: 'Jum',
+        "jum'at": 'Jum',
+        sabtu: 'Sab',
+        minggu: 'Min'
+      };
+
+      const monthShort = {
+        januari: 'Jan',
+        februari: 'Feb',
+        maret: 'Mar',
+        april: 'Apr',
+        mei: 'Mei',
+        juni: 'Jun',
+        juli: 'Jul',
+        agustus: 'Agu',
+        september: 'Sep',
+        oktober: 'Okt',
+        november: 'Nov',
+        desember: 'Des'
+      };
+
+      let lastFullDate = '';
+      let isInternalUpdate = false;
+
+      function toShortIndonesianDate(raw) {
+        const clean = String(raw || '').trim();
+        const m = clean.match(/^([A-Za-z']+),\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+        if (!m) return clean;
+        const dKey = m[1].toLowerCase();
+        const mKey = m[3].toLowerCase();
+        const dAbbr = dayShort[dKey] || m[1].slice(0, 3);
+        const dd = m[2].padStart(2, '0');
+        const mAbbr = monthShort[mKey] || m[3].slice(0, 3);
+        return `${dAbbr}, ${dd} ${mAbbr} ${m[4]}`;
+      }
+
+      function applyDateFormat() {
+        if (isInternalUpdate) return;
+        const current = dateEl.textContent.trim();
+        if (!current || current === 'Memuat tanggal...') return;
+
+        if (/^[A-Za-z']{4,},\s*\d{1,2}\s+[A-Za-z]{4,}\s+\d{4}$/.test(current)) {
+          lastFullDate = current;
+        }
+
+        const isMobile = window.innerWidth < 768;
+        const targetText = isMobile
+          ? toShortIndonesianDate(lastFullDate || current)
+          : (lastFullDate || current);
+
+        if (current !== targetText) {
+          isInternalUpdate = true;
+          dateEl.textContent = targetText;
+          isInternalUpdate = false;
+        }
+      }
+
+      const observer = new MutationObserver(applyDateFormat);
+      observer.observe(dateEl, { childList: true, characterData: true, subtree: true });
+      window.addEventListener('resize', applyDateFormat);
+    })();
+  </script>
 </body>
 </html>

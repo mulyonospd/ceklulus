@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pengumuman Kelulusan</title>
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    /* =========================================================================
+       PORTAL PENGUMUMAN KELULUSAN — MODERN ADAPTIVE UI (LIGHT & DARK THEME)
+       - Terhubung penuh ke Supabase (Tanpa data dummy / tombol demo)
+       - Tanpa scroll halaman (100dvh), memaksimalkan layar HP & Laptop
+       - Toggle tema terang/gelap terintegrasi pada ikon topi wisuda
+       - Panel waktu ringkas: tombol lokasi waktu, jam realtime & tanggal (DD Mmm YYYY)
+       - Tombol reset kode muncul otomatis saat minimal 1 karakter terisi
+       - Tombol "Daftar" terkunci di pojok kanan atas + Modal Pendaftaran WhatsApp & QR
+       ========================================================================= */
+
+    :root,
+    html[data-theme="light"] {
+      --p-font: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --p-bg-gradient: linear-gradient(125deg, #b8dcff 0%, #d8d3ff 50%, #ffe0b8 100%);
+      --p-surface: rgba(255, 255, 255, 0.96);
+      --p-surface-solid: #ffffff;
+      --p-surface-alt: #f3f6fb;
+      --p-panel-border: #b3becd;
+      --p-panel-border-soft: #c4cddb;
+      --p-hero-clock-border: rgba(218, 226, 238, 0.55);
+      --p-text: #0f1f3d;
+      --p-text-secondary: #3f5270;
+      --p-muted: #5d708d;
+      --p-primary: #143263;
+      --p-primary-mid: #204c94;
+      --p-primary-light: #2f64ba;
+      --p-primary-soft: #e8f0fc;
+      --p-accent: #e0a71d;
+      --p-accent-bright: #f4c446;
+      --p-hero-bg: linear-gradient(125deg, #0f2750 0%, #1a3f7a 58%, #2659ab 100%);
+      --p-clock-bg: rgba(255, 255, 255, 0.14);
+      --p-shadow-card: 0 22px 50px -14px rgba(15, 35, 68, 0.22), 0 6px 18px -6px rgba(15, 35, 68, 0.1);
+      --p-input-bg: #f7f9fd;
+      --p-input-focus-bg: #ffffff;
+      --p-code-bg: #f4f7fd;
+      --p-code-filled-bg: #e7effc;
+      --p-tab-bg: #ebf0f8;
+      --p-tab-active-bg: #ffffff;
+      --p-cd-stage-bg: #f4f7fc;
+      --p-cd-box-bg: #ffffff;
+      --p-danger-bg: #fef2f2;
+      --p-danger-border: #f5b7b7;
+      --p-danger-text: #b91c1c;
+      --p-warning-bg: #fffbeb;
+      --p-warning-border: #f7d57c;
+      --p-warning-text: #92400e;
+      --p-success-bg: #ecfdf5;
+      --p-success-border: #6ee7b7;
+      --p-success-text: #065f46;
+      --p-cap-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, rgba(244, 196, 70, 0.22) 100%);
+      --p-cap-border: rgba(248, 211, 108, 0.88);
+      --p-cap-color: #ffe07d;
+      --p-cap-shadow: 0 6px 18px rgba(10, 25, 58, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      --p-reset-bg: #eef3fb;
+      --p-reset-hover-bg: #dfe9fa;
+      --p-reset-color: #274472;
+      --p-reset-border: #b3becd;
+      --p-modal-backdrop: rgba(10, 22, 46, 0.62);
+    }
+
+    html[data-theme="dark"] {
+      --p-bg-gradient: linear-gradient(125deg, #112854 0%, #22316b 50%, #372563 100%);
+      --p-surface: rgba(20, 29, 49, 0.96);
+      --p-surface-solid: #141d31;
+      --p-surface-alt: #1b2640;
+      --p-panel-border: #4a5872;
+      --p-panel-border-soft: #3e4b63;
+      --p-hero-clock-border: rgba(168, 184, 212, 0.42);
+      --p-text: #f1f5fc;
+      --p-text-secondary: #c2d0e6;
+      --p-muted: #98abc9;
+      --p-primary: #8ab4f8;
+      --p-primary-mid: #3b74d6;
+      --p-primary-light: #568eed;
+      --p-primary-soft: rgba(79, 136, 232, 0.18);
+      --p-accent: #eab32e;
+      --p-accent-bright: #f7cd5c;
+      --p-hero-bg: linear-gradient(125deg, #0b1936 0%, #152b57 58%, #1e3d78 100%);
+      --p-clock-bg: rgba(8, 16, 36, 0.38);
+      --p-shadow-card: 0 26px 60px -14px rgba(0, 0, 0, 0.58), 0 8px 22px -6px rgba(0, 0, 0, 0.36);
+      --p-input-bg: #10182b;
+      --p-input-focus-bg: #0c1425;
+      --p-code-bg: #10182b;
+      --p-code-filled-bg: rgba(79, 136, 232, 0.22);
+      --p-tab-bg: #10182b;
+      --p-tab-active-bg: #213254;
+      --p-cd-stage-bg: #18233c;
+      --p-cd-box-bg: #10182b;
+      --p-danger-bg: rgba(220, 38, 38, 0.18);
+      --p-danger-border: rgba(248, 113, 113, 0.48);
+      --p-danger-text: #fca5a5;
+      --p-warning-bg: rgba(217, 119, 6, 0.2);
+      --p-warning-border: rgba(251, 191, 36, 0.45);
+      --p-warning-text: #fcd34d;
+      --p-success-bg: rgba(16, 185, 129, 0.18);
+      --p-success-border: rgba(52, 211, 153, 0.48);
+      --p-success-text: #6ee7b7;
+      --p-cap-bg: linear-gradient(145deg, rgba(8, 15, 36, 0.88) 0%, rgba(28, 49, 98, 0.82) 100%);
+      --p-cap-border: rgba(138, 180, 248, 0.78);
+      --p-cap-color: #a7cbff;
+      --p-cap-shadow: 0 8px 20px rgba(0, 0, 0, 0.46), 0 0 14px rgba(138, 180, 248, 0.24);
+      --p-reset-bg: #1d2a47;
+      --p-reset-hover-bg: #283a61;
+      --p-reset-color: #dbe8ff;
+      --p-reset-border: #4a5872;
+      --p-modal-backdrop: rgba(4, 10, 24, 0.78);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body.portal-modern-page,
+    body.portal-modern-page.page-ready,
+    body.portal-modern-page.page-leaving {
+      margin: 0;
+      padding: 0;
+      min-height: 0 !important;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      transform: none !important;
+      font-family: var(--p-font);
+      color: var(--p-text);
+      background: var(--p-bg-gradient);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background 0.3s ease, color 0.25s ease;
+    }
+
+    /* === TOMBOL "DAFTAR" POJOK KANAN ATAS === */
+    @keyframes daftarSoftBlink {
+      0%, 100% {
+        background: linear-gradient(135deg, #143263 0%, #2456a6 100%);
+        border-color: rgba(255, 255, 255, 0.45);
+        box-shadow: 0 6px 16px -4px rgba(20, 50, 99, 0.48), 0 0 0 0 rgba(36, 86, 166, 0.32);
+      }
+      50% {
+        background: linear-gradient(135deg, #1c4485 0%, #2f69c4 100%);
+        border-color: rgba(255, 255, 255, 0.78);
+        box-shadow: 0 8px 20px -4px rgba(36, 86, 166, 0.56), 0 0 0 5px rgba(47, 105, 196, 0);
+      }
+    }
+
+    .daftar-fab-btn {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      right: calc(14px + env(safe-area-inset-right, 0px));
+      z-index: 95;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.48);
+      background: linear-gradient(135deg, #143263 0%, #2456a6 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      animation: daftarSoftBlink 3s ease-in-out infinite;
+      transition: transform 0.18s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .daftar-fab-btn.hidden {
+      display: none !important;
+    }
+
+    html[data-theme="dark"] .daftar-fab-btn {
+      border-color: rgba(138, 180, 248, 0.55);
+    }
+
+    .daftar-fab-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      display: block;
+      color: #ffffff;
+    }
+
+    .daftar-fab-btn:hover {
+      animation-play-state: paused;
+      background: linear-gradient(135deg, #1b4280 0%, #2d67c4 100%);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 9px 22px -4px rgba(20, 50, 99, 0.58);
+      transform: translateY(-1px);
+    }
+
+    .daftar-fab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .daftar-fab-btn:focus-visible {
+      outline: 3px solid var(--p-accent-bright);
+      outline-offset: 2px;
+    }
+
+    /* === SHELL LAYOUT === */
+    body.portal-modern-page .portal-shell {
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      margin: 0 auto;
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* === KARTU PORTAL UTAMA === */
+    body.portal-modern-page .portal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: calc(100dvh - 102px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      margin: 0 auto;
+      background: var(--p-surface);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 22px;
+      box-shadow: var(--p-shadow-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      isolation: isolate;
+      transform: translateZ(0);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* === HEADER TERPADU === */
+    body.portal-modern-page .portal-hero {
+      flex-shrink: 0;
+      background: var(--p-hero-bg);
+      color: #ffffff;
+      padding: 14px 13px;
+      text-align: left;
+      border-bottom: 3px solid var(--p-accent);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .hero-brand-col {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    body.portal-modern-page .portal-hero-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0;
+      padding: 0;
+      border-radius: 16px;
+      background: var(--p-cap-bg);
+      border: 2px solid var(--p-cap-border);
+      color: var(--p-cap-color);
+      box-shadow: var(--p-cap-shadow);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.18s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+    }
+
+    body.portal-modern-page .portal-hero-icon:hover {
+      transform: translateY(-1px) scale(1.04);
+    }
+
+    body.portal-modern-page .portal-hero-icon:active {
+      transform: scale(0.93);
+    }
+
+    body.portal-modern-page .portal-hero-icon:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    body.portal-modern-page .portal-hero-icon svg {
+      width: 38px;
+      height: 38px;
+      display: block;
+    }
+
+    html[data-theme="light"] .portal-hero-icon .cap-icon-light {
+      display: block;
+    }
+
+    html[data-theme="light"] .portal-hero-icon .cap-icon-dark {
+      display: none;
+    }
+
+    html[data-theme="dark"] .portal-hero-icon .cap-icon-light {
+      display: none;
+    }
+
+    html[data-theme="dark"] .portal-hero-icon .cap-icon-dark {
+      display: block;
+    }
+
+    .hero-title-group {
+      min-width: 0;
+    }
+
+    body.portal-modern-page .portal-hero h1 {
+      margin: 0 0 3px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    body.portal-modern-page .portal-hero p {
+      margin: 0;
+      font-size: 0.72rem;
+      color: rgba(235, 243, 255, 0.88);
+      line-height: 1.3;
+    }
+
+    /* === PANEL WAKTU REALTIME === */
+    .hero-clock-panel {
+      background: var(--p-clock-bg);
+      border: 2px solid var(--p-hero-clock-border);
+      border-radius: 13px;
+      padding: 6px 8px;
+      width: 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .hero-clock-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    body.portal-modern-page .clock-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(242, 193, 68, 0.55);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--p-accent-bright);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    body.portal-modern-page .clock-icon-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    body.portal-modern-page .clock-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    body.portal-modern-page .clock-icon-btn:active,
+    body.portal-modern-page .clock-icon-btn.tap-pulse {
+      transform: scale(0.9);
+    }
+
+    .tz-cycle-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 28px;
+      min-height: 28px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(242, 193, 68, 0.68);
+      background: rgba(242, 193, 68, 0.22);
+      color: #fde49b;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tz-cycle-btn:hover {
+      background: var(--p-accent-bright);
+      color: #0e1e38;
+    }
+
+    .tz-cycle-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tz-cycle-btn .clock-tz-badge {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
+    .hero-clock-readout {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+      text-align: center;
+    }
+
+    body.portal-modern-page .clock-time {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-size: 1.14rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    body.portal-modern-page .clock-date {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.025em;
+      color: rgba(235, 243, 255, 0.92);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .tz-switcher-hidden {
+      display: none !important;
+    }
+
+    /* === BODY FORM === */
+    body.portal-modern-page .portal-body {
+      flex: 1 1 auto;
+      padding: 20px 18px 22px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    body.portal-modern-page .portal-body::-webkit-scrollbar {
+      display: none;
+    }
+
+    body.portal-modern-page .form-group {
+      margin-bottom: 14px;
+    }
+
+    body.portal-modern-page .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--p-text);
+      margin-bottom: 7px;
+      letter-spacing: -0.01em;
+    }
+
+    body.portal-modern-page .form-hint {
+      font-size: 0.82rem;
+      color: var(--p-muted);
+      line-height: 1.45;
+      margin: 10px 0 16px;
+    }
+
+    body.portal-modern-page .form-hint strong {
+      color: var(--p-text);
+    }
+
+    /* === 6 KOTAK KODE AKSES === */
+    body.portal-modern-page .code-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+      max-width: 312px;
+      margin: 12px auto 10px;
+    }
+
+    body.portal-modern-page .code-grid.code-shake {
+      animation: codeShake 0.36s ease;
+    }
+
+    @keyframes codeShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    body.portal-modern-page .code-char {
+      width: 100%;
+      height: 48px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--p-text);
+      background: var(--p-code-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 12px;
+      outline: none;
+      padding: 0;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    body.portal-modern-page .code-char:focus {
+      border-color: var(--p-accent);
+      background: var(--p-input-focus-bg);
+      box-shadow: 0 0 0 3px rgba(234, 179, 46, 0.24);
+    }
+
+    body.portal-modern-page .code-char.filled {
+      border-color: var(--p-primary-mid);
+      background: var(--p-code-filled-bg);
+    }
+
+    /* === BARIS AKSI CEK KODE === */
+    .code-action-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
+    }
+
+    body.portal-modern-page .btn-reset-icon {
+      flex: 0 0 46px;
+      width: 46px;
+      height: 46px;
+      min-height: 46px;
+      padding: 0;
+      border-radius: 12px;
+      background: var(--p-reset-bg);
+      color: var(--p-reset-color);
+      border: 2px solid var(--p-reset-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.portal-modern-page .btn-reset-icon.hidden {
+      display: none !important;
+    }
+
+    body.portal-modern-page .btn-reset-icon:hover {
+      background: var(--p-reset-hover-bg);
+      border-color: var(--p-primary-light);
+    }
+
+    body.portal-modern-page .btn-reset-icon:active {
+      transform: scale(0.94);
+    }
+
+    body.portal-modern-page .btn-reset-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      transition: transform 0.32s ease;
+    }
+
+    body.portal-modern-page .btn-reset-icon.spin-reset svg {
+      transform: rotate(-360deg);
+    }
+
+    body.portal-modern-page .btn-cek-kode {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 46px;
+      min-height: 46px;
+    }
+
+    body.portal-modern-page #alert-kode {
+      margin-top: 12px;
+      margin-bottom: 0;
+      text-align: center;
+    }
+
+    /* === INPUT & TOMBOL === */
+    body.portal-modern-page .input,
+    body.portal-modern-page .select-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--p-text);
+      background: var(--p-input-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    body.portal-modern-page .input::placeholder {
+      color: var(--p-muted);
+    }
+
+    body.portal-modern-page .input:focus,
+    body.portal-modern-page .select-input:focus {
+      border-color: var(--p-primary-light);
+      background: var(--p-input-focus-bg);
+      box-shadow: 0 0 0 3px rgba(47, 100, 186, 0.2);
+    }
+
+    body.portal-modern-page .input:disabled,
+    body.portal-modern-page .btn:disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+    }
+
+    .siswa-locked-zone {
+      position: relative;
+    }
+
+    .siswa-locked-zone.is-locked {
+      cursor: pointer;
+    }
+
+    .siswa-locked-zone.is-locked .input,
+    .siswa-locked-zone.is-locked .btn-primary,
+    .siswa-locked-zone.is-locked .toggle-pass-btn {
+      pointer-events: none;
+    }
+
+    body.portal-modern-page .toggle-pass-btn {
+      color: var(--p-muted);
+      width: 38px;
+      height: 38px;
+    }
+
+    body.portal-modern-page .toggle-pass-btn:hover {
+      background: var(--p-primary-soft);
+      color: var(--p-text);
+    }
+
+    body.portal-modern-page .btn {
+      min-height: 46px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: 12px;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    body.portal-modern-page .btn-primary {
+      background: linear-gradient(135deg, #143263 0%, #2456a6 100%);
+      color: #ffffff;
+      border: 1.5px solid #143263;
+      box-shadow: 0 8px 20px -8px rgba(20, 50, 99, 0.5);
+    }
+
+    body.portal-modern-page .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1b4280 0%, #2d67c4 100%);
+    }
+
+    body.portal-modern-page .btn-whatsapp {
+      background: linear-gradient(135deg, #128c46 0%, #25d366 100%);
+      color: #ffffff;
+      border: 1.5px solid #107a3c;
+      box-shadow: 0 8px 20px -8px rgba(18, 140, 70, 0.55);
+      width: 100%;
+    }
+
+    body.portal-modern-page .btn-whatsapp:hover:not(:disabled) {
+      background: linear-gradient(135deg, #159e50 0%, #2ce070 100%);
+    }
+
+    body.portal-modern-page .btn-back-colored {
+      background: linear-gradient(135deg, #4b5c77 0%, #33425b 100%);
+      color: #ffffff;
+      border: 1.5px solid #33425b;
+      box-shadow: 0 8px 18px -8px rgba(51, 66, 91, 0.48);
+    }
+
+    body.portal-modern-page .btn-back-colored:hover:not(:disabled) {
+      background: linear-gradient(135deg, #586b89 0%, #3d4f6c 100%);
+    }
+
+    body.portal-modern-page .btn-admin-colored {
+      background: linear-gradient(135deg, #164e87 0%, #256eb8 100%);
+      color: #ffffff;
+      border: 1.5px solid #164e87;
+      box-shadow: 0 8px 18px -8px rgba(22, 78, 135, 0.5);
+    }
+
+    body.portal-modern-page .btn-admin-colored:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1c5ea1 0%, #2f7fd1 100%);
+    }
+
+    body.portal-modern-page .btn-outline {
+      background: var(--p-surface-alt);
+      color: var(--p-text);
+      border: 2px solid var(--p-panel-border);
+    }
+
+    body.portal-modern-page .btn-outline:hover:not(:disabled) {
+      background: var(--p-primary-soft);
+      border-color: var(--p-primary-light);
+    }
+
+    body.portal-modern-page .btn-row-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    body.portal-modern-page .btn-row-equal .btn {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding-left: 10px;
+      padding-right: 10px;
+      white-space: nowrap;
+    }
+
+    /* === ALERT === */
+    body.portal-modern-page .alert {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border-width: 2px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    body.portal-modern-page .alert.alert-fading {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    body.portal-modern-page .alert-error {
+      background: var(--p-danger-bg);
+      color: var(--p-danger-text);
+      border-color: var(--p-danger-border);
+    }
+
+    body.portal-modern-page .alert-warning {
+      background: var(--p-warning-bg);
+      color: var(--p-warning-text);
+      border-color: var(--p-warning-border);
+    }
+
+    /* === MODAL FORM PENDAFTARAN === */
+    .reg-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: var(--p-modal-backdrop);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .reg-modal-backdrop.hidden {
+      display: none !important;
+    }
+
+    .reg-modal-card {
+      width: 100%;
+      max-width: 470px;
+      max-height: calc(100dvh - 28px);
+      background: var(--p-surface-solid);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 22px;
+      box-shadow: var(--p-shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: auto;
+    }
+
+    .reg-modal-header {
+      flex-shrink: 0;
+      background: var(--p-hero-bg);
+      color: #ffffff;
+      padding: 14px 18px;
+      border-bottom: 3px solid var(--p-accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reg-modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .reg-modal-badge-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(244, 196, 70, 0.72);
+      color: #ffe07d;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .reg-modal-header h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .reg-modal-header p {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: rgba(235, 243, 255, 0.88);
+    }
+
+    .reg-modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .reg-modal-close:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .reg-modal-close:active {
+      transform: scale(0.92);
+    }
+
+    .reg-modal-body {
+      flex: 1 1 auto;
+      padding: 16px 18px 18px;
+      overflow-y: auto;
+    }
+
+    .reg-form-group {
+      margin-bottom: 11px;
+    }
+
+    .reg-form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .reg-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--p-text);
+      margin-bottom: 5px;
+    }
+
+    .reg-label-hint {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--p-muted);
+    }
+
+    .reg-input-upper {
+      text-transform: uppercase;
+    }
+
+    .reg-field-error {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--p-danger-text);
+    }
+
+    .reg-field-error.hidden {
+      display: none;
+    }
+
+    .reg-modal-body .input,
+    .reg-modal-body .select-input {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    .reg-modal-body .input.is-invalid,
+    .reg-modal-body .select-input.is-invalid {
+      border-color: var(--p-danger-text);
+    }
+
+    .reg-alert {
+      margin-bottom: 11px;
+      text-align: center;
+    }
+
+    /* === PANEL KODE QR WHATSAPP === */
+    .reg-qr-section {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: var(--p-surface-alt);
+      border: 2px dashed var(--p-panel-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .reg-qr-section.is-mobile-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 767px) {
+      .reg-qr-section {
+        display: none !important;
+      }
+      .reg-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+
+    .reg-qr-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--p-text);
+    }
+
+    .reg-qr-canvas-box {
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(15, 35, 68, 0.1);
+    }
+
+    .reg-qr-canvas-box canvas {
+      display: block;
+      width: 176px;
+      height: 176px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .reg-qr-caption {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--p-muted);
+      line-height: 1.4;
+    }
+
+    .reg-qr-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--p-warning-bg);
+      color: var(--p-warning-text);
+      border: 1px solid var(--p-warning-border);
+    }
+
+    .reg-qr-status.is-ready {
+      background: var(--p-success-bg);
+      color: var(--p-success-text);
+      border-color: var(--p-success-border);
+    }
+
+    /* === PANEL SEKOLAH DI VIEW LOGIN === */
+    .login-school-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--p-surface-alt);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .login-school-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .login-school-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--p-text);
+      line-height: 1.25;
+    }
+
+    .login-school-meta {
+      font-size: 0.8rem;
+      color: var(--p-muted);
+      margin-top: 2px;
+    }
+
+    /* === TABS === */
+    body.portal-modern-page .segmented-tabs {
+      background: var(--p-tab-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    body.portal-modern-page .seg-tab {
+      min-height: 40px;
+      color: var(--p-text-secondary);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 9px;
+    }
+
+    body.portal-modern-page .seg-tab.active {
+      background: var(--p-tab-active-bg);
+      color: var(--p-text);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    body.portal-modern-page .seg-tab.is-locked-tab {
+      opacity: 0.72;
+    }
+
+    /* === COUNTDOWN PANEL === */
+    body.portal-modern-page .countdown-stage {
+      background: var(--p-cd-stage-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      isolation: isolate;
+      transform: translateZ(0);
+    }
+
+    body.portal-modern-page .countdown-stage,
+    body.portal-modern-page .countdown-stage *,
+    body.portal-modern-page .countdown-grid,
+    body.portal-modern-page .cd-box,
+    body.portal-modern-page .cd-num,
+    body.portal-modern-page .cd-label {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body.portal-modern-page .school-pill {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--p-primary-soft);
+      color: var(--p-primary);
+      border: 1.5px solid var(--p-panel-border-soft);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    body.portal-modern-page .countdown-school-name {
+      margin: 0 0 4px;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--p-text);
+      line-height: 1.25;
+    }
+
+    body.portal-modern-page .countdown-schedule-text {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--p-text-secondary);
+    }
+
+    body.portal-modern-page .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    body.portal-modern-page .cd-box {
+      background: var(--p-cd-box-bg);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 13px;
+      padding: 12px 6px 10px;
+      text-align: center;
+      opacity: 1 !important;
+      contain: layout style;
+    }
+
+    body.portal-modern-page .cd-num {
+      display: block;
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--p-primary);
+      font-variant-numeric: tabular-nums !important;
+      font-feature-settings: "tnum" 1 !important;
+      opacity: 1 !important;
+    }
+
+    body.portal-modern-page .cd-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--p-muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    body.portal-modern-page .cd-note {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--p-muted);
+      line-height: 1.4;
+    }
+
+    /* === QUEUE & DEV PANEL === */
+    body.portal-modern-page .queue-box {
+      background: var(--p-surface-alt);
+      border: 2px solid var(--p-panel-border);
+      border-radius: 16px;
+      padding: 22px 16px;
+    }
+
+    .queue-heading,
+    .dev-heading {
+      margin: 0 0 6px;
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: var(--p-text);
+    }
+
+    .queue-desc,
+    .dev-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--p-text-secondary);
+    }
+
+    .queue-subtext {
+      color: var(--p-muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    body.portal-modern-page .progress-track {
+      background: var(--p-tab-bg);
+      border: 1.5px solid var(--p-panel-border-soft);
+      height: 11px;
+    }
+
+    body.portal-modern-page .badge-gold {
+      background: rgba(234, 179, 46, 0.18);
+      color: var(--p-accent);
+      border: 1.5px solid rgba(234, 179, 46, 0.5);
+      padding: 5px 12px;
+      font-size: 0.78rem;
+    }
+
+    /* =========================================================================
+       TABLET (640px - 899px)
+       ========================================================================= */
+    @media (min-width: 640px) {
+      .daftar-fab-btn {
+        top: 16px;
+        right: 20px;
+        min-height: 44px;
+        padding: 0 18px;
+        font-size: 0.92rem;
+      }
+
+      body.portal-modern-page .portal-shell {
+        padding: 68px 24px 20px;
+      }
+
+      body.portal-modern-page .portal-card {
+        max-width: 720px;
+        max-height: calc(100dvh - 88px);
+        border-radius: 24px;
+      }
+
+      body.portal-modern-page .portal-hero {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 20px 24px;
+        gap: 16px;
+      }
+
+      body.portal-modern-page .portal-hero-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+      }
+
+      body.portal-modern-page .portal-hero-icon svg {
+        width: 46px;
+        height: 46px;
+      }
+
+      body.portal-modern-page .portal-hero h1 {
+        font-size: 1.42rem;
+      }
+
+      body.portal-modern-page .portal-hero p {
+        font-size: 0.9rem;
+      }
+
+      .hero-clock-panel {
+        width: 146px;
+        padding: 8px 10px;
+        border-radius: 15px;
+        gap: 5px;
+      }
+
+      body.portal-modern-page .clock-icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+
+      body.portal-modern-page .clock-icon-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .tz-cycle-btn {
+        height: 34px;
+        min-height: 34px;
+        font-size: 0.82rem;
+        border-radius: 9px;
+      }
+
+      body.portal-modern-page .clock-time {
+        font-size: 1.42rem;
+      }
+
+      body.portal-modern-page .clock-date {
+        font-size: 0.96rem;
+      }
+
+      body.portal-modern-page .portal-body {
+        padding: 26px 32px 28px;
+      }
+
+      body.portal-modern-page .code-grid {
+        max-width: 390px;
+        gap: 10px;
+      }
+
+      body.portal-modern-page .code-char {
+        height: 60px;
+        font-size: 1.55rem;
+      }
+
+      body.portal-modern-page .btn-row-equal {
+        gap: 14px;
+      }
+    }
+
+    /* =========================================================================
+       LAPTOP / DESKTOP (>= 900px)
+       ========================================================================= */
+    @media (min-width: 900px) {
+      .daftar-fab-btn {
+        top: 18px;
+        right: 24px;
+        min-height: 46px;
+        padding: 0 20px;
+        font-size: 0.95rem;
+      }
+
+      body.portal-modern-page .portal-shell {
+        padding: 24px 36px;
+      }
+
+      body.portal-modern-page .portal-card {
+        width: 100%;
+        max-width: 960px;
+        max-height: calc(100dvh - 48px);
+        border-radius: 28px;
+      }
+
+      body.portal-modern-page .portal-hero {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 24px 36px;
+        gap: 22px;
+      }
+
+      .hero-brand-col {
+        gap: 18px;
+      }
+
+      body.portal-modern-page .portal-hero-icon {
+        width: 92px;
+        height: 92px;
+        border-radius: 24px;
+      }
+
+      body.portal-modern-page .portal-hero-icon svg {
+        width: 56px;
+        height: 56px;
+      }
+
+      body.portal-modern-page .portal-hero h1 {
+        font-size: 1.98rem;
+        margin-bottom: 5px;
+      }
+
+      body.portal-modern-page .portal-hero p {
+        font-size: 1.06rem;
+      }
+
+      .hero-clock-panel {
+        width: 170px;
+        padding: 10px 12px;
+        border-radius: 17px;
+        gap: 6px;
+      }
+
+      .hero-clock-top {
+        gap: 6px;
+      }
+
+      body.portal-modern-page .clock-icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+      }
+
+      body.portal-modern-page .clock-icon-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .tz-cycle-btn {
+        height: 38px;
+        min-height: 38px;
+        padding: 0 10px;
+        border-radius: 10px;
+        font-size: 0.92rem;
+        gap: 6px;
+      }
+
+      body.portal-modern-page .clock-time {
+        font-size: 1.66rem;
+        letter-spacing: 0.045em;
+      }
+
+      body.portal-modern-page .clock-date {
+        font-size: 1.12rem;
+        letter-spacing: 0.03em;
+      }
+
+      body.portal-modern-page .portal-body {
+        padding: 32px 44px 34px;
+      }
+
+      body.portal-modern-page .form-group {
+        margin-bottom: 16px;
+      }
+
+      body.portal-modern-page .form-label {
+        font-size: 1.14rem;
+        margin-bottom: 8px;
+      }
+
+      body.portal-modern-page .form-hint {
+        font-size: 1rem;
+        margin: 12px 0 20px;
+      }
+
+      body.portal-modern-page .code-grid {
+        max-width: 450px;
+        gap: 12px;
+        margin: 16px auto 12px;
+      }
+
+      body.portal-modern-page .code-char {
+        height: 72px;
+        font-size: 1.95rem;
+        border-radius: 16px;
+      }
+
+      .code-action-row {
+        gap: 12px;
+      }
+
+      body.portal-modern-page .btn-reset-icon {
+        flex: 0 0 54px;
+        width: 54px;
+        height: 54px;
+        min-height: 54px;
+        border-radius: 14px;
+      }
+
+      body.portal-modern-page .btn-reset-icon svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      body.portal-modern-page .btn-cek-kode {
+        height: 54px;
+        min-height: 54px;
+      }
+
+      body.portal-modern-page .input,
+      body.portal-modern-page .select-input {
+        min-height: 54px;
+        padding: 12px 16px;
+        font-size: 1.08rem;
+        border-radius: 14px;
+      }
+
+      body.portal-modern-page .reg-modal-body .input,
+      body.portal-modern-page .reg-modal-body .select-input {
+        min-height: 44px;
+        padding: 8px 13px;
+        font-size: 0.94rem;
+        border-radius: 12px;
+      }
+
+      body.portal-modern-page .input-password-wrap .input {
+        padding-right: 54px;
+      }
+
+      body.portal-modern-page .toggle-pass-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 1.15rem;
+      }
+
+      body.portal-modern-page .btn {
+        min-height: 54px;
+        padding: 12px 22px;
+        font-size: 1.08rem;
+        border-radius: 14px;
+      }
+
+      body.portal-modern-page .reg-modal-body .btn {
+        min-height: 46px;
+        padding: 10px 18px;
+        font-size: 0.96rem;
+        border-radius: 12px;
+      }
+
+      body.portal-modern-page .btn-row-equal {
+        gap: 16px;
+      }
+
+      body.portal-modern-page .alert {
+        padding: 13px 16px;
+        font-size: 0.98rem;
+        border-radius: 14px;
+        margin-bottom: 16px;
+      }
+
+      body.portal-modern-page #alert-kode {
+        margin-top: 14px;
+        margin-bottom: 0;
+      }
+
+      .login-school-box {
+        padding: 14px 18px;
+        gap: 15px;
+        border-radius: 16px;
+        margin-bottom: 16px;
+      }
+
+      .login-school-logo {
+        width: 58px;
+        height: 58px;
+      }
+
+      .login-school-name {
+        font-size: 1.22rem;
+      }
+
+      .login-school-meta {
+        font-size: 0.94rem;
+      }
+
+      body.portal-modern-page .segmented-tabs {
+        padding: 5px;
+        border-radius: 15px;
+        margin-bottom: 18px;
+      }
+
+      body.portal-modern-page .seg-tab {
+        min-height: 48px;
+        font-size: 1.05rem;
+        border-radius: 11px;
+      }
+
+      body.portal-modern-page .countdown-stage {
+        padding: 22px 24px;
+        border-radius: 18px;
+      }
+
+      body.portal-modern-page .school-pill {
+        padding: 6px 15px;
+        font-size: 0.9rem;
+      }
+
+      body.portal-modern-page .countdown-school-name {
+        font-size: 1.65rem;
+      }
+
+      body.portal-modern-page .countdown-schedule-text {
+        font-size: 1rem;
+        margin-bottom: 18px;
+      }
+
+      body.portal-modern-page .countdown-grid {
+        max-width: 640px;
+        margin-left: auto;
+        margin-right: auto;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      body.portal-modern-page .cd-box {
+        padding: 16px 10px 14px;
+        border-radius: 16px;
+      }
+
+      body.portal-modern-page .cd-num {
+        font-size: 2.4rem;
+      }
+
+      body.portal-modern-page .cd-label {
+        font-size: 0.88rem;
+      }
+
+      body.portal-modern-page .cd-note {
+        font-size: 0.92rem;
+      }
+
+      .queue-heading,
+      .dev-heading {
+        font-size: 1.48rem;
+      }
+
+      .queue-desc,
+      .dev-desc {
+        font-size: 1.02rem;
+      }
+
+      .queue-subtext {
+        font-size: 0.94rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      body.portal-modern-page .portal-card {
+        max-width: 1020px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .daftar-fab-btn,
+      body.portal-modern-page .code-grid.code-shake {
+        animation: none !important;
+      }
+      .daftar-fab-btn {
+        background: linear-gradient(135deg, #143263 0%, #2456a6 100%);
+      }
+      body.portal-modern-page * {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="portal-modern-page">
+  <!-- Tombol "Daftar" Pojok Kanan Atas -->
+  <button
+    type="button"
+    id="btn-open-daftar"
+    class="daftar-fab-btn"
+    aria-haspopup="dialog"
+    aria-controls="modal-daftar"
+    title="Daftar Aplikasi Pengumuman Kelulusan untuk Sekolah"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+      <circle cx="8.5" cy="7" r="4"></circle>
+      <line x1="20" y1="8" x2="20" y2="14"></line>
+      <line x1="23" y1="11" x2="17" y2="11"></line>
+    </svg>
+    <span>Daftar</span>
+  </button>
+
+  <main class="portal-shell">
+    <section class="portal-card">
+      <header class="portal-hero">
+        <!-- Kolom Kiri: Ikon Topi Wisuda (Toggle Tema) & Judul -->
+        <div class="hero-brand-col">
+          <button
+            type="button"
+            id="btn-theme-toggle"
+            class="portal-hero-icon"
+            aria-label="Ubah ke tema gelap"
+            title="Klik topi wisuda untuk ganti tema terang / gelap"
+          >
+            <svg class="cap-icon-light" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 6L3.5 12.2L16 18.4L28.5 12.2L16 6Z" fill="rgba(255, 244, 200, 0.24)"></path>
+              <path d="M8.5 15V21.2C8.5 23.6 11.9 25.4 16 25.4C20.1 25.4 23.5 23.6 23.5 21.2V15"></path>
+              <path d="M26.5 13.5V20.5"></path>
+              <circle cx="26.5" cy="22" r="1.4" fill="currentColor" stroke="none"></circle>
+              <path d="M6.2 4.5V7.3M4.8 5.9H7.6" stroke="#fff7d6" stroke-width="1.8"></path>
+              <circle cx="26.8" cy="6.2" r="1.1" fill="#fff7d6" stroke="none"></circle>
+            </svg>
+
+            <svg class="cap-icon-dark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M15.5 7.5L3 13.4L15.5 19.3L28 13.4L15.5 7.5Z" fill="#8ab4f8" stroke="#dbeafe" stroke-width="1.4" stroke-linejoin="round"></path>
+              <path d="M8.2 16.4V22C8.2 24.4 11.5 26.2 15.5 26.2C19.5 26.2 22.8 24.4 22.8 22V16.4L15.5 19.8L8.2 16.4Z" fill="#3b74d6" stroke="#dbeafe" stroke-width="1.3" stroke-linejoin="round"></path>
+              <path d="M26.2 14.5V21.8" stroke="#f7cd5c" stroke-width="2" stroke-linecap="round"></path>
+              <path d="M24.9 22.6C24.9 21.8 27.5 21.8 27.5 22.6L27.9 25.2H24.5L24.9 22.6Z" fill="#f7cd5c"></path>
+              <path d="M27.3 5.2A3.3 3.3 0 1 1 23.8 2.6A2.5 2.5 0 0 0 27.3 5.2Z" fill="#f7cd5c"></path>
+              <circle cx="6.2" cy="6.4" r="1.2" fill="#f7cd5c"></circle>
+            </svg>
+          </button>
+
+          <div class="hero-title-group">
+            <h1>Pengumuman Kelulusan</h1>
+            <p>Untuk tingkat SD • SMP • SMA • SMK</p>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Panel Waktu Realtime -->
+        <div class="hero-clock-panel" aria-label="Waktu Saat Ini">
+          <div class="hero-clock-top">
+            <button
+              type="button"
+              id="btn-secret-clock"
+              class="clock-icon-btn"
+              title="Waktu Server Realtime"
+              aria-label="Ikon Jam Realtime"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15.5 14"></polyline>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="btn-tz-cycle"
+              class="tz-cycle-btn"
+              title="Klik untuk ganti zona waktu (WIB / WITA / WIT)"
+              aria-label="Ganti zona waktu Indonesia"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span id="rt-tz-label" class="clock-tz-badge">WIB</span>
+            </button>
+          </div>
+
+          <div class="hero-clock-readout">
+            <span id="rt-time" class="clock-time tabular">00:00:00</span>
+            <div id="rt-date" class="clock-date">01 Jan 2026</div>
+          </div>
+
+          <div class="tz-switcher tz-switcher-hidden" aria-hidden="true">
+            <button type="button" class="tz-btn" data-tz="WIB">WIB</button>
+            <button type="button" class="tz-btn" data-tz="WITA">WITA</button>
+            <button type="button" class="tz-btn" data-tz="WIT">WIT</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="portal-body">
+        <!-- STEP 1: CEK KODE AKSES SEKOLAH (6 KARAKTER KAPITAL) -->
+        <div id="view-kode" class="view-panel active">
+          <form id="form-kode" autocomplete="off">
+            <label class="form-label" for="code-0" style="text-align:center;">
+              Masukkan Kode Akses Sekolah
+            </label>
+
+            <div id="code-grid-wrap" class="code-grid" aria-label="6 karakter kode akses sekolah">
+              <input id="code-0" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 1" required>
+              <input id="code-1" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 2" required>
+              <input id="code-2" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 3" required>
+              <input id="code-3" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 4" required>
+              <input id="code-4" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 5" required>
+              <input id="code-5" class="code-char" type="text" maxlength="1" inputmode="text" aria-label="Karakter 6" required>
+            </div>
+
+            <p class="form-hint" style="text-align:center;">
+              Untuk mendapatkan Kode Akses Sekolah silahkan klik tombol <strong>Daftar</strong> di pojok kanan atas.
+            </p>
+
+            <div class="code-action-row">
+              <button
+                type="button"
+                id="btn-reset-kode"
+                class="btn-reset-icon hidden"
+                aria-label="Bersihkan kode sekolah"
+                title="Bersihkan kode sekolah"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+              </button>
+              <button type="submit" id="btn-cek-kode" class="btn btn-primary btn-cek-kode">
+                Cek Kode Sekolah →
+              </button>
+            </div>
+
+            <div id="alert-kode" data-alert class="alert alert-error hidden" role="alert"></div>
+          </form>
+        </div>
+
+        <!-- STEP 2: COUNTDOWN JADWAL PENGUMUMAN -->
+        <div id="view-countdown" class="view-panel">
+          <div class="countdown-stage">
+            <div id="cd-jenjang-badge" class="school-pill">SMA • TA 2026/2027</div>
+            <h2 id="cd-school-name" class="countdown-school-name">Nama Sekolah</h2>
+            <p id="cd-schedule-info" class="countdown-schedule-text">Dibuka pada: -</p>
+
+            <div class="countdown-grid tabular" aria-live="off">
+              <div class="cd-box">
+                <span id="cd-days" class="cd-num">00</span>
+                <span class="cd-label">Hari</span>
+              </div>
+              <div class="cd-box">
+                <span id="cd-hours" class="cd-num">00</span>
+                <span class="cd-label">Jam</span>
+              </div>
+              <div class="cd-box">
+                <span id="cd-mins" class="cd-num">00</span>
+                <span class="cd-label">Menit</span>
+              </div>
+              <div class="cd-box">
+                <span id="cd-secs" class="cd-num">00</span>
+                <span class="cd-label">Detik</span>
+              </div>
+            </div>
+
+            <p class="cd-note">
+              Halaman akan memuat otomatis melalui antrean sistem begitu waktu hitung mundur berakhir.
+            </p>
+          </div>
+
+          <div class="btn-row-equal" style="margin-top:14px;">
+            <button type="button" id="btn-back-from-cd" class="btn btn-back-colored">
+              ← Kembali
+            </button>
+            <button type="button" id="btn-admin-from-cd" class="btn btn-admin-colored">
+              Masuk Admin →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: LOADING ANTRIAN OTOMATIS -->
+        <div id="view-queue" class="view-panel">
+          <div class="queue-box">
+            <div class="queue-spinner" aria-hidden="true"></div>
+            <h2 class="queue-heading">
+              Pengumuman Dibuka! Menyiapkan Akses...
+            </h2>
+            <p class="queue-desc">
+              Trafik sedang padat, Kamu berada dalam antrean dan tetap terhubung otomatis. Mohon tidak menutup halaman ini.
+            </p>
+            <div class="progress-track">
+              <div id="queue-progress-bar" class="progress-fill"></div>
+            </div>
+            <small id="queue-subtext" class="queue-subtext">
+              Menghubungkan ke gerbang login...
+            </small>
+          </div>
+        </div>
+
+        <!-- STEP 4: LOGIN SISWA (DEFAULT) & LOGIN ADMIN SEKOLAH -->
+        <div id="view-login" class="view-panel">
+          <div class="login-school-box">
+            <img id="login-school-logo" class="login-school-logo" src="" alt="Logo Sekolah">
+            <div style="min-width:0;">
+              <div id="login-school-name" class="login-school-name">Nama Sekolah</div>
+              <div id="login-school-meta" class="login-school-meta">Jenjang • Kode</div>
+            </div>
+          </div>
+
+          <div id="login-closed-warning" class="alert alert-warning hidden">
+            Masa akses pengumuman untuk siswa telah berakhir. Admin sekolah tetap dapat masuk melalui tab Login Admin.
+          </div>
+
+          <div id="alert-login" data-alert class="alert alert-error hidden"></div>
+
+          <div class="segmented-tabs" role="tablist">
+            <button type="button" id="tab-siswa" class="seg-tab active" role="tab">Login Siswa</button>
+            <button type="button" id="tab-admin" class="seg-tab" role="tab">Login Admin</button>
+          </div>
+
+          <!-- Form Siswa (Default) -->
+          <form id="form-login-siswa">
+            <div id="siswa-locked-wrap" class="siswa-locked-zone">
+              <div class="form-group">
+                <label class="form-label" for="siswa-nisn">NISN / NIS Siswa</label>
+                <input id="siswa-nisn" class="input" type="text" placeholder="Masukkan NISN atau NIS" autocomplete="username" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="siswa-token">Password / Token Siswa</label>
+                <div class="input-password-wrap">
+                  <input id="siswa-token" class="input" type="password" placeholder="Masukkan token akses siswa" autocomplete="current-password" required>
+                  <button type="button" id="btn-toggle-siswa-pass" class="toggle-pass-btn" data-toggle-pass="siswa-token" aria-label="Tampilkan token">👁</button>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row-equal">
+              <button type="button" id="btn-back-from-login" class="btn btn-back-colored">← Kembali</button>
+              <button type="submit" id="btn-login-siswa" class="btn btn-primary">
+                Lihat Hasil →
+              </button>
+            </div>
+          </form>
+
+          <!-- Form Admin Sekolah (Menggunakan Token Admin 4 Digit dari Database Supabase) -->
+          <form id="form-login-admin" class="hidden">
+            <div class="form-group">
+              <label class="form-label" for="admin-token">Token Admin Sekolah (4 Digit)</label>
+              <div class="input-password-wrap">
+                <input id="admin-token" class="input" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="Masukkan 4 digit token admin" autocomplete="current-password" required>
+                <button type="button" class="toggle-pass-btn" data-toggle-pass="admin-token" aria-label="Tampilkan token admin">👁</button>
+              </div>
+            </div>
+            <div class="btn-row-equal">
+              <button type="button" class="btn btn-back-colored" onclick="document.getElementById('btn-back-from-login').click()">← Kembali</button>
+              <button type="submit" id="btn-login-admin" class="btn btn-admin-colored">
+                Masuk Admin →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- STEP DEV: LOGIN DEVELOPER (TERBUKA DARI 5x KLIK ICON JAM) -->
+        <div id="view-dev-login" class="view-panel">
+          <div style="text-align:center;margin-bottom:14px;">
+            <span class="badge badge-gold">Akses Khusus Developer</span>
+            <h2 class="dev-heading" style="margin-top:8px;">Login Panel Developer</h2>
+            <p class="dev-desc">Kelola akun sekolah multi-jenjang &amp; tahun pelajaran.</p>
+          </div>
+
+          <div id="alert-dev" data-alert class="alert alert-error hidden"></div>
+
+          <form id="form-login-dev">
+            <div class="form-group">
+              <label class="form-label" for="dev-username">Username Developer</label>
+              <input id="dev-username" class="input" type="text" placeholder="Masukkan username developer" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dev-password">Password</label>
+              <div class="input-password-wrap">
+                <input id="dev-password" class="input" type="password" placeholder="Masukkan password developer" autocomplete="current-password" required>
+                <button type="button" class="toggle-pass-btn" data-toggle-pass="dev-password" aria-label="Tampilkan password">👁</button>
+              </div>
+            </div>
+            <div class="btn-row-equal">
+              <button type="button" id="btn-back-from-dev" class="btn btn-back-colored">← Kembali</button>
+              <button type="submit" id="btn-login-dev" class="btn btn-primary">Masuk Dev →</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL FORM PENDAFTARAN APLIKASI KELULUSAN -->
+  <div
+    id="modal-daftar"
+    class="reg-modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-daftar-title"
+  >
+    <div class="reg-modal-card">
+      <div class="reg-modal-header">
+        <div class="reg-modal-title-wrap">
+          <div class="reg-modal-badge-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 id="modal-daftar-title">Form Pendaftaran Aplikasi Kelulusan</h2>
+            <p>Kirim data sekolah langsung via WhatsApp</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-daftar" class="reg-modal-close" aria-label="Tutup form pendaftaran">✕</button>
+      </div>
+
+      <div class="reg-modal-body">
+        <div id="alert-daftar" class="alert alert-error reg-alert hidden" role="alert"></div>
+
+        <form id="form-daftar-aplikasi" novalidate autocomplete="off">
+          <div class="reg-form-group">
+            <label class="reg-label" for="reg-nama-sekolah">
+              <span>Nama Sekolah</span>
+              <span class="reg-label-hint">Otomatis KAPITAL, min. 5 karakter</span>
+            </label>
+            <input
+              id="reg-nama-sekolah"
+              class="input reg-input-upper"
+              type="text"
+              minlength="5"
+              maxlength="120"
+              placeholder="CONTOH: SMA NEGERI 1 NUSANTARA"
+              required
+            >
+            <div id="err-reg-sekolah" class="reg-field-error hidden"></div>
+          </div>
+
+          <div class="reg-form-row">
+            <div class="reg-form-group">
+              <label class="reg-label" for="reg-tingkat">
+                <span>Tingkat</span>
+              </label>
+              <select id="reg-tingkat" class="select-input" required>
+                <option value="">-- Pilih Tingkat --</option>
+                <option value="SD/MI">SD/MI</option>
+                <option value="SMP/MTs">SMP/MTs</option>
+                <option value="SMA/SMK">SMA/SMK</option>
+              </select>
+              <div id="err-reg-tingkat" class="reg-field-error hidden"></div>
+            </div>
+
+            <div class="reg-form-group">
+              <label class="reg-label" for="reg-rombel">
+                <span>Jumlah Rombel Lulus</span>
+                <span class="reg-label-hint">1 - 50</span>
+              </label>
+              <input
+                id="reg-rombel"
+                class="input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="2"
+                placeholder="Contoh: 10"
+                required
+              >
+              <div id="err-reg-rombel" class="reg-field-error hidden"></div>
+            </div>
+          </div>
+
+          <div class="reg-form-group">
+            <label class="reg-label" for="reg-nama-admin">
+              <span>Nama Admin</span>
+              <span class="reg-label-hint">Otomatis KAPITAL, min. 3 karakter</span>
+            </label>
+            <input
+              id="reg-nama-admin"
+              class="input reg-input-upper"
+              type="text"
+              minlength="3"
+              maxlength="80"
+              placeholder="CONTOH: BUDI SANTOSO"
+              required
+            >
+            <div id="err-reg-admin" class="reg-field-error hidden"></div>
+          </div>
+
+          <button type="submit" id="btn-kirim-daftar" class="btn btn-whatsapp">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span>Kirim</span>
+          </button>
+        </form>
+
+        <!-- Kode QR Dinamis Link wa.me (Otomatis Tersembunyi pada Mobile / HP) -->
+        <div id="reg-qr-section" class="reg-qr-section" aria-label="Kode QR Pendaftaran WhatsApp">
+          <div class="reg-qr-title">Scan Kode QR untuk Kirim via WhatsApp HP</div>
+          <div class="reg-qr-canvas-box">
+            <canvas id="reg-qr-canvas" width="176" height="176" aria-label="Kode QR link wa.me pendaftaran"></canvas>
+          </div>
+          <span id="reg-qr-status" class="reg-qr-status">Isi form di atas — QR otomatis mengikuti data</span>
+          <p class="reg-qr-caption">
+            Berisi tautan <strong>wa.me</strong> lengkap sesuai data yang Anda isi di form.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/net-queue.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/index.js"></script>
+  <script>
+    /* =========================================================================
+       Interaksi UI Portal & Form Pendaftaran:
+       1. Toggle Tema Terang / Gelap via Klik Ikon Topi Wisuda (localStorage)
+       2. 1 Tombol Multi-Fungsi Ganti Zona Waktu (WIB -> WITA -> WIT -> WIB)
+       3. Tombol Reset Kode: tampil hanya saat minimal 1 karakter terisi
+       4. Reset 6 kotak & auto-hilang pesan error kode
+       5. Modal Form Pendaftaran Aplikasi Kelulusan + Kirim wa.me + QR Lokal
+       ========================================================================= */
+    (function () {
+      "use strict";
+
+      var THEME_KEY = "pk_portal_theme_v1";
+      var rootEl = document.documentElement;
+      var themeBtn = document.getElementById("btn-theme-toggle");
+
+      function applyTheme(mode) {
+        var safeMode = mode === "dark" ? "dark" : "light";
+        rootEl.setAttribute("data-theme", safeMode);
+        if (themeBtn) {
+          themeBtn.setAttribute(
+            "aria-label",
+            safeMode === "dark" ? "Ubah ke tema terang" : "Ubah ke tema gelap"
+          );
+          themeBtn.setAttribute(
+            "title",
+            safeMode === "dark"
+              ? "Tema Gelap aktif — klik topi wisuda untuk tema terang"
+              : "Tema Terang aktif — klik topi wisuda untuk tema gelap"
+          );
+        }
+        try {
+          localStorage.setItem(THEME_KEY, safeMode);
+        } catch (e) {}
+      }
+
+      try {
+        var savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === "dark" || savedTheme === "light") {
+          applyTheme(savedTheme);
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var next = rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          applyTheme(next);
+        });
+      }
+
+      /* --- Generator QR Code ISO/IEC 18004 Lokal --- */
+      var QRGen = (function () {
+        var ALIGN_POS = [
+          [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+          [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54],
+          [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70],
+          [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86],
+          [6, 34, 62, 90]
+        ];
+        var EC_TABLE_L = [
+          null,
+          [19, 7, 1, 19, 0, 0], [34, 10, 1, 34, 0, 0], [55, 15, 1, 55, 0, 0],
+          [80, 20, 1, 80, 0, 0], [108, 26, 1, 108, 0, 0], [136, 18, 2, 68, 0, 0],
+          [156, 20, 2, 78, 0, 0], [194, 24, 2, 97, 0, 0], [232, 30, 2, 116, 0, 0],
+          [274, 18, 2, 68, 2, 69], [324, 20, 4, 81, 0, 0], [370, 24, 2, 92, 2, 93],
+          [428, 26, 4, 107, 0, 0], [461, 30, 3, 115, 1, 116], [523, 22, 5, 87, 1, 88],
+          [589, 24, 5, 98, 1, 99], [647, 28, 1, 107, 5, 108], [721, 30, 5, 120, 1, 121],
+          [795, 28, 3, 113, 4, 114], [861, 28, 3, 107, 5, 108]
+        ];
+
+        var GF_EXP = new Array(512);
+        var GF_LOG = new Array(256);
+        var x = 1;
+        for (var i = 0; i < 255; i++) {
+          GF_EXP[i] = x;
+          GF_LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (var k = 255; k < 512; k++) GF_EXP[k] = GF_EXP[k - 255];
+
+        function gfMul(a, b) {
+          return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+        }
+
+        function rsEncode(data, ecLen) {
+          var gen = [1];
+          for (var i = 0; i < ecLen; i++) {
+            var nxt = new Array(gen.length + 1).fill(0);
+            var a = GF_EXP[i];
+            for (var j = 0; j < gen.length; j++) {
+              nxt[j] ^= gen[j];
+              nxt[j + 1] ^= gfMul(gen[j], a);
+            }
+            gen = nxt;
+          }
+          var rem = data.concat(new Array(ecLen).fill(0));
+          for (var r = 0; r < data.length; r++) {
+            var coef = rem[r];
+            if (coef !== 0) {
+              for (var c = 1; c < gen.length; c++) {
+                rem[r + c] ^= gfMul(gen[c], coef);
+              }
+            }
+          }
+          return rem.slice(data.length);
+        }
+
+        function getFormatBits(eccBits, mask) {
+          var data = (eccBits << 3) | mask;
+          var rem = data;
+          for (var i = 0; i < 10; i++) {
+            rem = (rem << 1) ^ (((rem >> 9) & 1) * 0x537);
+          }
+          return ((data << 10) | rem) ^ 0x5412;
+        }
+
+        function getVersionBits(ver) {
+          var rem = ver;
+          for (var i = 0; i < 12; i++) {
+            rem = (rem << 1) ^ (((rem >> 11) & 1) * 0x1f25);
+          }
+          return (ver << 12) | rem;
+        }
+
+        function toUtf8Bytes(str) {
+          if (typeof TextEncoder !== "undefined") {
+            return Array.from(new TextEncoder().encode(str));
+          }
+          var encoded = unescape(encodeURIComponent(str));
+          var arr = [];
+          for (var i = 0; i < encoded.length; i++) arr.push(encoded.charCodeAt(i));
+          return arr;
+        }
+
+        function maskCond(m, r, c) {
+          switch (m) {
+            case 0: return ((r + c) % 2) === 0;
+            case 1: return (r % 2) === 0;
+            case 2: return (c % 3) === 0;
+            case 3: return ((r + c) % 3) === 0;
+            case 4: return ((Math.floor(r / 2) + Math.floor(c / 3)) % 2) === 0;
+            case 5: return (((r * c) % 2) + ((r * c) % 3)) === 0;
+            case 6: return ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0;
+            default: return ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0;
+          }
+        }
+
+        function createMatrix(text) {
+          var utf8 = toUtf8Bytes(text);
+          var n = utf8.length;
+          var ver = 0;
+          for (var v = 1; v <= 20; v++) {
+            var cc = v <= 9 ? 8 : 16;
+            if (4 + cc + n * 8 <= EC_TABLE_L[v][0] * 8) {
+              ver = v;
+              break;
+            }
+          }
+          if (!ver) return null;
+
+          var spec = EC_TABLE_L[ver];
+          var totalDcw = spec[0], ecPerBlk = spec[1], g1Blk = spec[2], g1Dcw = spec[3], g2Blk = spec[4], g2Dcw = spec[5];
+          var ccBits = ver <= 9 ? 8 : 16;
+
+          var bits = [];
+          function pushBits(val, count) {
+            for (var b = count - 1; b >= 0; b--) bits.push((val >> b) & 1);
+          }
+
+          pushBits(0x4, 4);
+          pushBits(n, ccBits);
+          for (var i = 0; i < n; i++) pushBits(utf8[i], 8);
+          pushBits(0, Math.min(4, totalDcw * 8 - bits.length));
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          var dataCw = [];
+          for (var bi = 0; bi < bits.length; bi += 8) {
+            var byteVal = 0;
+            for (var bj = 0; bj < 8; bj++) byteVal = (byteVal << 1) | bits[bi + bj];
+            dataCw.push(byteVal);
+          }
+          var padIdx = 0;
+          while (dataCw.length < totalDcw) {
+            dataCw.push((padIdx % 2 === 0) ? 0xEC : 0x11);
+            padIdx++;
+          }
+
+          var blocks = [], ecBlocks = [], offset = 0, blk;
+          for (var b1 = 0; b1 < g1Blk; b1++) {
+            blk = dataCw.slice(offset, offset + g1Dcw);
+            offset += g1Dcw;
+            blocks.push(blk);
+            ecBlocks.push(rsEncode(blk, ecPerBlk));
+          }
+          for (var b2 = 0; b2 < g2Blk; b2++) {
+            blk = dataCw.slice(offset, offset + g2Dcw);
+            offset += g2Dcw;
+            blocks.push(blk);
+            ecBlocks.push(rsEncode(blk, ecPerBlk));
+          }
+
+          var finalCw = [];
+          var maxBlkLen = Math.max(g1Dcw, g2Dcw);
+          for (var ci = 0; ci < maxBlkLen; ci++) {
+            for (var bi2 = 0; bi2 < blocks.length; bi2++) {
+              if (ci < blocks[bi2].length) finalCw.push(blocks[bi2][ci]);
+            }
+          }
+          for (var ei = 0; ei < ecPerBlk; ei++) {
+            for (var eb = 0; eb < ecBlocks.length; eb++) {
+              finalCw.push(ecBlocks[eb][ei]);
+            }
+          }
+
+          var size = ver * 4 + 17;
+          var mat = Array.from({ length: size }, function () { return new Array(size).fill(0); });
+          var isFunc = Array.from({ length: size }, function () { return new Array(size).fill(false); });
+
+          function setFunc(r, c, val) {
+            mat[r][c] = val ? 1 : 0;
+            isFunc[r][c] = true;
+          }
+
+          function drawFinder(r0, c0) {
+            for (var dr = -1; dr <= 7; dr++) {
+              for (var dc = -1; dc <= 7; dc++) {
+                var r = r0 + dr, c = c0 + dc;
+                if (r >= 0 && r < size && c >= 0 && c < size) {
+                  if (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) {
+                    setFunc(r, c, Math.max(Math.abs(dr - 3), Math.abs(dc - 3)) !== 2);
+                  } else {
+                    setFunc(r, c, 0);
+                  }
+                }
+              }
+            }
+          }
+
+          drawFinder(0, 0);
+          drawFinder(0, size - 7);
+          drawFinder(size - 7, 0);
+
+          for (var t = 8; t < size - 8; t++) {
+            setFunc(6, t, t % 2 === 0);
+            setFunc(t, 6, t % 2 === 0);
+          }
+
+          var apos = ALIGN_POS[ver];
+          for (var ar = 0; ar < apos.length; ar++) {
+            for (var ac = 0; ac < apos.length; ac++) {
+              var r0 = apos[ar], c0 = apos[ac];
+              if ((r0 === 6 && c0 === 6) || (r0 === 6 && c0 === size - 7) || (r0 === size - 7 && c0 === 6)) continue;
+              for (var dr2 = -2; dr2 <= 2; dr2++) {
+                for (var dc2 = -2; dc2 <= 2; dc2++) {
+                  setFunc(r0 + dr2, c0 + dc2, Math.max(Math.abs(dr2), Math.abs(dc2)) !== 1);
+                }
+              }
+            }
+          }
+
+          setFunc(size - 8, 8, 1);
+          for (var f1 = 0; f1 < 9; f1++) {
+            if (f1 !== 6) { setFunc(8, f1, 0); setFunc(f1, 8, 0); }
+          }
+          for (var f2 = 0; f2 < 8; f2++) setFunc(8, size - 1 - f2, 0);
+          for (var f3 = 0; f3 < 7; f3++) setFunc(size - 1 - f3, 8, 0);
+
+          if (ver >= 7) {
+            var vbits = getVersionBits(ver);
+            for (var vi = 0; vi < 18; vi++) {
+              var bit = (vbits >> vi) & 1;
+              var a = size - 11 + (vi % 3);
+              var b = Math.floor(vi / 3);
+              setFunc(a, b, bit);
+              setFunc(b, a, bit);
+            }
+          }
+
+          var dataBits = [];
+          for (var fi = 0; fi < finalCw.length; fi++) {
+            for (var fb = 7; fb >= 0; fb--) dataBits.push((finalCw[fi] >> fb) & 1);
+          }
+
+          var bitIdx = 0, up = true, col = size - 1;
+          while (col > 0) {
+            if (col === 6) col--;
+            for (var step = 0; step < size; step++) {
+              var row = up ? (size - 1 - step) : step;
+              for (var dc3 = 0; dc3 >= -1; dc3--) {
+                var c = col + dc3;
+                if (!isFunc[row][c]) {
+                  mat[row][c] = bitIdx < dataBits.length ? dataBits[bitIdx] : 0;
+                  bitIdx++;
+                }
+              }
+            }
+            col -= 2;
+            up = !up;
+          }
+
+          function drawFormat(grid, m) {
+            var fbits = getFormatBits(1, m);
+            for (var j = 0; j < 6; j++) grid[8][j] = (fbits >> (14 - j)) & 1;
+            grid[8][7] = (fbits >> 8) & 1;
+            grid[8][8] = (fbits >> 7) & 1;
+            grid[7][8] = (fbits >> 6) & 1;
+            for (var j2 = 0; j2 < 6; j2++) grid[5 - j2][8] = (fbits >> (5 - j2)) & 1;
+            for (var j3 = 0; j3 < 7; j3++) grid[size - 1 - j3][8] = (fbits >> (14 - j3)) & 1;
+            for (var j4 = 0; j4 < 8; j4++) grid[8][size - 8 + j4] = (fbits >> (7 - j4)) & 1;
+          }
+
+          function matchesPat(arr, idx) {
+            var p1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+            var p2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+            var m1 = true, m2 = true;
+            for (var k2 = 0; k2 < 11; k2++) {
+              if (arr[idx + k2] !== p1[k2]) m1 = false;
+              if (arr[idx + k2] !== p2[k2]) m2 = false;
+            }
+            return m1 || m2;
+          }
+
+          function calcPenalty(grid) {
+            var pen = 0, r, c, rc, rl, dark = 0;
+            for (r = 0; r < size; r++) {
+              rc = grid[r][0]; rl = 1;
+              for (c = 1; c < size; c++) {
+                if (grid[r][c] === rc) rl++;
+                else { if (rl >= 5) pen += 3 + (rl - 5); rc = grid[r][c]; rl = 1; }
+              }
+              if (rl >= 5) pen += 3 + (rl - 5);
+              for (c = 0; c <= size - 11; c++) {
+                if (matchesPat(grid[r], c)) pen += 40;
+              }
+            }
+            var colArr = new Array(size);
+            for (c = 0; c < size; c++) {
+              for (r = 0; r < size; r++) {
+                colArr[r] = grid[r][c];
+                dark += grid[r][c];
+              }
+              rc = colArr[0]; rl = 1;
+              for (r = 1; r < size; r++) {
+                if (colArr[r] === rc) rl++;
+                else { if (rl >= 5) pen += 3 + (rl - 5); rc = colArr[r]; rl = 1; }
+              }
+              if (rl >= 5) pen += 3 + (rl - 5);
+              for (r = 0; r <= size - 11; r++) {
+                if (matchesPat(colArr, r)) pen += 40;
+              }
+            }
+            for (r = 0; r < size - 1; r++) {
+              for (c = 0; c < size - 1; c++) {
+                var v = grid[r][c];
+                if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) pen += 3;
+              }
+            }
+            pen += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+            return pen;
+          }
+
+          var bestGrid = null, bestPen = 1e9;
+          for (var m = 0; m < 8; m++) {
+            var g = mat.map(function (row) { return row.slice(); });
+            for (var r2 = 0; r2 < size; r2++) {
+              for (var c2 = 0; c2 < size; c2++) {
+                if (!isFunc[r2][c2] && maskCond(m, r2, c2)) g[r2][c2] ^= 1;
+              }
+            }
+            drawFormat(g, m);
+            var pen = calcPenalty(g);
+            if (pen < bestPen) {
+              bestPen = pen;
+              bestGrid = g;
+            }
+          }
+          return bestGrid;
+        }
+
+        function renderToCanvas(canvas, text) {
+          if (!canvas) return;
+          var grid = createMatrix(text);
+          if (!grid) return;
+          var size = grid.length;
+          var quiet = 4;
+          var totalModules = size + quiet * 2;
+          var scale = Math.max(3, Math.floor(240 / totalModules));
+          var px = totalModules * scale;
+          canvas.width = px;
+          canvas.height = px;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, px, px);
+          ctx.fillStyle = "#0f172a";
+          for (var r = 0; r < size; r++) {
+            for (var c = 0; c < size; c++) {
+              if (grid[r][c]) {
+                ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+              }
+            }
+          }
+        }
+
+        return { renderToCanvas: renderToCanvas };
+      })();
+
+      document.addEventListener("DOMContentLoaded", function () {
+        var tzOrder = ["WIB", "WITA", "WIT"];
+        var tzCycleBtn = document.getElementById("btn-tz-cycle");
+        var tzLabel = document.getElementById("rt-tz-label");
+
+        if (tzCycleBtn && tzLabel) {
+          tzCycleBtn.addEventListener("click", function () {
+            var current = (tzLabel.textContent || "WIB").trim().toUpperCase();
+            var idx = tzOrder.indexOf(current);
+            var nextTZ = tzOrder[(idx + 1) % tzOrder.length];
+            var targetHiddenBtn = document.querySelector('.tz-btn[data-tz="' + nextTZ + '"]');
+            if (targetHiddenBtn) {
+              targetHiddenBtn.click();
+            } else {
+              tzLabel.textContent = nextTZ;
+            }
+          });
+        }
+
+        var alertKode = document.getElementById("alert-kode");
+        var formKode = document.getElementById("form-kode");
+        var codeGridWrap = document.getElementById("code-grid-wrap");
+        var resetKodeBtn = document.getElementById("btn-reset-kode");
+        var codeInputs = Array.from(document.querySelectorAll(".code-char"));
+        var fallbackAlertTimer = null;
+        var fallbackFadeTimer = null;
+
+        var daftarFabBtn = document.getElementById("btn-open-daftar");
+        var viewKodePanel = document.getElementById("view-kode");
+        var isSchoolCodeMatched = false;
+
+        function areAllCodeBoxesEmpty() {
+          return codeInputs.every(function (inp) {
+            return (inp.value || "").trim().length === 0;
+          });
+        }
+
+        function syncDaftarButtonVisibility() {
+          if (!daftarFabBtn) return;
+          var onKodeView = !viewKodePanel || viewKodePanel.classList.contains("active");
+
+          if (!onKodeView) {
+            isSchoolCodeMatched = true;
+            daftarFabBtn.classList.add("hidden");
+            var modalDaftarEl = document.getElementById("modal-daftar");
+            if (modalDaftarEl && !modalDaftarEl.classList.contains("hidden")) {
+              modalDaftarEl.classList.add("hidden");
+            }
+            return;
+          }
+
+          if (areAllCodeBoxesEmpty()) {
+            isSchoolCodeMatched = false;
+          }
+
+          daftarFabBtn.classList.toggle("hidden", isSchoolCodeMatched);
+        }
+
+        function updateResetBtnVisibility() {
+          var hasAnyChar = codeInputs.some(function (inp) {
+            return (inp.value || "").trim().length > 0;
+          });
+          if (resetKodeBtn) {
+            resetKodeBtn.classList.toggle("hidden", !hasAnyChar);
+          }
+          syncDaftarButtonVisibility();
+        }
+
+        codeInputs.forEach(function (inp) {
+          ["input", "keyup", "change", "paste", "blur"].forEach(function (evtName) {
+            inp.addEventListener(evtName, function () {
+              requestAnimationFrame(updateResetBtnVisibility);
+            });
+          });
+        });
+
+        if (typeof MutationObserver !== "undefined") {
+          var viewPanelObs = new MutationObserver(function () {
+            syncDaftarButtonVisibility();
+          });
+          document.querySelectorAll(".view-panel").forEach(function (panel) {
+            viewPanelObs.observe(panel, { attributes: true, attributeFilter: ["class"] });
+          });
+        }
+
+        ["btn-back-from-cd", "btn-back-from-login", "btn-back-from-dev"].forEach(function (btnId) {
+          var backEl = document.getElementById(btnId);
+          if (backEl) {
+            backEl.addEventListener("click", function () {
+              requestAnimationFrame(updateResetBtnVisibility);
+            });
+          }
+        });
+
+        updateResetBtnVisibility();
+        setTimeout(updateResetBtnVisibility, 120);
+
+        function clearFallbackAlertTimers() {
+          if (fallbackAlertTimer) {
+            clearTimeout(fallbackAlertTimer);
+            fallbackAlertTimer = null;
+          }
+          if (fallbackFadeTimer) {
+            clearTimeout(fallbackFadeTimer);
+            fallbackFadeTimer = null;
+          }
+        }
+
+        function clearAndFocusFirstCode(withShake) {
+          codeInputs.forEach(function (inp) {
+            inp.value = "";
+            inp.classList.remove("filled");
+          });
+          updateResetBtnVisibility();
+
+          if (withShake && codeGridWrap) {
+            codeGridWrap.classList.remove("code-shake");
+            void codeGridWrap.offsetWidth;
+            codeGridWrap.classList.add("code-shake");
+          }
+
+          requestAnimationFrame(function () {
+            if (codeInputs[0]) {
+              codeInputs[0].focus();
+            }
+          });
+        }
+
+        if (resetKodeBtn) {
+          resetKodeBtn.addEventListener("click", function () {
+            clearFallbackAlertTimers();
+            if (alertKode) {
+              alertKode.classList.remove("alert-fading");
+              alertKode.classList.add("hidden");
+              alertKode.textContent = "";
+            }
+            resetKodeBtn.classList.remove("spin-reset");
+            void resetKodeBtn.offsetWidth;
+            resetKodeBtn.classList.add("spin-reset");
+            setTimeout(function () {
+              resetKodeBtn.classList.remove("spin-reset");
+            }, 340);
+            clearAndFocusFirstCode(false);
+          });
+        }
+
+        function scheduleFallbackAutoHide() {
+          if (!alertKode || alertKode.dataset.autoHideManaged === "true") return;
+          clearFallbackAlertTimers();
+          alertKode.classList.remove("alert-fading");
+          fallbackAlertTimer = setTimeout(function () {
+            if (!alertKode || alertKode.classList.contains("hidden")) return;
+            alertKode.classList.add("alert-fading");
+            fallbackFadeTimer = setTimeout(function () {
+              if (!alertKode) return;
+              alertKode.classList.add("hidden");
+              alertKode.classList.remove("alert-fading");
+              alertKode.textContent = "";
+            }, 280);
+          }, 4000);
+        }
+
+        if (alertKode && typeof MutationObserver !== "undefined") {
+          var obs = new MutationObserver(function () {
+            var isVisible = !alertKode.classList.contains("hidden") && alertKode.textContent.trim() !== "";
+            if (!isVisible) {
+              clearFallbackAlertTimers();
+              return;
+            }
+            var hasAnyValue = codeInputs.some(function (inp) {
+              return inp.value.trim() !== "";
+            });
+            if (hasAnyValue) {
+              clearAndFocusFirstCode(true);
+            }
+            scheduleFallbackAutoHide();
+          });
+          obs.observe(alertKode, { attributes: true, attributeFilter: ["class"], childList: true });
+        }
+
+        /* =====================================================================
+           MODAL FORM PENDAFTARAN APLIKASI KELULUSAN + WA.ME + KODE QR (DESKTOP)
+           ===================================================================== */
+        var WA_PHONE = "6285214596325";
+        var btnOpenDaftar = document.getElementById("btn-open-daftar");
+        var btnCloseDaftar = document.getElementById("btn-close-daftar");
+        var modalDaftar = document.getElementById("modal-daftar");
+        var formDaftar = document.getElementById("form-daftar-aplikasi");
+        var alertDaftar = document.getElementById("alert-daftar");
+
+        var inpSekolah = document.getElementById("reg-nama-sekolah");
+        var inpTingkat = document.getElementById("reg-tingkat");
+        var inpRombel = document.getElementById("reg-rombel");
+        var inpAdmin = document.getElementById("reg-nama-admin");
+
+        var errSekolah = document.getElementById("err-reg-sekolah");
+        var errTingkat = document.getElementById("err-reg-tingkat");
+        var errRombel = document.getElementById("err-reg-rombel");
+        var errAdmin = document.getElementById("err-reg-admin");
+
+        var qrSection = document.getElementById("reg-qr-section");
+        var qrCanvas = document.getElementById("reg-qr-canvas");
+        var qrStatus = document.getElementById("reg-qr-status");
+
+        function isMobileDeviceOrView() {
+          var isSmallViewport = window.matchMedia && window.matchMedia("(max-width: 767px)").matches;
+          var ua = navigator.userAgent || "";
+          var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+          return isSmallViewport || isMobileUA;
+        }
+
+        function syncQrVisibility() {
+          if (!qrSection) return;
+          var hideQr = isMobileDeviceOrView();
+          qrSection.classList.toggle("is-mobile-hidden", hideQr);
+          return !hideQr;
+        }
+
+        function getFormValues() {
+          return {
+            sekolah: (inpSekolah ? inpSekolah.value : "").toUpperCase().trim(),
+            tingkat: (inpTingkat ? inpTingkat.value : "").trim(),
+            rombel: (inpRombel ? inpRombel.value : "").trim(),
+            admin: (inpAdmin ? inpAdmin.value : "").toUpperCase().trim()
+          };
+        }
+
+        function buildWaUrl() {
+          var v = getFormValues();
+          var message =
+            "Pendaftaran Aplikasi Kelulusan\n" +
+            "Nama Sekolah : " + v.sekolah + "\n" +
+            "Tingkat : " + v.tingkat + "\n" +
+            "Jumlah Rombel : " + v.rombel + "\n" +
+            "Nama Pemesan : " + v.admin;
+          return "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(message);
+        }
+
+        function setFieldError(inputEl, errEl, msg) {
+          if (!inputEl || !errEl) return;
+          if (msg) {
+            inputEl.classList.add("is-invalid");
+            errEl.textContent = msg;
+            errEl.classList.remove("hidden");
+          } else {
+            inputEl.classList.remove("is-invalid");
+            errEl.textContent = "";
+            errEl.classList.add("hidden");
+          }
+        }
+
+        function validateDaftarForm(showErrors) {
+          var v = getFormValues();
+          var valid = true;
+          var msgSekolah = "";
+          var msgTingkat = "";
+          var msgRombel = "";
+          var msgAdmin = "";
+
+          if (v.sekolah.length < 5) {
+            valid = false;
+            msgSekolah = "Nama sekolah wajib diisi minimal 5 karakter.";
+          }
+
+          if (["SD/MI", "SMP/MTs", "SMA/SMK"].indexOf(v.tingkat) === -1) {
+            valid = false;
+            msgTingkat = "Silakan pilih tingkat sekolah.";
+          }
+
+          var rombelNum = Number(v.rombel);
+          if (!/^\d+$/.test(v.rombel) || !Number.isInteger(rombelNum) || rombelNum < 1 || rombelNum > 50) {
+            valid = false;
+            msgRombel = "Jumlah rombel wajib angka bulat antara 1 sampai 50.";
+          }
+
+          if (v.admin.length < 3) {
+            valid = false;
+            msgAdmin = "Nama admin wajib diisi minimal 3 karakter.";
+          }
+
+          if (showErrors) {
+            setFieldError(inpSekolah, errSekolah, msgSekolah);
+            setFieldError(inpTingkat, errTingkat, msgTingkat);
+            setFieldError(inpRombel, errRombel, msgRombel);
+            setFieldError(inpAdmin, errAdmin, msgAdmin);
+
+            if (alertDaftar) {
+              if (!valid) {
+                alertDaftar.textContent = "Mohon periksa kembali isian form pendaftaran di bawah.";
+                alertDaftar.classList.remove("hidden");
+              } else {
+                alertDaftar.textContent = "";
+                alertDaftar.classList.add("hidden");
+              }
+            }
+          }
+
+          return valid;
+        }
+
+        function updateLiveQr() {
+          var isVisible = syncQrVisibility();
+          if (!isVisible || !qrCanvas) return;
+          var waUrl = buildWaUrl();
+          QRGen.renderToCanvas(qrCanvas, waUrl);
+
+          if (qrStatus) {
+            var isReady = validateDaftarForm(false);
+            qrStatus.classList.toggle("is-ready", isReady);
+            qrStatus.textContent = isReady
+              ? "Data lengkap — siap scan QR untuk kirim WhatsApp"
+              : "Lengkapi semua kolom — QR diperbarui otomatis";
+          }
+        }
+
+        function bindUpperInput(el, errEl) {
+          if (!el) return;
+          el.addEventListener("input", function () {
+            var start = el.selectionStart;
+            var end = el.selectionEnd;
+            var upper = el.value.toUpperCase();
+            if (el.value !== upper) {
+              el.value = upper;
+              if (typeof start === "number" && typeof end === "number") {
+                try { el.setSelectionRange(start, end); } catch (e) {}
+              }
+            }
+            setFieldError(el, errEl, "");
+            if (alertDaftar) alertDaftar.classList.add("hidden");
+            updateLiveQr();
+          });
+        }
+
+        bindUpperInput(inpSekolah, errSekolah);
+        bindUpperInput(inpAdmin, errAdmin);
+
+        if (inpTingkat) {
+          inpTingkat.addEventListener("change", function () {
+            setFieldError(inpTingkat, errTingkat, "");
+            if (alertDaftar) alertDaftar.classList.add("hidden");
+            updateLiveQr();
+          });
+        }
+
+        if (inpRombel) {
+          inpRombel.addEventListener("input", function () {
+            var digits = inpRombel.value.replace(/[^0-9]/g, "");
+            if (digits.length > 2) digits = digits.slice(0, 2);
+            if (digits !== "") {
+              var n = parseInt(digits, 10);
+              if (n > 50) digits = "50";
+              if (digits === "0" || digits === "00") digits = "";
+            }
+            inpRombel.value = digits;
+            setFieldError(inpRombel, errRombel, "");
+            if (alertDaftar) alertDaftar.classList.add("hidden");
+            updateLiveQr();
+          });
+        }
+
+        function setDaftarModalOpen(open) {
+          if (!modalDaftar) return;
+          modalDaftar.classList.toggle("hidden", !open);
+          if (open) {
+            updateLiveQr();
+            requestAnimationFrame(function () {
+              if (inpSekolah) inpSekolah.focus();
+            });
+          }
+        }
+
+        if (btnOpenDaftar) {
+          btnOpenDaftar.addEventListener("click", function () {
+            setDaftarModalOpen(true);
+          });
+        }
+
+        if (btnCloseDaftar) {
+          btnCloseDaftar.addEventListener("click", function () {
+            setDaftarModalOpen(false);
+          });
+        }
+
+        if (modalDaftar) {
+          modalDaftar.addEventListener("click", function (ev) {
+            if (ev.target === modalDaftar) {
+              setDaftarModalOpen(false);
+            }
+          });
+        }
+
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && modalDaftar && !modalDaftar.classList.contains("hidden")) {
+            setDaftarModalOpen(false);
+          }
+        });
+
+        window.addEventListener("resize", function () {
+          if (modalDaftar && !modalDaftar.classList.contains("hidden")) {
+            updateLiveQr();
+          }
+        });
+
+        if (formDaftar) {
+          formDaftar.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            if (!validateDaftarForm(true)) {
+              var firstInvalid = formDaftar.querySelector(".is-invalid");
+              if (firstInvalid) firstInvalid.focus();
+              return;
+            }
+            updateLiveQr();
+            var waUrl = buildWaUrl();
+            window.open(waUrl, "_blank", "noopener,noreferrer");
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
