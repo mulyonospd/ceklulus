@@ -121,6 +121,50 @@
       width: 100%;
     }
 
+    /* ==========================================================================
+       PANEL DIAGRAM PIE 3D: KETERANGAN WARNA SELALU DI BAWAH PIE (DESKTOP & MOBILE)
+       ========================================================================== */
+    .pie3d-stage {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+
+    .pie3d-canvas-wrap {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+    }
+
+    .pie3d-legend-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+
+    .pie3d-legend-item {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 6px 10px !important;
+      border-radius: 10px !important;
+      background: var(--surface-alt) !important;
+      min-width: 0 !important;
+    }
+
+    .pie3d-swatch {
+      width: 12px !important;
+      height: 12px !important;
+      border-radius: 4px !important;
+      flex-shrink: 0 !important;
+      display: inline-block !important;
+    }
+
     /* Label Jadwal Responsif (Panjang di Desktop, Singkat di Mobile) */
     .lbl-mobile {
       display: none;
@@ -670,7 +714,7 @@
       }
 
       #tab-dashboard #pie3d-canvas {
-        max-height: 172px !important;
+        max-height: 146px !important;
         width: auto !important;
       }
 
@@ -707,6 +751,15 @@
         min-height: 0 !important;
         overflow-y: auto !important;
         padding-right: 2px;
+      }
+
+      /* Tampilkan tombol Select All, Batal, Invert di Layar Laptop / Desktop */
+      .chk-group-pills {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
       }
     }
 
@@ -883,7 +936,7 @@
         margin-bottom: 0 !important;
       }
 
-      /* Baris 2 Kiri (70%): Kartu Grafik Pie 3D */
+      /* Baris 2 Kiri (70%): Kartu Grafik Pie 3D + Legend Warna di Bawah Pie */
       #tab-dashboard .dash-row-1 > .dash-panel-card:nth-child(2) {
         grid-column: 1 / 2 !important;
         margin-bottom: 0 !important;
@@ -916,7 +969,6 @@
         height: 12px !important;
       }
 
-      .pie3d-legend-grid,
       .mobile-hide-sub {
         display: none !important;
       }
@@ -924,9 +976,11 @@
       .pie3d-stage {
         flex: 1 1 auto !important;
         display: flex !important;
+        flex-direction: column !important;
         align-items: center !important;
-        justify-content: center !important;
-        padding: 2px 0 !important;
+        justify-content: space-between !important;
+        gap: 5px !important;
+        padding: 2px 0 0 !important;
         min-height: 0 !important;
         width: 100% !important;
       }
@@ -940,10 +994,55 @@
 
       #pie3d-canvas {
         width: 100% !important;
-        max-width: 205px !important;
+        max-width: 168px !important;
         height: auto !important;
         display: block !important;
         margin: 0 auto !important;
+      }
+
+      /* Keterangan Warna Sudah Cek Lulus & Belum Cek Lulus di Bawah Pie (Mobile) */
+      .pie3d-legend-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 4px !important;
+        width: 100% !important;
+      }
+
+      .pie3d-legend-item {
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        padding: 4px 5px !important;
+        border-radius: 7px !important;
+        min-width: 0 !important;
+      }
+
+      .pie3d-swatch {
+        width: 9px !important;
+        height: 9px !important;
+        border-radius: 3px !important;
+        flex-shrink: 0 !important;
+      }
+
+      .pie3d-legend-item > div {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+      }
+
+      .pie3d-legend-item > div > div:first-child {
+        font-size: 0.56rem !important;
+        line-height: 1.15 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+
+      .pie3d-legend-item > div > div:last-child {
+        font-size: 0.66rem !important;
+        line-height: 1.15 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
       }
 
       /* Baris 2 Kanan (30%): Panel 4 Statistik Tersusun Vertikal Sejajar Tinggi Pie 3D */
@@ -1182,6 +1281,11 @@
         padding: 7px 8px !important;
         font-size: 0.76rem !important;
       }
+
+      /* Sembunyikan tombol Select All, Batal, Invert di Mobile View */
+      .chk-group-pills {
+        display: none !important;
+      }
     }
 
     /* ==========================================================================
@@ -1232,6 +1336,533 @@
     html[data-theme="dark"] .mob-code-input-field {
       background: var(--surface, #162236);
       color: var(--text, #f1f5f9);
+    }
+
+    /* =========================================================================
+       TAB ROMBEL & DATA SISWA: 5 PANEL STATISTIK, TOOLBAR KONTROL & SORTING
+       ========================================================================= */
+    .stu-stats-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stu-stats-5 .dash-stat-box {
+      padding: 13px 14px;
+      border-radius: 16px;
+      gap: 11px;
+    }
+    .stu-stats-5 .dash-stat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+    }
+    .stu-stats-5 .dash-stat-icon.slate {
+      background: rgba(100, 116, 139, 0.14);
+      color: #475569;
+    }
+    html[data-theme="dark"] .stu-stats-5 .dash-stat-icon.slate {
+      background: rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+    }
+    .stu-stats-5 .dash-stat-value {
+      font-size: 1.42rem;
+    }
+
+    .siswa-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      margin-bottom: 10px;
+    }
+    .siswa-card-title {
+      margin: 0 !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .siswa-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .siswa-toolbar-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .siswa-filter-search-slot {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .siswa-control-select {
+      width: 100%;
+      min-height: 35px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 9px;
+      min-width: 0;
+    }
+    .siswa-search-box-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .siswa-search-inline {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      min-height: 35px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+    .siswa-search-back-btn {
+      flex: 0 0 auto;
+      min-height: 35px !important;
+      padding: 0 9px !important;
+      border-radius: 9px !important;
+    }
+    .siswa-toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+    .siswa-page-select {
+      min-height: 35px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 9px;
+      width: auto;
+      min-width: 82px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       TABEL MASTER SISWA:
+       - Selain kolom Jurusan (4), Alamat (7), dan Keterangan (10),
+         isinya TIDAK di-wrap teks (white-space: nowrap) & lebar menyesuaikan
+       - Kolom Alamat (7) dan Keterangan (10) dibuat wrapping teks penuh
+         dengan lebar kolom sama persis dengan Kolom Jurusan (4)
+       - Tombol Hapus per siswa di kolom Aksi dihilangkan
+       ========================================================================= */
+    #table-siswa-master {
+      width: max-content !important;
+      min-width: 100% !important;
+      table-layout: auto !important;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    #table-siswa-master thead th {
+      text-align: center !important;
+      vertical-align: middle !important;
+      padding: 6px 10px !important;
+      font-size: 0.78rem !important;
+      white-space: nowrap !important;
+    }
+
+    #table-siswa-master tbody td {
+      padding: 5px 10px !important;
+      vertical-align: middle !important;
+      font-size: 0.8rem !important;
+      line-height: 1.28 !important;
+    }
+
+    /* Semua kolom selain Jurusan (4), Alamat (7), Keterangan (10): DILARANG WRAP */
+    #table-siswa-master th:not(:nth-child(4)):not(:nth-child(7)):not(:nth-child(10)),
+    #table-siswa-master td:not(:nth-child(4)):not(:nth-child(7)):not(:nth-child(10)) {
+      white-space: nowrap !important;
+      width: 1%;
+    }
+
+    /* Pastikan pembungkus teks di dalam kolom non-wrap tidak memaksa 2 baris */
+    #table-siswa-master td:not(:nth-child(4)):not(:nth-child(7)):not(:nth-child(10)) .cell-clamp-2 {
+      display: inline !important;
+      -webkit-line-clamp: unset !important;
+      -webkit-box-orient: initial !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      white-space: nowrap !important;
+      max-height: none !important;
+    }
+
+    /* Kolom 4 (Jurusan), Kolom 7 (Alamat), dan Kolom 10 (Keterangan):
+       Wrapping teks penuh dengan lebar kolom sama persis */
+    #table-siswa-master th:nth-child(4),
+    #table-siswa-master td:nth-child(4),
+    #table-siswa-master th:nth-child(7),
+    #table-siswa-master td:nth-child(7),
+    #table-siswa-master th:nth-child(10),
+    #table-siswa-master td:nth-child(10) {
+      white-space: normal !important;
+      width: 165px !important;
+      min-width: 165px !important;
+      max-width: 165px !important;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* Pastikan teks di dalam Jurusan (4), Alamat (7), dan Keterangan (10) ter-wrap penuh tanpa terpotong */
+    #table-siswa-master td:nth-child(4) .cell-clamp-2,
+    #table-siswa-master td:nth-child(7) .cell-clamp-2,
+    #table-siswa-master td:nth-child(10) .cell-clamp-2 {
+      display: block !important;
+      -webkit-line-clamp: unset !important;
+      -webkit-box-orient: initial !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      white-space: normal !important;
+      max-height: none !important;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* Hilangkan tombol Hapus per siswa di kolom Aksi (Kolom 12) */
+    #table-siswa-master tbody td:last-child .btn-danger,
+    #table-siswa-master tbody td:last-child [data-action="delete"],
+    #table-siswa-master tbody td:last-child [data-delete-id],
+    #table-siswa-master tbody td:last-child button[title*="Hapus" i] {
+      display: none !important;
+    }
+
+    #table-siswa-master tbody td:last-child {
+      text-align: center !important;
+    }
+
+    #table-siswa-master .btn-xs {
+      min-height: 24px !important;
+      padding: 2px 8px !important;
+      font-size: 0.71rem !important;
+    }
+
+    .th-no-wrap,
+    .td-no-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    #table-siswa-master th.col-no,
+    #table-siswa-master td.col-no {
+      position: static !important;
+      width: 58px;
+      min-width: 58px;
+      text-align: center !important;
+      white-space: nowrap !important;
+    }
+
+    /* Kolom Nama Siswa Terkunci di Kiri tanpa membungkus teks */
+    #table-siswa-master th.sticky-nama-col,
+    #table-siswa-master td.sticky-nama-col {
+      position: sticky !important;
+      left: 0 !important;
+      min-width: 155px;
+      max-width: none !important;
+      white-space: nowrap !important;
+      box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.16);
+    }
+    #table-siswa-master th.sticky-nama-col {
+      z-index: 5 !important;
+      background-color: var(--surface-alt) !important;
+    }
+    #table-siswa-master td.sticky-nama-col {
+      z-index: 3 !important;
+      background-color: var(--surface) !important;
+    }
+    #table-siswa-master tbody tr:hover td.sticky-nama-col {
+      background-color: #e6f3f1 !important;
+    }
+    html[data-theme="dark"] #table-siswa-master tbody tr:hover td.sticky-nama-col {
+      background-color: #1c3444 !important;
+    }
+    #table-siswa-master tbody tr.stu-row-inactive td.sticky-nama-col {
+      background-color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] #table-siswa-master tbody tr.stu-row-inactive td.sticky-nama-col {
+      background-color: #1c263b !important;
+    }
+
+    .cell-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-word;
+      line-height: 1.24;
+      max-height: 2.5em;
+    }
+
+    .upload-validation-box.alert-success,
+    .upload-validation-box.alert-info {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    table.data-table th.sortable-th {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    table.data-table th.sortable-th:hover {
+      background: var(--adm-teal-soft);
+      color: var(--adm-teal);
+    }
+    table.data-table th.sortable-th .sort-ind {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 0.72rem;
+      opacity: 0.55;
+    }
+    table.data-table th.sortable-th.sort-active {
+      color: var(--adm-teal);
+    }
+    table.data-table th.sortable-th.sort-active .sort-ind {
+      opacity: 1;
+    }
+
+    tr.stu-row-inactive {
+      opacity: 0.62;
+      background: rgba(148, 163, 184, 0.08);
+    }
+    .badge-muted {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(100, 116, 139, 0.15);
+      color: #475569;
+    }
+    html[data-theme="dark"] .badge-muted {
+      background: rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+    }
+    .btn-warn-soft {
+      background: rgba(217, 119, 6, 0.13);
+      color: #b45309;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+    }
+    .btn-warn-soft:hover:not(:disabled) {
+      background: rgba(217, 119, 6, 0.22);
+    }
+    html[data-theme="dark"] .btn-warn-soft {
+      color: #fbbf24;
+    }
+    .btn-success-soft {
+      background: rgba(22, 163, 74, 0.13);
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+    .btn-success-soft:hover:not(:disabled) {
+      background: rgba(22, 163, 74, 0.22);
+    }
+    html[data-theme="dark"] .btn-success-soft {
+      color: #4ade80;
+    }
+
+    .siswa-pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      width: 100%;
+    }
+    .siswa-pagination-bar #siswa-table-summary {
+      white-space: nowrap;
+      flex-shrink: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .siswa-pagination-bar #siswa-page-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .upload-validation-box {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    .upload-validation-box ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1120px) and (min-width: 768px) {
+      .stu-stats-5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+    }
+    @media (max-width: 767px) {
+      .stu-stats-5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 4px !important;
+        margin-bottom: 8px !important;
+      }
+      .stu-stats-5 .dash-stat-box {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 6px 2px !important;
+        gap: 2px !important;
+        border-radius: 10px !important;
+        min-width: 0 !important;
+      }
+      .stu-stats-5 .dash-stat-icon {
+        width: 22px !important;
+        height: 22px !important;
+        border-radius: 6px !important;
+      }
+      .stu-stats-5 .dash-stat-icon svg {
+        width: 13px !important;
+        height: 13px !important;
+      }
+      .stu-stats-5 .dash-stat-meta {
+        width: 100% !important;
+        text-align: center !important;
+      }
+      .stu-stats-5 .dash-stat-label {
+        font-size: 0.56rem !important;
+        line-height: 1.1 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      .stu-stats-5 .dash-stat-value {
+        font-size: 0.92rem !important;
+        line-height: 1.15 !important;
+      }
+      .siswa-card-title {
+        font-size: 0.78rem !important;
+      }
+      .siswa-header-actions .btn {
+        padding: 4px 8px !important;
+        min-height: 30px !important;
+        font-size: 0.72rem !important;
+        gap: 4px !important;
+      }
+      .siswa-header-actions .btn svg {
+        width: 13px !important;
+        height: 13px !important;
+      }
+      .siswa-toolbar-bar {
+        padding: 6px 7px !important;
+        gap: 4px !important;
+        flex-wrap: nowrap !important;
+      }
+      .siswa-toolbar-actions {
+        gap: 4px !important;
+      }
+      .siswa-control-select,
+      .siswa-search-inline {
+        min-height: 31px !important;
+        padding: 4px 7px !important;
+        font-size: 0.73rem !important;
+      }
+      .siswa-search-back-btn {
+        min-height: 31px !important;
+        padding: 0 7px !important;
+        font-size: 0.72rem !important;
+      }
+      .siswa-toolbar-actions .btn-xs {
+        min-height: 31px !important;
+        padding: 4px 7px !important;
+        font-size: 0.71rem !important;
+        white-space: nowrap !important;
+      }
+      .siswa-page-select {
+        min-height: 31px !important;
+        padding: 4px 5px !important;
+        font-size: 0.71rem !important;
+        min-width: 68px !important;
+      }
+      #table-siswa-master thead th {
+        padding: 5px 8px !important;
+        font-size: 0.72rem !important;
+      }
+      #table-siswa-master tbody td {
+        padding: 4px 8px !important;
+        font-size: 0.74rem !important;
+        line-height: 1.24 !important;
+      }
+      #table-siswa-master th.sticky-nama-col,
+      #table-siswa-master td.sticky-nama-col {
+        min-width: 130px !important;
+        max-width: none !important;
+      }
+      #table-siswa-master th:nth-child(4),
+      #table-siswa-master td:nth-child(4),
+      #table-siswa-master th:nth-child(7),
+      #table-siswa-master td:nth-child(7),
+      #table-siswa-master th:nth-child(10),
+      #table-siswa-master td:nth-child(10) {
+        white-space: normal !important;
+        min-width: 135px !important;
+        width: 135px !important;
+        max-width: 135px !important;
+        word-break: break-word;
+        overflow-wrap: break-word;
+      }
+      .siswa-pagination-bar {
+        gap: 4px !important;
+        font-size: 0.68rem !important;
+      }
+      .siswa-pagination-bar #siswa-table-summary {
+        font-size: 0.64rem !important;
+        padding: 2px 6px !important;
+      }
+      .siswa-pagination-bar .btn-xs {
+        min-height: 26px !important;
+        padding: 2px 6px !important;
+        font-size: 0.66rem !important;
+      }
+      #siswa-page-indicator {
+        padding: 0 2px !important;
+        font-size: 0.67rem !important;
+      }
     }
   </style>
 </head>
@@ -1482,12 +2113,13 @@
                 <canvas id="pie3d-canvas" width="320" height="205" aria-label="Grafik Pie 3D Siswa Cek Kelulusan"></canvas>
               </div>
 
+              <!-- Keterangan Warna Sudah Cek Lulus & Belum Cek Lulus di Bawah Pie -->
               <div class="pie3d-legend-grid">
                 <div class="pie3d-legend-item">
                   <span class="pie3d-swatch" style="background:#248678;"></span>
                   <div>
                     <div style="font-size:0.74rem;color:var(--muted);font-weight:700;">Sudah Cek Lulus</div>
-                    <div class="tabular" style="font-size:0.96rem;font-weight:800;">
+                    <div class="tabular" style="font-size:0.94rem;font-weight:800;">
                       <span id="pie-checked-count">0</span> siswa (<span id="pie-checked-pct">0%</span>)
                     </div>
                   </div>
@@ -1496,7 +2128,7 @@
                   <span class="pie3d-swatch" style="background:#eab32e;"></span>
                   <div>
                     <div style="font-size:0.74rem;color:var(--muted);font-weight:700;">Belum Cek Lulus</div>
-                    <div class="tabular" style="font-size:0.96rem;font-weight:800;">
+                    <div class="tabular" style="font-size:0.94rem;font-weight:800;">
                       <span id="pie-unchecked-count">0</span> siswa (<span id="pie-unchecked-pct">0%</span>)
                     </div>
                   </div>
@@ -1831,59 +2463,172 @@
            4. MENU ROMBEL & SISWA
            ================================================================== -->
       <section id="tab-siswa" class="admin-tab-panel hidden">
-        <div class="card">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-            <div>
-              <h2 class="card-title">Manajemen Rombel &amp; Data Siswa</h2>
-              <p class="card-sub" style="margin:0;">Unduh template, isi data siswa per rombel, lalu unggah kembali. Nama rombel otomatis terbentuk sesuai isi template.</p>
+        <!-- 5 Panel Ringkasan Statistik Rombel & Siswa (1 Baris Penuh Desktop & Mobile) -->
+        <div class="stu-stats-5">
+          <div class="dash-stat-box">
+            <div class="dash-stat-icon blue" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </div>
-            <div class="btn-row">
+            <div class="dash-stat-meta">
+              <div class="dash-stat-label">
+                <span class="lbl-desktop">Total Siswa</span>
+                <span class="lbl-mobile">Siswa</span>
+              </div>
+              <div id="stu-stat-total" class="dash-stat-value tabular">0</div>
+            </div>
+          </div>
+
+          <div class="dash-stat-box">
+            <div class="dash-stat-icon green" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <div class="dash-stat-meta">
+              <div class="dash-stat-label">
+                <span class="lbl-desktop">Jumlah Lulus</span>
+                <span class="lbl-mobile">Lulus</span>
+              </div>
+              <div id="stu-stat-lulus" class="dash-stat-value tabular">0</div>
+            </div>
+          </div>
+
+          <div class="dash-stat-box">
+            <div class="dash-stat-icon red" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </div>
+            <div class="dash-stat-meta">
+              <div class="dash-stat-label">
+                <span class="lbl-desktop">Jumlah Tidak Lulus</span>
+                <span class="lbl-mobile">Tinggal</span>
+              </div>
+              <div id="stu-stat-tidak" class="dash-stat-value tabular">0</div>
+            </div>
+          </div>
+
+          <div class="dash-stat-box">
+            <div class="dash-stat-icon gold" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="20" x2="9" y2="10"/></svg>
+            </div>
+            <div class="dash-stat-meta">
+              <div class="dash-stat-label">
+                <span class="lbl-desktop">Jumlah Rombel</span>
+                <span class="lbl-mobile">Rombel</span>
+              </div>
+              <div id="stu-stat-rombel" class="dash-stat-value tabular">0</div>
+            </div>
+          </div>
+
+          <div class="dash-stat-box">
+            <div class="dash-stat-icon slate" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            </div>
+            <div class="dash-stat-meta">
+              <div class="dash-stat-label">
+                <span class="lbl-desktop">Jumlah Tidak Aktif</span>
+                <span class="lbl-mobile">Disable</span>
+              </div>
+              <div id="stu-stat-nonaktif" class="dash-stat-value tabular">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="siswa-header-row">
+            <h2 class="card-title siswa-card-title">Manajemen Rombel &amp; Siswa</h2>
+            <div class="siswa-header-actions">
               <button type="button" id="btn-download-template" class="btn btn-outline btn-sm">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Download Template
+                Template
               </button>
               <label class="btn btn-primary btn-sm" style="margin:0;cursor:pointer;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Upload Template (CSV/Excel)
-                <input id="input-upload-template" type="file" accept=".csv,.xlsx,.xls" class="hidden">
+                Upload
+                <input id="input-upload-template" type="file" accept=".xlsx,.xls,.csv" class="hidden">
               </label>
-              <button type="button" id="btn-add-student-manual" class="btn btn-accent btn-sm">+ Tambah Siswa</button>
             </div>
           </div>
 
-          <div id="upload-progress-alert" class="alert alert-info hidden"></div>
+          <div id="upload-progress-alert" class="alert alert-info upload-validation-box hidden"></div>
 
-          <!-- Filter Pill Nama Rombel Otomatis dari Isi Template -->
-          <div id="rombel-filter-pills" class="rombel-pill-bar"></div>
+          <!-- Bilah Kontrol 1 Baris Proporsional: Dropdown/Pencarian - Select All/Batal/Invert (Desktop Only) - Hapus - Refresh - Paging -->
+          <div class="siswa-toolbar-bar">
+            <div class="siswa-filter-search-slot">
+              <select id="select-rombel-filter" class="select siswa-control-select" aria-label="Pilih Nama Rombel">
+                <option value="">Memuat Rombel...</option>
+              </select>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <span id="siswa-table-summary" class="badge badge-teal">Total 0 Siswa</span>
-            <input id="search-siswa-input" class="input" type="search" placeholder="Cari nama, NIS, NISN, alamat, atau orang tua..." style="min-height:36px;max-width:300px;font-size:0.83rem;">
+              <div id="siswa-search-box-wrap" class="siswa-search-box-wrap hidden">
+                <input id="search-siswa-input" class="input siswa-search-inline" type="search" placeholder="Cari nama, NIS, NISN, rombel...">
+                <button type="button" id="btn-close-siswa-search" class="btn btn-outline btn-xs siswa-search-back-btn" title="Kembali ke pilihan Rombel" aria-label="Kembali ke pilihan Rombel">✕</button>
+              </div>
+            </div>
+
+            <div class="siswa-toolbar-actions">
+              <!-- Tombol Select All, Batal, Invert: Muncul di Laptop (>=768px), Sembunyi di Mobile (<768px) -->
+              <div class="chk-group-pills" role="group" aria-label="Pilihan Baris Siswa">
+                <button type="button" id="btn-select-all" class="btn btn-outline btn-xs" title="Pilih semua siswa yang tampil">Select All</button>
+                <button type="button" id="btn-unselect-all" class="btn btn-outline btn-xs" title="Batalkan semua pilihan">Batal</button>
+                <button type="button" id="btn-invert-selection" class="btn btn-outline btn-xs" title="Balikkan pilihan siswa">Invert</button>
+              </div>
+
+              <button type="button" id="btn-delete-selected" class="btn btn-danger btn-xs" disabled>
+                Hapus (0)
+              </button>
+
+              <button type="button" id="btn-refresh-siswa" class="btn btn-outline btn-xs" title="Muat ulang data siswa">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                Refresh
+              </button>
+
+              <select id="select-page-size" class="select siswa-page-select" aria-label="Jumlah tampil per halaman">
+                <option value="10">10 / hal</option>
+                <option value="20" selected>20 / hal</option>
+                <option value="50">50 / hal</option>
+                <option value="100">100 / hal</option>
+                <option value="ALL">Semua</option>
+              </select>
+            </div>
           </div>
 
           <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table" id="table-siswa-master">
               <thead>
                 <tr>
-                  <th>No</th>
-                  <th>Rombel</th>
-                  <th>Jurusan</th>
-                  <th>NIS</th>
-                  <th>NISN</th>
-                  <th>Nama</th>
-                  <th>Alamat</th>
-                  <th>Nama Ortu</th>
-                  <th>Lulus atau Tidak</th>
-                  <th>Keterangan</th>
+                  <th class="col-no sortable-th" data-sort-col="no">
+                    <span class="th-no-wrap">
+                      <input type="checkbox" id="chk-header-all" aria-label="Pilih semua baris di halaman ini">
+                      <span>No</span>
+                      <span class="sort-ind">⇅</span>
+                    </span>
+                  </th>
+                  <th class="col-nama sticky-nama-col sortable-th" data-sort-col="nama">Nama Siswa <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="rombel">Rombel <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="jurusan">Jurusan <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="nis">NIS <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="nisn">NISN <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="alamat">Alamat <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="ortu">Nama Ortu <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="status">Kelulusan <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="keterangan">Keterangan <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="aktif">Status <span class="sort-ind">⇅</span></th>
                   <th>Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbody-siswa">
                 <tr>
-                  <td colspan="11" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data siswa pada tahun ajaran aktif.</td>
+                  <td colspan="12" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data siswa pada tahun ajaran aktif.</td>
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <!-- Navigasi Halaman & Ringkasan Tampil (1 Baris) -->
+          <div class="siswa-pagination-bar">
+            <span id="siswa-table-summary" class="badge badge-teal"><span class="lbl-desktop">Menampilkan </span>0 dari 0 Siswa</span>
+            <div id="siswa-page-controls">
+              <button type="button" id="btn-prev-page" class="btn btn-outline btn-xs" disabled><span class="lbl-desktop">← Sebelumnya</span><span class="lbl-mobile">← Prev</span></button>
+              <span id="siswa-page-indicator" style="font-weight:700;color:var(--text-secondary);padding:0 4px;">Hal 1 / 1</span>
+              <button type="button" id="btn-next-page" class="btn btn-outline btn-xs" disabled><span class="lbl-desktop">Berikutnya →</span><span class="lbl-mobile">Next →</span></button>
+            </div>
           </div>
         </div>
       </section>
@@ -2085,38 +2830,39 @@
   <div id="student-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stu-modal-title">
     <div class="modal-card">
       <h2 id="stu-modal-title" class="card-title" style="margin-bottom:12px;">Tambah / Edit Data Siswa</h2>
+      <div id="stu-modal-error" class="alert alert-error hidden" style="margin-bottom:10px;font-size:0.82rem;"></div>
       <input type="hidden" id="stu-edit-id">
       <div class="grid-2">
         <div class="form-group">
-          <label class="form-label" for="stu-rombel">Rombel / Kelas</label>
-          <input id="stu-rombel" class="input" type="text" placeholder="XII MIPA 1">
+          <label class="form-label" for="stu-rombel">Rombel / Kelas <span style="color:var(--danger);">*</span></label>
+          <input id="stu-rombel" class="input" type="text" placeholder="XII MIPA 1" required>
         </div>
         <div class="form-group">
-          <label class="form-label" for="stu-jurusan">Jurusan</label>
+          <label class="form-label" for="stu-jurusan">Jurusan (Opsional)</label>
           <input id="stu-jurusan" class="input" type="text" placeholder="MIPA / IPS / -">
         </div>
       </div>
       <div class="grid-2">
         <div class="form-group">
-          <label class="form-label" for="stu-nis">NIS</label>
-          <input id="stu-nis" class="input" type="text" placeholder="2026001">
+          <label class="form-label" for="stu-nis">NIS (Wajib, 2–10 digit angka unik) <span style="color:var(--danger);">*</span></label>
+          <input id="stu-nis" class="input" type="text" inputmode="numeric" maxlength="10" placeholder="0026001" required>
         </div>
         <div class="form-group">
-          <label class="form-label" for="stu-nisn">NISN</label>
-          <input id="stu-nisn" class="input" type="text" placeholder="0081234567">
+          <label class="form-label" for="stu-nisn">NISN (Opsional, 10 digit angka unik)</label>
+          <input id="stu-nisn" class="input" type="text" inputmode="numeric" maxlength="10" placeholder="0081234567">
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label" for="stu-nama">Nama Lengkap Siswa</label>
-        <input id="stu-nama" class="input" type="text">
+        <label class="form-label" for="stu-nama">Nama Lengkap Siswa (Min. 3 karakter) <span style="color:var(--danger);">*</span></label>
+        <input id="stu-nama" class="input" type="text" minlength="3" required>
       </div>
       <div class="grid-2">
         <div class="form-group">
-          <label class="form-label" for="stu-ortu">Nama Orang Tua / Wali</label>
-          <input id="stu-ortu" class="input" type="text">
+          <label class="form-label" for="stu-ortu">Nama Orang Tua / Wali (Min. 3 karakter) <span style="color:var(--danger);">*</span></label>
+          <input id="stu-ortu" class="input" type="text" minlength="3" required>
         </div>
         <div class="form-group">
-          <label class="form-label" for="stu-status">Status Kelulusan</label>
+          <label class="form-label" for="stu-status">Status Kelulusan <span style="color:var(--danger);">*</span></label>
           <select id="stu-status" class="select">
             <option value="LULUS">LULUS</option>
             <option value="TIDAK LULUS">TIDAK LULUS</option>
@@ -2124,12 +2870,21 @@
           </select>
         </div>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="stu-alamat">Alamat</label>
-        <input id="stu-alamat" class="input" type="text">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="stu-alamat">Alamat (Opsional)</label>
+          <input id="stu-alamat" class="input" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-active">Status Akun Siswa</label>
+          <select id="stu-active" class="select">
+            <option value="true">Aktif (Bisa Cek Pengumuman)</option>
+            <option value="false">Non-Aktif (Dikecualikan &amp; Tidak Bisa Login)</option>
+          </select>
+        </div>
       </div>
       <div class="form-group">
-        <label class="form-label" for="stu-ket">Keterangan</label>
+        <label class="form-label" for="stu-ket">Keterangan (Opsional)</label>
         <input id="stu-ket" class="input" type="text" placeholder="Lulus dengan predikat Baik">
       </div>
       <div class="btn-row" style="justify-content:flex-end;margin-top:14px;">
@@ -2414,6 +3169,217 @@
         const obs = new MutationObserver(syncModalState);
         obs.observe(deskDisplay, { childList: true, characterData: true, subtree: true });
       }
+    })();
+
+    /* 4. Penyempurnaan Halaman Rombel & Siswa:
+          - Tombol Select All, Batal, Invert aktif (muncul di desktop, sembunyi di mobile)
+          - Hapus tombol Hapus per baris siswa pada kolom Aksi
+          - Nonaktifkan paging saat sort/filter rombel tertentu (tampilkan semua siswa rombel tsb),
+            dan aktifkan paging hanya saat Tampilkan Semua atau Menu Pencarian */
+    (function () {
+      const tbody = document.getElementById('tbody-siswa');
+      const chkHeaderAll = document.getElementById('chk-header-all');
+      const btnSelectAll = document.getElementById('btn-select-all');
+      const btnUnselectAll = document.getElementById('btn-unselect-all');
+      const btnInvert = document.getElementById('btn-invert-selection');
+
+      const selectRombel = document.getElementById('select-rombel-filter');
+      const searchBoxWrap = document.getElementById('siswa-search-box-wrap');
+      const searchInput = document.getElementById('search-siswa-input');
+      const btnCloseSearch = document.getElementById('btn-close-siswa-search');
+      const selectPageSize = document.getElementById('select-page-size');
+      const pageControls = document.getElementById('siswa-page-controls');
+
+      function getRowCheckboxes() {
+        if (!tbody) return [];
+        return Array.from(tbody.querySelectorAll('input[type="checkbox"]'));
+      }
+
+      function applyCheckboxStates(nextStates) {
+        const boxes = getRowCheckboxes();
+        boxes.forEach(function (cb, idx) {
+          const target = Boolean(nextStates[idx]);
+          if (cb.checked !== target) {
+            cb.checked = target;
+            cb.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+        if (chkHeaderAll) {
+          chkHeaderAll.checked = boxes.length > 0 && boxes.every(function (cb) { return cb.checked; });
+        }
+      }
+
+      if (btnSelectAll) {
+        btnSelectAll.addEventListener('click', function () {
+          const boxes = getRowCheckboxes();
+          if (!boxes.length) return;
+          applyCheckboxStates(boxes.map(function () { return true; }));
+        });
+      }
+
+      if (btnUnselectAll) {
+        btnUnselectAll.addEventListener('click', function () {
+          const boxes = getRowCheckboxes();
+          if (!boxes.length) return;
+          applyCheckboxStates(boxes.map(function () { return false; }));
+        });
+      }
+
+      if (btnInvert) {
+        let snapshotBeforeClick = null;
+        btnInvert.addEventListener('mousedown', function () {
+          snapshotBeforeClick = getRowCheckboxes().map(function (cb) { return cb.checked; });
+        });
+        btnInvert.addEventListener('click', function () {
+          const boxes = getRowCheckboxes();
+          if (!boxes.length) return;
+          const base = snapshotBeforeClick && snapshotBeforeClick.length === boxes.length
+            ? snapshotBeforeClick
+            : boxes.map(function (cb) { return cb.checked; });
+          snapshotBeforeClick = null;
+
+          // Tunggu 1 microtask agar jika admin-dashboard.js sudah membalikkan, tidak terbalik dua kali
+          Promise.resolve().then(function () {
+            const current = getRowCheckboxes();
+            const alreadyChanged = current.some(function (cb, idx) {
+              return cb.checked !== base[idx];
+            });
+            if (!alreadyChanged) {
+              applyCheckboxStates(base.map(function (val) { return !val; }));
+            }
+          });
+        });
+      }
+
+      /* Hapus tombol Hapus di setiap siswa pada kolom Aksi */
+      function stripRowDeleteButtons() {
+        if (!tbody) return;
+        tbody.querySelectorAll('tr').forEach(function (tr) {
+          const lastTd = tr.querySelector('td:last-child');
+          if (!lastTd) return;
+          lastTd.querySelectorAll('button').forEach(function (btn) {
+            const label = (btn.textContent || '').trim().toLowerCase();
+            const title = (btn.getAttribute('title') || '').trim().toLowerCase();
+            const action = (btn.getAttribute('data-action') || '').trim().toLowerCase();
+            if (
+              label === 'hapus' ||
+              label.includes('hapus') ||
+              title.includes('hapus') ||
+              action === 'delete' ||
+              btn.classList.contains('btn-danger')
+            ) {
+              btn.remove();
+            }
+          });
+        });
+      }
+
+      /* Aturan Paging:
+         - Jika sort/filter berdasarkan rombel tertentu -> tanpa paging (tampilkan semua data rombel tsb)
+         - Paging hanya aktif ketika pilih Tampilkan Semua (Semua Rombel) atau masuk menu pencarian */
+      let userPreferredPageSize = (selectPageSize && selectPageSize.value && selectPageSize.value !== 'ALL')
+        ? selectPageSize.value
+        : '20';
+      let isInternalPageChange = false;
+      let autoForcedAll = false;
+
+      if (selectPageSize) {
+        selectPageSize.addEventListener('change', function (e) {
+          if (isInternalPageChange) return;
+          if (e.isTrusted && selectPageSize.value !== 'ALL') {
+            userPreferredPageSize = selectPageSize.value;
+            autoForcedAll = false;
+          }
+        });
+      }
+
+      function isInSearchMode() {
+        if (searchBoxWrap && !searchBoxWrap.classList.contains('hidden')) return true;
+        if (searchInput && searchInput.value.trim().length > 0) return true;
+        return false;
+      }
+
+      function isSpecificRombelSelected() {
+        if (!selectRombel || isInSearchMode()) return false;
+        const val = String(selectRombel.value || '').trim();
+        if (!val) return false;
+        const upper = val.toUpperCase();
+        if (upper === 'ALL' || upper === 'SEMUA' || upper === '__SEARCH__' || upper === 'SEARCH') {
+          return false;
+        }
+        return true;
+      }
+
+      function setPageSizeProgrammatically(targetVal) {
+        if (!selectPageSize || selectPageSize.value === targetVal) return;
+        isInternalPageChange = true;
+        selectPageSize.value = targetVal;
+        selectPageSize.dispatchEvent(new Event('change', { bubbles: true }));
+        isInternalPageChange = false;
+      }
+
+      function syncSiswaPagingMode() {
+        if (!selectPageSize || !pageControls) return;
+
+        if (isSpecificRombelSelected()) {
+          // Rombel tertentu dipilih: sembunyikan paging & tampilkan semua siswa pada rombel tersebut
+          selectPageSize.classList.add('hidden');
+          pageControls.classList.add('hidden');
+          if (selectPageSize.value !== 'ALL') {
+            autoForcedAll = true;
+            setPageSizeProgrammatically('ALL');
+          }
+        } else {
+          // Tampilkan Semua (Semua Rombel) atau Menu Pencarian: aktifkan paging
+          selectPageSize.classList.remove('hidden');
+          pageControls.classList.remove('hidden');
+          if (autoForcedAll || (selectPageSize.value === 'ALL' && userPreferredPageSize !== 'ALL')) {
+            autoForcedAll = false;
+            setPageSizeProgrammatically(userPreferredPageSize);
+          }
+        }
+      }
+
+      if (selectRombel) {
+        selectRombel.addEventListener('change', function () {
+          setTimeout(syncSiswaPagingMode, 0);
+        });
+        const rombelOptObs = new MutationObserver(function () {
+          setTimeout(syncSiswaPagingMode, 0);
+        });
+        rombelOptObs.observe(selectRombel, { childList: true });
+      }
+
+      if (searchBoxWrap) {
+        const searchVisObs = new MutationObserver(function () {
+          setTimeout(syncSiswaPagingMode, 0);
+        });
+        searchVisObs.observe(searchBoxWrap, { attributes: true, attributeFilter: ['class'] });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          setTimeout(syncSiswaPagingMode, 0);
+        });
+      }
+
+      if (btnCloseSearch) {
+        btnCloseSearch.addEventListener('click', function () {
+          setTimeout(syncSiswaPagingMode, 0);
+        });
+      }
+
+      if (tbody) {
+        const tbodyObs = new MutationObserver(function () {
+          stripRowDeleteButtons();
+        });
+        tbodyObs.observe(tbody, { childList: true, subtree: true });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        stripRowDeleteButtons();
+        syncSiswaPagingMode();
+      });
     })();
   </script>
 </body>
