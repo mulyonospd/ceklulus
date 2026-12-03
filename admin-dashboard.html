@@ -24,6 +24,7 @@
       --mobile-bar-bg: linear-gradient(135deg, #0f2942 0%, #154c79 52%, #1d7874 100%);
       --shell-pad: 18px;
       --shell-gap: 18px;
+      --app-vh: 100dvh;
     }
 
     html[data-theme="dark"] {
@@ -238,7 +239,6 @@
         display: none;
       }
 
-      /* Tanpa garis pemisah antara Tahun Ajaran dan Kode Akses */
       .admin-left-sidebar .sidebar-logo-wrap {
         text-align: center;
         padding-bottom: 2px;
@@ -246,7 +246,6 @@
         flex-shrink: 0;
       }
 
-      /* Logo Sekolah Diperbesar 2x (136px x 136px) */
       .admin-left-sidebar .sidebar-logo-circle {
         width: 136px;
         height: 136px;
@@ -282,7 +281,6 @@
         margin-bottom: 6px;
       }
 
-      /* Tombol Pill TA 2026/2027 Berfungsi sebagai Tombol Hubungi Developer */
       .admin-left-sidebar .sidebar-ta-locked {
         display: inline-flex;
         align-items: center;
@@ -306,7 +304,6 @@
         box-shadow: 0 3px 10px rgba(15, 34, 56, 0.09);
       }
 
-      /* Kotak Kode Akses Setema */
       .admin-left-sidebar .sidebar-code-box {
         background: var(--sidebar-box-bg);
         border: 1.25px solid var(--sidebar-box-border);
@@ -397,7 +394,6 @@
         text-align: center;
       }
 
-      /* Menu Navigasi di Panel Kiri Mepet Atas */
       .admin-left-sidebar .sidebar-nav {
         display: flex;
         flex-direction: column;
@@ -456,7 +452,6 @@
         opacity: 0.9;
       }
 
-      /* Footer Sidebar Terkunci di Bawah */
       .admin-left-sidebar .sidebar-footer-locked {
         padding-top: 10px;
         margin-top: 8px;
@@ -564,9 +559,6 @@
         background: rgba(220, 38, 38, 0.16);
       }
 
-      /* ======================================================================
-         AREA KONTEN KANAN: TINGGI OTOMATIS MENGIKUTI LAYAR TANPA SCROLL
-         ====================================================================== */
       .admin-main {
         height: 100% !important;
         max-height: 100% !important;
@@ -580,7 +572,6 @@
         box-sizing: border-box !important;
       }
 
-      /* Header Desktop: Judul & Deskripsi Rata Tengah */
       .admin-topbar-desktop {
         flex-shrink: 0 !important;
         margin-bottom: 0 !important;
@@ -609,7 +600,6 @@
         transform: translateY(-50%);
       }
 
-      /* Halaman Dashboard Utama Pas 1 Layar Penuh Tanpa Scroll */
       #tab-dashboard:not(.hidden) {
         flex: 1 1 auto !important;
         min-height: 0 !important;
@@ -634,7 +624,6 @@
         justify-content: space-between !important;
       }
 
-      /* Teks Tanggal Realtime Diperbesar Agar Ruang Kosong di Atas Countdown Proporsional */
       #tab-dashboard .realtime-hero-box {
         padding: 12px 14px !important;
         flex: 1 1 auto !important;
@@ -692,7 +681,6 @@
         padding: 12px 15px !important;
       }
 
-      /* Panel 3: Log Realtime Mengisi Sisa Tinggi Layar & Scroll Internal di Tabel */
       #tab-dashboard > .card {
         flex: 1 1 auto !important;
         min-height: 0 !important;
@@ -709,7 +697,6 @@
         overflow-y: auto !important;
       }
 
-      /* Tab Menu Lain (Jadwal, Redaksi, Siswa, Dokumen) Tetap Dapat Digulir Rapi */
       .admin-tab-panel:not(#tab-dashboard):not(.hidden) {
         flex: 1 1 auto !important;
         min-height: 0 !important;
@@ -720,18 +707,22 @@
 
     /* ==========================================================================
        MOBILE VIEW (< 768px):
-       - Header & Footer terkunci (tidak ikut terscroll), flat, gradasi & bayangan sama
-       - Tanggal realtime setema & setinggi Jadwal Buka/Tutup (format Dddd, DD Mmm YYY)
-       - Label Jadwal Buka & Jadwal Tutup singkat
-       - Angka waktu mundur besar di kiri, teks hari/jam/menit/detik di kanannya
+       - Reset penuh padding/margin bawaan body & .admin-shell agar tidak ada
+         ruang kosong di bawah footer saat layar penuh / tanpa tombol navigasi
+       - Tinggi container mengikuti 100dvh / window.innerHeight sehingga saat HP
+         memakai tombol navigasi bawah, ruang aman otomatis terisi & footer
+         tidak terpotong
+       - Panel Grafik Pie (70%) & Panel 4 Statistik (30%) dalam 1 baris
        ========================================================================== */
     @media (max-width: 767px) {
       html,
       body {
-        height: 100%;
-        overflow: hidden;
-        margin: 0;
-        padding: 0;
+        height: 100% !important;
+        height: 100dvh !important;
+        height: var(--app-vh, 100dvh) !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
 
       .admin-left-sidebar {
@@ -746,24 +737,43 @@
         display: inline !important;
       }
 
-      /* Header Atas Terkunci & Flat (Tanpa Sudut Membulat) */
-      .mobile-admin-header {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
+      /* Shell Flex Vertikal Full Height Tanpa Padding Sisa di Bawah */
+      .admin-shell {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        height: var(--app-vh, 100dvh) !important;
+        max-height: 100dvh !important;
+        max-height: var(--app-vh, 100dvh) !important;
+        min-height: 0 !important;
         width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Header Atas Terkunci & Flat */
+      .mobile-admin-header {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        flex-shrink: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
         border-radius: 0 !important;
         z-index: 1050 !important;
-        padding: calc(7px + env(safe-area-inset-top)) 12px 7px !important;
+        padding: calc(7px + env(safe-area-inset-top, 0px)) 12px 7px !important;
         min-height: 54px;
         background: var(--mobile-bar-bg) !important;
         color: #ffffff !important;
         border: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
         box-shadow: 0 4px 16px rgba(15, 34, 56, 0.24) !important;
-        transform: translateZ(0);
-        -webkit-transform: translateZ(0);
+        box-sizing: border-box !important;
       }
 
       .mobile-admin-header .mob-school-title,
@@ -772,7 +782,7 @@
       }
 
       .mobile-admin-header .mob-school-meta {
-        opacity: 0.86;
+        opacity: 0.88;
       }
 
       .mobile-admin-header .mob-icon-btn {
@@ -781,31 +791,56 @@
         color: #ffffff !important;
       }
 
-      /* Footer Bawah Terkunci, Warna Gradasi & Efek Bayangan Sama dengan Header */
+      /* Area Konten Utama Scroll di Tengah (Antara Header & Footer) */
+      .admin-main {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        padding: 9px 10px 12px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Footer Bawah Full Sampai Tepi Layar & Otomatis Menyesuaikan Area Safe-Area */
       .mobile-bottom-nav {
-        position: fixed !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
+        position: relative !important;
+        bottom: auto !important;
+        left: auto !important;
+        right: auto !important;
+        flex-shrink: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
         border-radius: 0 !important;
         z-index: 1050 !important;
-        padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) !important;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        align-items: center !important;
+        justify-items: center !important;
+        gap: 4px !important;
+        min-height: 54px !important;
+        padding: 6px 10px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
         background: var(--mobile-bar-bg) !important;
         color: #ffffff !important;
         border: none !important;
         border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
         box-shadow: 0 -4px 16px rgba(15, 34, 56, 0.24) !important;
-        transform: translateZ(0);
-        -webkit-transform: translateZ(0);
+        box-sizing: border-box !important;
       }
 
       .mobile-bottom-nav .mob-nav-btn {
-        color: rgba(255, 255, 255, 0.78) !important;
+        width: 100% !important;
+        min-height: 40px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: rgba(255, 255, 255, 0.80) !important;
         background: transparent !important;
         border-radius: 10px !important;
+        padding: 6px 0 !important;
       }
 
       .mobile-bottom-nav .mob-nav-btn.active {
@@ -814,24 +849,159 @@
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
       }
 
-      /* Area Konten Scroll di Dalam Ruang Antara Header & Footer Terkunci */
-      .admin-shell {
-        height: 100dvh;
-        height: 100vh;
-        overflow: hidden;
-      }
-
-      .admin-main {
-        height: 100%;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: calc(62px + env(safe-area-inset-top)) 10px calc(68px + env(safe-area-inset-bottom)) !important;
-        box-sizing: border-box;
-      }
-
-      .dash-row-1 {
+      /* ====================================================================
+         GRID DASHBOARD MOBILE:
+         - Baris 1: Panel Waktu Realtime & Countdown (100%)
+         - Baris 2: Panel Grafik Pie (70%) + Panel 4 Statistik (30%) dalam 1 Baris
+         - Baris 3: Log Realtime Siswa (100%)
+         ==================================================================== */
+      #tab-dashboard:not(.hidden) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 3fr) !important;
         gap: 8px !important;
-        margin-bottom: 8px !important;
+        align-items: stretch !important;
+      }
+
+      #tab-dashboard .dash-row-1 {
+        display: contents !important;
+      }
+
+      /* Baris 1: Kartu Waktu Realtime + Jadwal + Countdown */
+      #tab-dashboard .dash-row-1 > .dash-panel-card:nth-child(1) {
+        grid-column: 1 / -1 !important;
+        margin-bottom: 0 !important;
+      }
+
+      /* Baris 2 Kiri (70%): Kartu Grafik Pie 3D */
+      #tab-dashboard .dash-row-1 > .dash-panel-card:nth-child(2) {
+        grid-column: 1 / 2 !important;
+        margin-bottom: 0 !important;
+        padding: 9px 9px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        min-width: 0 !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      #tab-dashboard .dash-row-1 > .dash-panel-card:nth-child(2) .card-title {
+        font-size: 0.78rem !important;
+        line-height: 1.2 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      #tab-dashboard #btn-refresh-dashboard {
+        padding: 4px 7px !important;
+        font-size: 0.68rem !important;
+        min-height: 26px !important;
+        flex-shrink: 0 !important;
+      }
+
+      #tab-dashboard #btn-refresh-dashboard svg {
+        width: 12px !important;
+        height: 12px !important;
+      }
+
+      .pie3d-legend-grid,
+      .mobile-hide-sub {
+        display: none !important;
+      }
+
+      .pie3d-stage {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 2px 0 !important;
+        min-height: 0 !important;
+        width: 100% !important;
+      }
+
+      .pie3d-canvas-wrap {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+
+      #pie3d-canvas {
+        width: 100% !important;
+        max-width: 205px !important;
+        height: auto !important;
+        display: block !important;
+        margin: 0 auto !important;
+      }
+
+      /* Baris 2 Kanan (30%): Panel 4 Statistik Tersusun Vertikal Sejajar Tinggi Pie 3D */
+      #tab-dashboard .dash-stats-4 {
+        grid-column: 2 / 3 !important;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+        margin-bottom: 0 !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      #tab-dashboard .dash-stat-box {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        padding: 4px 6px !important;
+        gap: 5px !important;
+        border-radius: 9px !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      #tab-dashboard .dash-stat-icon {
+        width: 22px !important;
+        height: 22px !important;
+        border-radius: 6px !important;
+        flex-shrink: 0 !important;
+      }
+
+      #tab-dashboard .dash-stat-icon svg {
+        width: 13px !important;
+        height: 13px !important;
+      }
+
+      #tab-dashboard .dash-stat-meta {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        width: auto !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+      }
+
+      #tab-dashboard .dash-stat-label {
+        font-size: 0.56rem !important;
+        font-weight: 700 !important;
+        line-height: 1.12 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+
+      #tab-dashboard .dash-stat-value {
+        font-size: 0.90rem !important;
+        font-weight: 800 !important;
+        line-height: 1.15 !important;
+      }
+
+      /* Baris 3: Log Realtime Siswa (Full Width) */
+      #tab-dashboard > .card {
+        grid-column: 1 / -1 !important;
+        margin-bottom: 0 !important;
       }
 
       .dash-panel-card {
@@ -852,7 +1022,6 @@
         display: contents !important;
       }
 
-      /* Tanggal Realtime Setema (Warna & Tinggi) dengan Jadwal Buka & Tutup */
       .realtime-hero-box,
       .schedule-mini-box {
         background: var(--surface, #ffffff) !important;
@@ -977,70 +1146,6 @@
         white-space: nowrap;
       }
 
-      /* Sembunyikan Keterangan Sudah Cek Lulus & Belum Cek Lulus pada Grafik di Mobile */
-      .pie3d-legend-grid,
-      .mobile-hide-sub {
-        display: none !important;
-      }
-
-      .pie3d-stage {
-        padding: 2px 0 !important;
-        min-height: auto !important;
-      }
-
-      #pie3d-canvas {
-        max-width: 225px !important;
-        height: auto !important;
-      }
-
-      /* 4 Panel Jumlah Siswa, Lulus, Tidak Lulus, Rombel -> 1 Baris & Tinggi Ringkas */
-      .dash-stats-4 {
-        display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 6px !important;
-        margin-bottom: 8px !important;
-      }
-
-      .dash-stat-box {
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        padding: 7px 4px !important;
-        gap: 3px !important;
-        border-radius: 10px !important;
-        min-height: auto !important;
-      }
-
-      .dash-stat-icon {
-        width: 24px !important;
-        height: 24px !important;
-        border-radius: 7px !important;
-      }
-
-      .dash-stat-icon svg {
-        width: 14px !important;
-        height: 14px !important;
-      }
-
-      .dash-stat-meta {
-        width: 100%;
-        min-width: 0;
-      }
-
-      .dash-stat-label {
-        font-size: 0.61rem !important;
-        line-height: 1.15 !important;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .dash-stat-value {
-        font-size: 1.02rem !important;
-        line-height: 1.15 !important;
-      }
-
       /* Kurangi Padding Vertikal Card, Form & Tabel di Mobile */
       .card {
         padding: 10px 10px !important;
@@ -1067,6 +1172,56 @@
         font-size: 0.76rem !important;
       }
     }
+
+    /* ==========================================================================
+       POPUP JENDELA GANTI KODE AKSES SEKOLAH (MOBILE)
+       ========================================================================== */
+    .modal-backdrop.is-visible {
+      display: flex !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
+    .mob-code-current-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(29, 120, 116, 0.08);
+      border: 1.25px solid var(--subpanel-border);
+      margin-bottom: 12px;
+    }
+
+    .mob-code-current-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--sidebar-code-color);
+    }
+
+    .mob-code-input-field {
+      width: 100%;
+      min-height: 46px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border-radius: 11px;
+      border: 1.5px solid var(--panel-border-strong);
+      background: var(--surface, #ffffff);
+      color: var(--text, #0f172a);
+      box-sizing: border-box;
+    }
+
+    html[data-theme="dark"] .mob-code-input-field {
+      background: var(--surface, #162236);
+      color: var(--text, #f1f5f9);
+    }
   </style>
 </head>
 <body>
@@ -1088,8 +1243,8 @@
         </div>
       </div>
       <div class="mob-header-actions">
-        <button type="button" id="btn-mob-dev-info" class="mob-icon-btn" title="Info Tahun Ajaran &amp; Developer" aria-label="Info Tahun Ajaran dan Developer">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <button type="button" id="btn-mob-access-code" class="mob-icon-btn" title="Ganti Kode Akses Sekolah" aria-label="Ganti Kode Akses Sekolah">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
         </button>
         <button type="button" id="btn-mob-theme" class="mob-icon-btn" title="Ganti Tema Terang / Gelap" aria-label="Ganti Tema">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -1237,7 +1392,8 @@
            1. MENU DASHBOARD (DEFAULT AKTIF)
            ================================================================== -->
       <section id="tab-dashboard" class="admin-tab-panel">
-        <!-- Panel 1: Baris Pertama — 2 Kolom Sama Lebar (1 : 1) -->
+        <!-- Panel 1: Baris Pertama — 2 Kolom Sama Lebar (1 : 1) di Desktop,
+             dan terbagi menjadi Baris 1 (Waktu/Countdown) + Baris 2 Kiri 70% (Pie 3D) di Mobile -->
         <div class="dash-row-1">
           <!-- Kolom 1: Tanggal & Waktu Sekarang, Buka/Tutup Pengumuman, Countdown -->
           <div class="dash-panel-card">
@@ -1294,11 +1450,14 @@
             </div>
           </div>
 
-          <!-- Kolom 2: Grafik Pie 3D Realtime Siswa Sudah Cek Kelulusan -->
+          <!-- Kolom 2 (70% di Mobile): Grafik Pie 3D Realtime Siswa Sudah Cek Kelulusan -->
           <div class="dash-panel-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;">
-              <div>
-                <h2 class="card-title" style="margin:0;">Statistik Cek Kelulusan (Pie 3D)</h2>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;min-width:0;">
+              <div style="min-width:0;">
+                <h2 class="card-title" style="margin:0;">
+                  <span class="lbl-desktop">Statistik Cek Kelulusan (Pie 3D)</span>
+                  <span class="lbl-mobile">Cek Kelulusan (Pie 3D)</span>
+                </h2>
                 <p class="card-sub mobile-hide-sub" style="margin:2px 0 0;">Siswa yang berhasil login otomatis tercatat timestamp pengecekan.</p>
               </div>
               <button type="button" id="btn-refresh-dashboard" class="btn btn-outline btn-xs" title="Muat ulang data realtime">
@@ -1336,7 +1495,8 @@
           </div>
         </div>
 
-        <!-- Panel 2: Baris Kedua — Total Siswa, Jumlah Lulus, Jumlah Tidak Lulus, Jumlah Rombel -->
+        <!-- Panel 2 (30% di Mobile, sejajar 1 baris dengan Grafik Pie):
+             Total Siswa, Jumlah Lulus, Jumlah Tidak Lulus, Jumlah Rombel -->
         <div class="dash-stats-4">
           <div class="dash-stat-box">
             <div class="dash-stat-icon blue" aria-hidden="true">
@@ -1855,7 +2015,41 @@
   </div>
 
   <!-- ======================================================================
-       MODAL INFO TAHUN AJARAN & HUBUNGI DEVELOPER
+       MODAL GANTI KODE AKSES SEKOLAH (KHUSUS POPUP MOBILE)
+       ====================================================================== -->
+  <div id="mob-access-code-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mob-code-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <h2 id="mob-code-modal-title" class="card-title" style="margin:0;">Kode Akses Sekolah</h2>
+        <button type="button" id="btn-x-mob-code" class="btn btn-outline btn-xs" aria-label="Tutup jendela">✕</button>
+      </div>
+
+      <div class="mob-code-current-box">
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;color:var(--muted);">Kode Aktif Saat Ini</div>
+          <div id="mob-modal-current-code" class="mob-code-current-val">------</div>
+        </div>
+        <button type="button" id="btn-mob-copy-code" class="btn btn-outline btn-xs">Salin Kode</button>
+      </div>
+
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" for="mob-input-new-code">Masukkan Kode Akses Baru (6 Karakter)</label>
+        <input id="mob-input-new-code" class="mob-code-input-field" type="text" maxlength="6" placeholder="ABCDEF" autocomplete="off" autocapitalize="characters">
+        <p class="form-hint" style="margin-top:4px;">Gunakan kombinasi 6 huruf kapital atau angka untuk akses login siswa.</p>
+      </div>
+
+      <div id="mob-code-cooldown-note" class="alert alert-info hidden" style="margin-bottom:10px;font-size:0.8rem;"></div>
+      <div id="mob-code-feedback" class="hidden" style="margin-bottom:10px;font-size:0.82rem;font-weight:700;"></div>
+
+      <div class="btn-row" style="justify-content:flex-end;margin-top:12px;">
+        <button type="button" id="btn-cancel-mob-code" class="btn btn-outline btn-sm">Batal</button>
+        <button type="button" id="btn-save-mob-code" class="btn btn-primary btn-sm">Simpan Kode Akses</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL INFO TAHUN AJARAN & HUBUNGI DEVELOPER (DESKTOP)
        ====================================================================== -->
   <div id="dev-info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dev-modal-title">
     <div class="modal-card">
@@ -1942,7 +2136,38 @@
   <script src="js/image-compress.js"></script>
   <script src="js/admin-dashboard.js"></script>
   <script>
-    /* Format singkat tanggal realtime pada tampilan Mobile (Dddd, DD Mmm YYY) */
+    /* 1. Sinkronisasi Tinggi Viewport Nyata Mobile:
+          - Penuh 100% sampai bawah bila perangkat tanpa tombol navigasi bawah
+          - Otomatis menyesuaikan area bersih di atas tombol navigasi bila HP memakai 3-button bar */
+    (function () {
+      function syncAppViewportHeight() {
+        const innerH = window.innerHeight || document.documentElement.clientHeight;
+        let targetH = innerH;
+
+        if (window.visualViewport) {
+          const vvScale = window.visualViewport.scale || 1;
+          const vvH = Math.round(window.visualViewport.height);
+          const activeTag = (document.activeElement && document.activeElement.tagName) || '';
+          const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+
+          // Hanya gunakan visualViewport jika tidak sedang zoom dan selisihnya wajar (bukan bug viewport)
+          if (Math.abs(vvScale - 1) < 0.02 && (isTyping || Math.abs(innerH - vvH) <= 96)) {
+            targetH = Math.min(innerH, vvH);
+          }
+        }
+
+        document.documentElement.style.setProperty('--app-vh', targetH + 'px');
+      }
+
+      syncAppViewportHeight();
+      window.addEventListener('resize', syncAppViewportHeight);
+      window.addEventListener('orientationchange', syncAppViewportHeight);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncAppViewportHeight);
+      }
+    })();
+
+    /* 2. Format Singkat Tanggal Realtime pada Tampilan Mobile (Dddd, DD Mmm YYY) */
     (function () {
       const dateEl = document.getElementById('dash-now-date');
       if (!dateEl) return;
@@ -2012,6 +2237,164 @@
       const observer = new MutationObserver(applyDateFormat);
       observer.observe(dateEl, { childList: true, characterData: true, subtree: true });
       window.addEventListener('resize', applyDateFormat);
+    })();
+
+    /* 3. Pengendali Jendela Popup Ganti Kode Akses Sekolah di Mobile */
+    (function () {
+      const btnOpen = document.getElementById('btn-mob-access-code');
+      const modal = document.getElementById('mob-access-code-modal');
+      const btnCloseX = document.getElementById('btn-x-mob-code');
+      const btnCancel = document.getElementById('btn-cancel-mob-code');
+      const btnCopy = document.getElementById('btn-mob-copy-code');
+      const btnSave = document.getElementById('btn-save-mob-code');
+      const mobInput = document.getElementById('mob-input-new-code');
+      const currentCodeEl = document.getElementById('mob-modal-current-code');
+      const cooldownNoteEl = document.getElementById('mob-code-cooldown-note');
+      const feedbackEl = document.getElementById('mob-code-feedback');
+
+      const deskDisplay = document.getElementById('sidebar-code-display');
+      const deskEditBtn = document.getElementById('btn-edit-code');
+      const deskEditForm = document.getElementById('sidebar-code-edit-form');
+      const deskInput = document.getElementById('input-new-code');
+      const deskSaveBtn = document.getElementById('btn-save-code');
+      const deskCancelBtn = document.getElementById('btn-cancel-code');
+      const deskCopyBtn = document.getElementById('btn-copy-code');
+      const deskCooldown = document.getElementById('sidebar-code-cooldown');
+
+      if (!btnOpen || !modal) return;
+
+      function getCurrentCode() {
+        const txt = (deskDisplay && deskDisplay.textContent || '').trim();
+        if (txt && txt !== '------') return txt;
+        const badgeTxt = (document.getElementById('mob-ta-badge')?.textContent || '');
+        const match = badgeTxt.match(/Kode\s+([A-Z0-9]{6})/i);
+        return match ? match[1].toUpperCase() : '------';
+      }
+
+      function syncModalState() {
+        if (currentCodeEl) currentCodeEl.textContent = getCurrentCode();
+        if (cooldownNoteEl && deskCooldown) {
+          const cdText = deskCooldown.textContent.trim();
+          if (!deskCooldown.classList.contains('hidden') && cdText) {
+            cooldownNoteEl.textContent = cdText;
+            cooldownNoteEl.classList.remove('hidden');
+          } else {
+            cooldownNoteEl.classList.add('hidden');
+          }
+        }
+      }
+
+      function setFeedback(msg, isError) {
+        if (!feedbackEl) return;
+        if (!msg) {
+          feedbackEl.classList.add('hidden');
+          feedbackEl.textContent = '';
+          return;
+        }
+        feedbackEl.textContent = msg;
+        feedbackEl.style.color = isError ? '#dc2626' : '#0f766e';
+        feedbackEl.classList.remove('hidden');
+      }
+
+      function openCodeModal() {
+        syncModalState();
+        setFeedback('');
+        if (mobInput) {
+          mobInput.value = '';
+        }
+        modal.classList.add('open', 'is-visible');
+        setTimeout(() => {
+          if (mobInput) mobInput.focus();
+        }, 60);
+      }
+
+      function closeCodeModal() {
+        modal.classList.remove('open', 'is-visible');
+        if (deskCancelBtn && deskEditForm && !deskEditForm.classList.contains('hidden')) {
+          deskCancelBtn.click();
+        }
+      }
+
+      btnOpen.addEventListener('click', openCodeModal);
+      if (btnCloseX) btnCloseX.addEventListener('click', closeCodeModal);
+      if (btnCancel) btnCancel.addEventListener('click', closeCodeModal);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeCodeModal();
+      });
+
+      if (mobInput) {
+        mobInput.addEventListener('input', function () {
+          this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        });
+      }
+
+      if (btnCopy) {
+        btnCopy.addEventListener('click', function () {
+          const code = getCurrentCode();
+          if (!code || code === '------') return;
+          if (deskCopyBtn) {
+            deskCopyBtn.click();
+          } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(code).catch(() => {});
+          }
+          const orig = btnCopy.textContent;
+          btnCopy.textContent = 'Tersalin!';
+          setTimeout(() => {
+            btnCopy.textContent = orig;
+          }, 1400);
+        });
+      }
+
+      if (btnSave) {
+        btnSave.addEventListener('click', function () {
+          const newCode = (mobInput ? mobInput.value : '').trim().toUpperCase();
+          if (!/^[A-Z0-9]{6}$/.test(newCode)) {
+            setFeedback('Kode akses harus terdiri dari 6 karakter huruf atau angka.', true);
+            return;
+          }
+          if (newCode === getCurrentCode()) {
+            setFeedback('Kode akses baru tidak boleh sama dengan kode saat ini.', true);
+            return;
+          }
+          if (deskEditBtn && deskEditBtn.disabled) {
+            syncModalState();
+            setFeedback('Perubahan kode akses sedang dalam masa jeda.', true);
+            return;
+          }
+
+          setFeedback('Menyimpan kode akses baru...', false);
+
+          if (deskEditBtn && deskEditForm && deskEditForm.classList.contains('hidden')) {
+            deskEditBtn.click();
+          }
+          if (deskInput) {
+            deskInput.value = newCode;
+            deskInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          if (deskSaveBtn) {
+            deskSaveBtn.click();
+          }
+
+          let checks = 0;
+          const poll = setInterval(() => {
+            checks += 1;
+            syncModalState();
+            if (getCurrentCode() === newCode) {
+              clearInterval(poll);
+              setFeedback('Kode akses sekolah berhasil diperbarui!', false);
+              setTimeout(closeCodeModal, 850);
+            } else if (checks >= 25) {
+              clearInterval(poll);
+              syncModalState();
+            }
+          }, 150);
+        });
+      }
+
+      if (deskDisplay) {
+        const obs = new MutationObserver(syncModalState);
+        obs.observe(deskDisplay, { childList: true, characterData: true, subtree: true });
+      }
     })();
   </script>
 </body>
