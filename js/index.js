@@ -1,20 +1,21 @@
 /* ==========================================================================
    Portal Login Terpadu (Siswa, Admin Sekolah, Developer) — js/index.js
-   - Sinkron penuh dengan struktur elemen index.html
+   - Sinkron penuh dengan struktur elemen index.html & js/net-queue.js
+   - Anti-lonjakan trafik di detik yang sama tanpa menampilkan error teknis / 404:
+     * Progress bar menyatu langsung di tombol "Cek Kode Sekolah" dengan durasi
+       dinamis mengikuti antrean & otomatis mengulang putaran jika belum masuk
+     * Progress bar interaktif di form Login Siswa (NIS/NISN & Password) dengan
+       animasi tahapan berjalan & loop putaran otomatis jika server sedang padat
    - Mendukung parameter URL ?kode=KODESEKOLAH
    - Countdown tersinkronisasi waktu server + antrean otomatis anti-lonjakan
-   - Login Siswa:
-     * Username: dapat menggunakan NIS, atau NISN apabila kolom NISN terisi
-     * Password: wajib cocok dengan kolom password siswa (fallback token_akses)
-     * Menyimpan sesi aktif siswa (pk_active_session_v1) & hasil (pk_student_result_v1)
-   - Login Admin Sekolah: menggunakan Token Admin Sekolah 4 digit
-   - Login Developer: terbuka melalui 5x tap ikon jam pada header waktu
    ========================================================================== */
 (function () {
   "use strict";
 
   const SESSION_KEY = "pk_active_session_v1";
   const STUDENT_RESULT_KEY = "pk_student_result_v1";
+  const SCHOOL_CACHE_KEY = "pk_school_meta_cache_v1";
+  const SCHOOL_CACHE_TTL_MS = 3 * 60 * 1000;
   const ZONES = ["WIB", "WITA", "WIT"];
   const ZONE_OFFSETS = { WIB: 7, WITA: 8, WIT: 9 };
   const SHORT_MONTHS = [
@@ -29,9 +30,15 @@
   let countdownTimer = null;
   let queueTimer = null;
   let activeSchoolInfo = null;
+  let isCheckingSchool = false;
+  let isLoggingInStudent = false;
 
   function $(id) {
     return document.getElementById(id);
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
   }
 
   function getSupabase() {
@@ -54,11 +61,134 @@
     return sbClient;
   }
 
-  function runQueued(fn) {
+  function runQueued(fn, options) {
+    if (window.NetQueue && typeof window.NetQueue.enqueue === "function") {
+      return window.NetQueue.enqueue(fn, options);
+    }
     if (window.NetQueue && typeof window.NetQueue.run === "function") {
       return window.NetQueue.run(fn);
     }
     return fn();
+  }
+
+  function isTransientError(errOrRes) {
+    if (window.NetQueue && typeof window.NetQueue.isTransientTrafficError === "function") {
+      return window.NetQueue.isTransientTrafficError(errOrRes);
+    }
+    if (!errOrRes) return false;
+    const status = Number(errOrRes.status || errOrRes.code || 0);
+    if ([408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 524].includes(status)) {
+      return true;
+    }
+    const msg = String(errOrRes.message || errOrRes.details || errOrRes.code || "").toLowerCase();
+    return (
+      msg.includes("429") ||
+      msg.includes("timeout") ||
+      msg.includes("failed to fetch") ||
+      msg.includes("network") ||
+      msg.includes("abort") ||
+      msg.includes("502") ||
+      msg.includes("503") ||
+      msg.includes("504")
+    );
+  }
+
+  function getWaveDuration(channel, wave) {
+    if (window.NetQueue && typeof window.NetQueue.getWaveDurationMs === "function") {
+      return window.NetQueue.getWaveDurationMs(channel, wave);
+    }
+    const w = Math.max(1, Number(wave) || 1);
+    return Math.min(12000, 1400 * w + Math.floor(Math.random() * 800));
+  }
+
+  /* ---------- Cache Metadata Sekolah (Meredam Lonjakan Refresh Serentak) ---------- */
+  function readCachedSchoolInfo(code) {
+    try {
+      const raw =
+        sessionStorage.getItem(SCHOOL_CACHE_KEY) || localStorage.getItem(SCHOOL_CACHE_KEY);
+      if (!raw) return null;
+      const map = JSON.parse(raw);
+      const entry = map && map[code];
+      if (!entry || !entry.info) return null;
+      if (Date.now() - Number(entry.savedAt || 0) > SCHOOL_CACHE_TTL_MS) return null;
+      return entry.info;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeCachedSchoolInfo(code, info) {
+    if (!code || !info) return;
+    try {
+      const raw =
+        sessionStorage.getItem(SCHOOL_CACHE_KEY) || localStorage.getItem(SCHOOL_CACHE_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      map[code] = { savedAt: Date.now(), info };
+      const serialized = JSON.stringify(map);
+      sessionStorage.setItem(SCHOOL_CACHE_KEY, serialized);
+      localStorage.setItem(SCHOOL_CACHE_KEY, serialized);
+    } catch (_) {}
+  }
+
+  /* ---------- Animator Progress Bar Gelombang (Smooth 60fps + Auto-Loop) ---------- */
+  function createWaveProgressController(onTick) {
+    let rafId = null;
+    let active = false;
+    let startTs = 0;
+    let durationMs = 1500;
+    let wave = 1;
+    let currentPct = 0;
+
+    function stopRaf() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function step(now) {
+      if (!active) return;
+      const elapsed = now - startTs;
+      const ratio = Math.min(1, elapsed / Math.max(450, durationMs));
+      const eased = 1 - Math.pow(1 - ratio, 2.15);
+      currentPct = Math.min(94, Math.max(currentPct, Math.round(eased * 94)));
+      if (typeof onTick === "function") {
+        onTick({ pct: currentPct, wave, elapsed, durationMs, done: false });
+      }
+      if (ratio < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    }
+
+    return {
+      startWave(nextWave, nextDurationMs) {
+        stopRaf();
+        active = true;
+        wave = Math.max(1, Number(nextWave) || 1);
+        durationMs = Math.max(600, Number(nextDurationMs) || 1500);
+        currentPct = 4;
+        startTs = performance.now();
+        if (typeof onTick === "function") {
+          onTick({ pct: currentPct, wave, elapsed: 0, durationMs, done: false });
+        }
+        rafId = requestAnimationFrame(step);
+      },
+      async finishWave(pauseMs) {
+        stopRaf();
+        currentPct = 100;
+        if (typeof onTick === "function") {
+          onTick({ pct: 100, wave, elapsed: durationMs, durationMs, done: true });
+        }
+        if (pauseMs && pauseMs > 0) {
+          await sleep(pauseMs);
+        }
+      },
+      stop() {
+        active = false;
+        stopRaf();
+        currentPct = 0;
+      }
+    };
   }
 
   function getActiveViewId() {
@@ -197,8 +327,218 @@
     clockTimer = setInterval(renderClock, 1000);
   }
 
-  /* ---------- Cek Kode Akses Sekolah ---------- */
+  /* ---------- Helper UI Progress Bar Tombol Cek Kode Sekolah ---------- */
+  function setCheckCodeButtonProgress(isLoading, pct, wave) {
+    const btnCek = $("btn-cek-kode");
+    const fillEl = $("btn-cek-progress-fill");
+    const spinEl = $("btn-cek-spinner");
+    const labelEl = $("btn-cek-label");
+    const pctEl = $("btn-cek-pct");
+    const resetBtn = $("btn-reset-kode");
+
+    if (!btnCek) return;
+
+    if (!isLoading) {
+      btnCek.disabled = false;
+      btnCek.classList.remove("is-queue-loading");
+      if (fillEl) fillEl.style.width = "0%";
+      if (spinEl) spinEl.classList.add("hidden");
+      if (pctEl) {
+        pctEl.classList.add("hidden");
+        pctEl.textContent = "0%";
+      }
+      if (labelEl) labelEl.textContent = "Cek Kode Sekolah →";
+      if (resetBtn) resetBtn.disabled = false;
+      return;
+    }
+
+    const safePct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    const safeWave = Math.max(1, Number(wave) || 1);
+
+    btnCek.disabled = true;
+    btnCek.classList.add("is-queue-loading");
+    if (resetBtn) resetBtn.disabled = true;
+    if (fillEl) fillEl.style.width = `${safePct}%`;
+    if (spinEl) spinEl.classList.remove("hidden");
+    if (pctEl) {
+      pctEl.classList.remove("hidden");
+      pctEl.textContent = `${safePct}%`;
+    }
+
+    if (labelEl) {
+      if (safeWave === 1) {
+        labelEl.textContent = safePct < 55 ? "Mengantre Akses..." : "Memeriksa Kode...";
+      } else {
+        labelEl.textContent = `Antrean Putaran #${safeWave}...`;
+      }
+    }
+  }
+
+  /* ---------- Cek Kode Akses Sekolah (Progress Bar Menyatu Tombol + Auto-Loop) ---------- */
+  async function fetchSchoolInfoOnce(sb, code) {
+    const rpcRes = await runQueued(
+      () => sb.rpc("get_info_sekolah", { p_kode_akses: code }),
+      { timeoutMs: 8000 }
+    );
+
+    if (rpcRes.error) {
+      if (isTransientError(rpcRes.error)) {
+        return { status: "retry" };
+      }
+    } else if (rpcRes.data) {
+      const payload = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+      if (
+        payload &&
+        payload.ok !== false &&
+        (payload.school_id || payload.id || payload.nama_sekolah || payload.name)
+      ) {
+        if (payload.server_time) {
+          const st = new Date(payload.server_time).getTime();
+          if (!Number.isNaN(st)) serverOffsetMs = st - Date.now();
+        }
+        const aset = payload.aset_grafis || {};
+        return {
+          status: "found",
+          info: {
+            school_id: payload.school_id || payload.id,
+            nama_sekolah: payload.nama_sekolah || payload.name,
+            jenjang: payload.jenjang || payload.tingkat || "SEKOLAH",
+            kode_akses: code,
+            alamat: payload.alamat || "",
+            npsn: payload.npsn || "-",
+            admin_token: payload.admin_token || null,
+            logo_sekolah: payload.logo_sekolah || aset.logo_sekolah || "",
+            tahun_ajaran_id: payload.tahun_ajaran_id || payload.academic_year_id || null,
+            tahun_ajaran: payload.tahun_ajaran || payload.academic_year || "2026/2027",
+            waktu_buka: payload.waktu_buka || null,
+            waktu_tutup: payload.waktu_tutup || null,
+            zona_waktu: payload.zona_waktu || "WIB"
+          }
+        };
+      }
+      if (payload && payload.ok === false) {
+        return {
+          status: "invalid",
+          message: payload.message || "Kode akses sekolah tidak ditemukan atau tidak aktif."
+        };
+      }
+    }
+
+    const resS = await runQueued(
+      () => sb.from("schools").select("*").ilike("access_code", code).maybeSingle(),
+      { timeoutMs: 8000 }
+    );
+
+    if (resS.error) {
+      if (isTransientError(resS.error)) {
+        return { status: "retry" };
+      }
+      return { status: "not_found" };
+    }
+
+    if (!resS.data) {
+      return { status: "not_found" };
+    }
+
+    if (resS.data.is_active === false) {
+      return { status: "invalid", message: "Akun sekolah sedang dinonaktifkan." };
+    }
+
+    const resTa = await runQueued(
+      () =>
+        sb
+          .from("academic_years")
+          .select("*")
+          .eq("school_id", resS.data.id)
+          .eq("is_active", true)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      { timeoutMs: 8000 }
+    );
+
+    if (resTa.error && isTransientError(resTa.error)) {
+      return { status: "retry" };
+    }
+
+    let setRow = null;
+    if (resTa.data?.id) {
+      const resSet = await runQueued(
+        () =>
+          sb
+            .from("announcement_settings")
+            .select("*")
+            .eq("school_id", resS.data.id)
+            .eq("academic_year_id", resTa.data.id)
+            .maybeSingle(),
+        { timeoutMs: 8000 }
+      );
+      if (resSet.error && isTransientError(resSet.error)) {
+        return { status: "retry" };
+      }
+      setRow = resSet.data;
+    }
+
+    const aset = setRow?.aset_grafis || {};
+    return {
+      status: "found",
+      info: {
+        school_id: resS.data.id,
+        nama_sekolah: resS.data.name,
+        jenjang: resS.data.tingkat || "SEKOLAH",
+        kode_akses: code,
+        alamat: resS.data.alamat || "",
+        npsn: resS.data.npsn || "-",
+        admin_token: resS.data.admin_token || setRow?.admin_token || null,
+        logo_sekolah: aset.logo_sekolah || resS.data.logo_url || "",
+        tahun_ajaran_id: resTa.data?.id || null,
+        tahun_ajaran: resTa.data?.name || resS.data.tahun_pelajaran || "2026/2027",
+        waktu_buka: setRow?.waktu_buka || null,
+        waktu_tutup: setRow?.waktu_tutup || null,
+        zona_waktu: setRow?.zona_waktu || "WIB"
+      }
+    };
+  }
+
+  function lookupLocalSchoolFallback(code) {
+    if (!window.AppConfig || typeof window.AppConfig.loadDB !== "function") return null;
+    const db = window.AppConfig.loadDB();
+    const s = (db.schools || db.sekolah || []).find(
+      (x) => String(x.kode_akses || x.access_code || "").toUpperCase() === code
+    );
+    if (!s) return null;
+
+    const taList = db.academic_years || db.tahun_ajaran || [];
+    const ta =
+      taList.find((y) => (y.school_id || y.sekolah_id) === s.id && y.is_active) || {
+        id: "ta-local",
+        name: "2026/2027",
+        nama: "2026/2027"
+      };
+    const st =
+      typeof window.AppConfig.getPengaturan === "function"
+        ? window.AppConfig.getPengaturan(db, s.id, ta.id)
+        : null;
+    return {
+      school_id: s.id,
+      nama_sekolah: s.nama_sekolah || s.name,
+      jenjang: s.jenjang || s.tingkat || "SEKOLAH",
+      kode_akses: code,
+      alamat: s.alamat || "",
+      npsn: s.npsn || "-",
+      admin_token: s.admin_token || st?.admin_token || null,
+      logo_sekolah: st?.aset_grafis?.logo_sekolah || "",
+      tahun_ajaran_id: ta.id,
+      tahun_ajaran: ta.name || ta.nama || "2026/2027",
+      waktu_buka: st?.waktu_buka || null,
+      waktu_tutup: st?.waktu_tutup || null,
+      zona_waktu: st?.zona_waktu || "WIB"
+    };
+  }
+
   async function lookupSchoolByCode(rawCode) {
+    if (isCheckingSchool) return;
+
     const code = String(rawCode || "")
       .trim()
       .toUpperCase()
@@ -210,187 +550,121 @@
     }
 
     hideAlert("alert-kode");
-    const btnCek = $("btn-cek-kode");
-    const defaultBtnText = btnCek ? btnCek.textContent : "Cek Kode Sekolah →";
-    if (btnCek) {
-      btnCek.disabled = true;
-      btnCek.textContent = "Memeriksa...";
-    }
+    isCheckingSchool = true;
+
+    const progressCtrl = createWaveProgressController(({ pct, wave }) => {
+      setCheckCodeButtonProgress(true, pct, wave);
+    });
 
     try {
       const sb = getSupabase();
-      let info = null;
+      let resolvedInfo = null;
 
-      if (sb) {
-        // 1. Prioritas: RPC get_info_sekolah(p_kode_akses)
-        const rpcRes = await runQueued(() => sb.rpc("get_info_sekolah", { p_kode_akses: code }));
-        if (!rpcRes.error && rpcRes.data) {
-          const payload = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
-          if (
-            payload &&
-            payload.ok !== false &&
-            (payload.school_id || payload.id || payload.nama_sekolah || payload.name)
-          ) {
-            if (payload.server_time) {
-              const st = new Date(payload.server_time).getTime();
-              if (!Number.isNaN(st)) serverOffsetMs = st - Date.now();
+      const cachedInfo = readCachedSchoolInfo(code);
+      if (cachedInfo) {
+        const fastDur = getWaveDuration("cached_fast", 1);
+        progressCtrl.startWave(1, fastDur);
+        await sleep(Math.min(720, fastDur));
+        await progressCtrl.finishWave(160);
+        resolvedInfo = cachedInfo;
+      } else if (sb) {
+        let wave = 1;
+        while (!resolvedInfo) {
+          const waveDuration = getWaveDuration("school", wave);
+          progressCtrl.startWave(wave, waveDuration);
+
+          const minVisualGate = sleep(Math.min(waveDuration, wave === 1 ? 820 : 1250));
+          let attemptOutcome = { status: "retry" };
+
+          try {
+            const [res] = await Promise.all([
+              fetchSchoolInfoOnce(sb, code),
+              minVisualGate
+            ]);
+            attemptOutcome = res;
+          } catch (err) {
+            await minVisualGate;
+            if (isTransientError(err)) {
+              if (window.NetQueue?.reportCongestion) window.NetQueue.reportCongestion(1);
             }
-            const aset = payload.aset_grafis || {};
-            info = {
-              school_id: payload.school_id || payload.id,
-              nama_sekolah: payload.nama_sekolah || payload.name,
-              jenjang: payload.jenjang || payload.tingkat || "SEKOLAH",
-              kode_akses: code,
-              alamat: payload.alamat || "",
-              npsn: payload.npsn || "-",
-              admin_token: payload.admin_token || null,
-              logo_sekolah: payload.logo_sekolah || aset.logo_sekolah || "",
-              tahun_ajaran_id: payload.tahun_ajaran_id || payload.academic_year_id || null,
-              tahun_ajaran: payload.tahun_ajaran || payload.academic_year || "2026/2027",
-              waktu_buka: payload.waktu_buka || null,
-              waktu_tutup: payload.waktu_tutup || null,
-              zona_waktu: payload.zona_waktu || "WIB"
-            };
-          } else if (payload && payload.ok === false) {
+            attemptOutcome = { status: "retry" };
+          }
+
+          if (attemptOutcome.status === "found" && attemptOutcome.info) {
+            await progressCtrl.finishWave(180);
+            resolvedInfo = attemptOutcome.info;
+            writeCachedSchoolInfo(code, resolvedInfo);
+            break;
+          }
+
+          if (attemptOutcome.status === "invalid") {
+            progressCtrl.stop();
+            showAlert(attemptOutcome.message, "error", "alert-kode");
+            return;
+          }
+
+          if (attemptOutcome.status === "not_found") {
+            const localInfo = lookupLocalSchoolFallback(code);
+            if (localInfo) {
+              await progressCtrl.finishWave(180);
+              resolvedInfo = localInfo;
+              break;
+            }
+            progressCtrl.stop();
             showAlert(
-              payload.message || "Kode akses sekolah tidak ditemukan atau tidak aktif.",
+              "Kode akses sekolah tidak ditemukan. Periksa kembali 6 karakter kode sekolah Anda.",
               "error",
               "alert-kode"
             );
             return;
           }
-        }
 
-        // 2. Fallback query tabel schools jika RPC belum terpasang
-        if (!info) {
-          const resS = await runQueued(() =>
-            sb.from("schools").select("*").ilike("access_code", code).maybeSingle()
+          // Belum masuk karena trafik padat/limit: tuntaskan gelombang lalu kembali ke progress bar lagi
+          await progressCtrl.finishWave(240);
+          wave += 1;
+        }
+      } else {
+        progressCtrl.startWave(1, 650);
+        await sleep(520);
+        const localInfo = lookupLocalSchoolFallback(code);
+        if (!localInfo) {
+          progressCtrl.stop();
+          showAlert(
+            "Kode akses sekolah tidak ditemukan. Periksa kembali 6 karakter kode sekolah Anda.",
+            "error",
+            "alert-kode"
           );
-          if (resS.data) {
-            if (resS.data.is_active === false) {
-              showAlert("Akun sekolah sedang dinonaktifkan.", "error", "alert-kode");
-              return;
-            }
-            const resTa = await runQueued(() =>
-              sb
-                .from("academic_years")
-                .select("*")
-                .eq("school_id", resS.data.id)
-                .eq("is_active", true)
-                .order("created_at", { ascending: false })
-                .limit(1)
-                .maybeSingle()
-            );
-            let setRow = null;
-            if (resTa.data?.id) {
-              const resSet = await runQueued(() =>
-                sb
-                  .from("announcement_settings")
-                  .select("*")
-                  .eq("school_id", resS.data.id)
-                  .eq("academic_year_id", resTa.data.id)
-                  .maybeSingle()
-              );
-              setRow = resSet.data;
-            }
-            const aset = setRow?.aset_grafis || {};
-            info = {
-              school_id: resS.data.id,
-              nama_sekolah: resS.data.name,
-              jenjang: resS.data.tingkat || "SEKOLAH",
-              kode_akses: code,
-              alamat: resS.data.alamat || "",
-              npsn: resS.data.npsn || "-",
-              admin_token: resS.data.admin_token || setRow?.admin_token || null,
-              logo_sekolah: aset.logo_sekolah || resS.data.logo_url || "",
-              tahun_ajaran_id: resTa.data?.id || null,
-              tahun_ajaran: resTa.data?.name || resS.data.tahun_pelajaran || "2026/2027",
-              waktu_buka: setRow?.waktu_buka || null,
-              waktu_tutup: setRow?.waktu_tutup || null,
-              zona_waktu: setRow?.zona_waktu || "WIB"
-            };
-          }
+          return;
         }
+        await progressCtrl.finishWave(160);
+        resolvedInfo = localInfo;
       }
 
-      // 3. Fallback LocalStorage DB
-      if (!info && window.AppConfig && typeof window.AppConfig.loadDB === "function") {
-        const db = window.AppConfig.loadDB();
-        const s = (db.schools || db.sekolah || []).find(
-          (x) => String(x.kode_akses || x.access_code || "").toUpperCase() === code
-        );
-        if (s) {
-          const taList = db.academic_years || db.tahun_ajaran || [];
-          const ta =
-            taList.find((y) => (y.school_id || y.sekolah_id) === s.id && y.is_active) || {
-              id: "ta-local",
-              name: "2026/2027",
-              nama: "2026/2027"
-            };
-          const st =
-            typeof window.AppConfig.getPengaturan === "function"
-              ? window.AppConfig.getPengaturan(db, s.id, ta.id)
-              : null;
-          info = {
-            school_id: s.id,
-            nama_sekolah: s.nama_sekolah || s.name,
-            jenjang: s.jenjang || s.tingkat || "SEKOLAH",
-            kode_akses: code,
-            alamat: s.alamat || "",
-            npsn: s.npsn || "-",
-            admin_token: s.admin_token || st?.admin_token || null,
-            logo_sekolah: st?.aset_grafis?.logo_sekolah || "",
-            tahun_ajaran_id: ta.id,
-            tahun_ajaran: ta.name || ta.nama || "2026/2027",
-            waktu_buka: st?.waktu_buka || null,
-            waktu_tutup: st?.waktu_tutup || null,
-            zona_waktu: st?.zona_waktu || "WIB"
-          };
-        }
-      }
-
-      if (!info) {
-        showAlert(
-          "Kode akses sekolah tidak ditemukan. Periksa kembali 6 karakter kode sekolah Anda.",
-          "error",
-          "alert-kode"
-        );
-        return;
-      }
-
-      activeSchoolInfo = info;
-      if (info.zona_waktu && ZONES.includes(info.zona_waktu)) {
-        currentZoneIdx = ZONES.indexOf(info.zona_waktu);
+      activeSchoolInfo = resolvedInfo;
+      if (resolvedInfo.zona_waktu && ZONES.includes(resolvedInfo.zona_waktu)) {
+        currentZoneIdx = ZONES.indexOf(resolvedInfo.zona_waktu);
         renderClock();
       }
 
-      // Isi informasi identitas sekolah pada panel Login
-      if ($("login-school-name")) $("login-school-name").textContent = info.nama_sekolah;
+      if ($("login-school-name")) $("login-school-name").textContent = resolvedInfo.nama_sekolah;
       if ($("login-school-meta")) {
-        $("login-school-meta").textContent = `${info.jenjang} • TA ${info.tahun_ajaran} • Kode ${code}`;
+        $("login-school-meta").textContent =
+          `${resolvedInfo.jenjang} • TA ${resolvedInfo.tahun_ajaran} • Kode ${code}`;
       }
       const logoImg = $("login-school-logo");
       if (logoImg) {
         logoImg.onerror = () => {
           logoImg.onerror = null;
-          logoImg.src = buildInitialsLogoDataUri(info.nama_sekolah);
+          logoImg.src = buildInitialsLogoDataUri(resolvedInfo.nama_sekolah);
         };
-        logoImg.src = info.logo_sekolah || buildInitialsLogoDataUri(info.nama_sekolah);
+        logoImg.src = resolvedInfo.logo_sekolah || buildInitialsLogoDataUri(resolvedInfo.nama_sekolah);
       }
 
       evaluateScheduleAndRoute();
-    } catch (err) {
-      console.error("Gagal mengecek kode sekolah:", err);
-      showAlert(
-        "Gangguan koneksi saat memeriksa kode sekolah. Silakan coba lagi.",
-        "error",
-        "alert-kode"
-      );
     } finally {
-      if (btnCek) {
-        btnCek.disabled = false;
-        btnCek.textContent = defaultBtnText;
-      }
+      progressCtrl.stop();
+      setCheckCodeButtonProgress(false, 0, 1);
+      isCheckingSchool = false;
     }
   }
 
@@ -400,19 +674,24 @@
 
     const bar = $("queue-progress-bar");
     const subtext = $("queue-subtext");
-    // Random jitter 1.2 - 2.6 detik agar request tidak menumpuk di satu milidetik
-    const totalMs = 1200 + Math.floor(Math.random() * 1400);
+    const totalMs = getWaveDuration("countdown_gate", 1);
     const startTs = Date.now();
 
-    if (bar) bar.style.width = "12%";
+    if (bar) bar.style.width = "10%";
     if (subtext) subtext.textContent = "Menghubungkan ke gerbang login...";
 
     queueTimer = setInterval(() => {
       const elapsed = Date.now() - startTs;
       const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
       if (bar) bar.style.width = `${pct}%`;
-      if (subtext && pct >= 55) {
-        subtext.textContent = "Memverifikasi sesi sekolah...";
+      if (subtext) {
+        if (pct < 45) {
+          subtext.textContent = `Menunggu giliran antrean sistem (${pct}%)...`;
+        } else if (pct < 85) {
+          subtext.textContent = `Memverifikasi sesi sekolah (${pct}%)...`;
+        } else {
+          subtext.textContent = `Membuka panel login siswa (${pct}%)...`;
+        }
       }
       if (elapsed >= totalMs) {
         clearInterval(queueTimer);
@@ -421,7 +700,7 @@
         switchView("view-login");
         $("siswa-nisn")?.focus();
       }
-    }, 80);
+    }, 75);
   }
 
   function evaluateScheduleAndRoute() {
@@ -711,9 +990,268 @@
     };
   }
 
-  /* ---------- Login Siswa (NIS atau NISN jika terisi + Password) ---------- */
+  /* ---------- Helper UI Progress Bar Login Siswa ---------- */
+  function setStudentLoginProgressUI(visible, pct, wave) {
+    const card = $("siswa-login-progress");
+    const stageEl = $("siswa-progress-stage");
+    const waveEl = $("siswa-progress-wave");
+    const pctEl = $("siswa-progress-pct");
+    const fillEl = $("siswa-progress-fill");
+    const noteEl = $("siswa-progress-note");
+    const nisnInput = $("siswa-nisn");
+    const tokenInput = $("siswa-token");
+    const btn = $("btn-login-siswa");
+    const backBtn = $("btn-back-from-login");
+
+    if (!visible) {
+      if (card) {
+        card.classList.add("hidden");
+        card.classList.remove("is-retry-wave");
+      }
+      if (fillEl) fillEl.style.width = "0%";
+      if (nisnInput) nisnInput.disabled = false;
+      if (tokenInput) tokenInput.disabled = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Lihat Hasil →";
+      }
+      if (backBtn) backBtn.disabled = false;
+      return;
+    }
+
+    const safePct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    const safeWave = Math.max(1, Number(wave) || 1);
+
+    if (nisnInput) nisnInput.disabled = true;
+    if (tokenInput) tokenInput.disabled = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = `Dalam Antrean (${safePct}%)`;
+    }
+    if (backBtn) backBtn.disabled = true;
+
+    if (card) {
+      card.classList.remove("hidden");
+      card.classList.toggle("is-retry-wave", safeWave > 1);
+    }
+    if (fillEl) fillEl.style.width = `${safePct}%`;
+    if (pctEl) pctEl.textContent = `${safePct}%`;
+    if (waveEl) {
+      waveEl.textContent = safeWave === 1 ? "Antrean #1" : `Putaran #${safeWave}`;
+    }
+
+    if (stageEl) {
+      if (safeWave === 1) {
+        if (safePct < 28) {
+          stageEl.textContent = "Mengambil slot antrean masuk...";
+        } else if (safePct < 62) {
+          stageEl.textContent = "Menghubungkan ke server kelulusan...";
+        } else if (safePct < 92) {
+          stageEl.textContent = "Memverifikasi NIS/NISN & Password...";
+        } else {
+          stageEl.textContent = "Menyiapkan surat kelulusan...";
+        }
+      } else {
+        if (safePct < 35) {
+          stageEl.textContent = "Trafik padat — mengulang antrean otomatis...";
+        } else if (safePct < 75) {
+          stageEl.textContent = `Menunggu giliran masuk (Putaran #${safeWave})...`;
+        } else {
+          stageEl.textContent = "Memeriksa ulang jalur masuk siswa...";
+        }
+      }
+    }
+
+    if (noteEl) {
+      if (safeWave === 1) {
+        noteEl.textContent =
+          "Sistem mengatur antrean trafik login secara otomatis. Mohon tunggu sebentar...";
+      } else {
+        noteEl.textContent =
+          "Server sedang ramai diakses bersamaan. Progress bar mengulang otomatis hingga Anda berhasil masuk.";
+      }
+    }
+  }
+
+  /* ---------- Satu Percobaan Autentikasi Siswa ke Supabase ---------- */
+  async function attemptStudentAuthOnce(sb, kode, identitas, password) {
+    const rpcRes = await runQueued(
+      () =>
+        sb.rpc("cek_kelulusan_siswa", {
+          p_kode_akses: kode,
+          p_identitas: identitas,
+          p_token: password
+        }),
+      { timeoutMs: 8500 }
+    );
+
+    if (rpcRes.error) {
+      if (isTransientError(rpcRes.error)) {
+        return { status: "retry" };
+      }
+    } else if (rpcRes.data) {
+      const resObj = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+      if (resObj && resObj.ok === false) {
+        return {
+          status: "invalid",
+          message: resObj.message || "NIS/NISN atau Password siswa tidak sesuai."
+        };
+      }
+      if (resObj && (resObj.siswa || resObj.student || resObj.nama_siswa)) {
+        return { status: "success", payload: resObj };
+      }
+    }
+
+    const schoolId = activeSchoolInfo.school_id;
+    const yearId = activeSchoolInfo.tahun_ajaran_id;
+    if (!schoolId) {
+      return { status: "retry" };
+    }
+
+    const safeIdent = identitas.replace(/[,()"'\\]/g, "");
+    let qBuilder = sb
+      .from("students")
+      .select("*, rombels(name, jurusan)")
+      .eq("school_id", schoolId)
+      .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
+    if (yearId) {
+      qBuilder = qBuilder.eq("academic_year_id", yearId);
+    }
+
+    let qRes = await runQueued(() => qBuilder, { timeoutMs: 8500 });
+
+    if (qRes.error) {
+      if (isTransientError(qRes.error)) {
+        return { status: "retry" };
+      }
+      let qPlain = sb
+        .from("students")
+        .select("*")
+        .eq("school_id", schoolId)
+        .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
+      if (yearId) {
+        qPlain = qPlain.eq("academic_year_id", yearId);
+      }
+      qRes = await runQueued(() => qPlain, { timeoutMs: 8500 });
+    }
+
+    if (qRes.error) {
+      if (isTransientError(qRes.error)) {
+        return { status: "retry" };
+      }
+      return { status: "invalid", message: "NIS/NISN atau Password siswa tidak sesuai." };
+    }
+
+    if (Array.isArray(qRes.data)) {
+      const matched = qRes.data.find((st) => {
+        if (st.is_active === false) return false;
+        return (
+          isStudentIdentityMatch(st, identitas) &&
+          isStudentPasswordMatch(st, password)
+        );
+      });
+
+      if (matched) {
+        runQueued(
+          () =>
+            sb
+              .from("students")
+              .update({ checked_at: matched.checked_at || new Date().toISOString() })
+              .eq("id", matched.id),
+          { timeoutMs: 5000 }
+        ).catch(() => {});
+
+        const effectiveYearId = matched.academic_year_id || yearId;
+        let resSet = { data: null };
+        if (effectiveYearId) {
+          resSet = await runQueued(
+            () =>
+              sb
+                .from("announcement_settings")
+                .select("*")
+                .eq("school_id", schoolId)
+                .eq("academic_year_id", effectiveYearId)
+                .maybeSingle(),
+            { timeoutMs: 8000 }
+          );
+          if (resSet.error && isTransientError(resSet.error)) {
+            return { status: "retry" };
+          }
+        }
+
+        return {
+          status: "success",
+          payload: {
+            ok: true,
+            sekolah: activeSchoolInfo,
+            pengaturan: resSet.data || {},
+            siswa: {
+              ...matched,
+              rombel_nama: matched.rombels?.name || matched.rombel_nama || "-",
+              jurusan: matched.rombels?.jurusan || matched.jurusan || "-"
+            }
+          }
+        };
+      }
+    }
+
+    return {
+      status: "invalid",
+      message: "NIS/NISN atau Password siswa tidak sesuai. Periksa kembali data Anda."
+    };
+  }
+
+  function lookupLocalStudentFallback(kode, identitas, password) {
+    if (!window.AppConfig || typeof window.AppConfig.loadDB !== "function") return null;
+    const db = window.AppConfig.loadDB();
+    const s = (db.schools || db.sekolah || []).find(
+      (x) => String(x.kode_akses || x.access_code || "").toUpperCase() === kode
+    );
+    if (!s) return null;
+
+    const taList = db.academic_years || db.tahun_ajaran || [];
+    const ta = taList.find((y) => (y.school_id || y.sekolah_id) === s.id && y.is_active);
+    const studentList = db.students || db.siswa_kelulusan || [];
+    const matched = studentList.find((st) => {
+      const stSchoolId = st.school_id || st.sekolah_id;
+      const stYearId = st.academic_year_id || st.tahun_ajaran_id;
+      if (stSchoolId !== s.id || (ta && stYearId !== ta.id)) return false;
+      if (st.is_active === false) return false;
+      return (
+        isStudentIdentityMatch(st, identitas) &&
+        isStudentPasswordMatch(st, password)
+      );
+    });
+
+    if (!matched) return null;
+
+    matched.checked_at = matched.checked_at || new Date().toISOString();
+    if (typeof window.AppConfig.saveDB === "function") {
+      window.AppConfig.saveDB(db);
+    }
+    const rombelList = db.rombels || db.rombel || [];
+    const rm = rombelList.find((r) => r.id === matched.rombel_id) || {};
+    return {
+      ok: true,
+      sekolah: { ...s, ...activeSchoolInfo },
+      tahun_ajaran: ta || { id: "ta-local", nama: activeSchoolInfo.tahun_ajaran },
+      rombel: rm,
+      pengaturan:
+        typeof window.AppConfig.getPengaturan === "function"
+          ? window.AppConfig.getPengaturan(db, s.id, ta?.id)
+          : {},
+      siswa: {
+        ...matched,
+        rombel_nama: rm.name || rm.nama_rombel || "-",
+        jurusan: rm.jurusan || "-"
+      }
+    };
+  }
+
+  /* ---------- Login Siswa dengan Antrean Trafik & Loop Progress Bar ---------- */
   async function handleStudentLogin(e) {
     e.preventDefault();
+    if (isLoggingInStudent) return;
     hideAlert("alert-login");
 
     if (!activeSchoolInfo) {
@@ -736,12 +1274,11 @@
       return;
     }
 
-    const btn = $("btn-login-siswa");
-    const defaultBtnText = btn ? btn.textContent : "Lihat Hasil →";
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "Memeriksa Data...";
-    }
+    isLoggingInStudent = true;
+
+    const progressCtrl = createWaveProgressController(({ pct, wave }) => {
+      setStudentLoginProgressUI(true, pct, wave);
+    });
 
     try {
       const sb = getSupabase();
@@ -749,158 +1286,68 @@
       let studentPayload = null;
 
       if (sb) {
-        // 1. Panggil Stateless RPC SECURITY DEFINER: cek_kelulusan_siswa(p_kode_akses, p_identitas, p_token)
-        const rpcRes = await runQueued(() =>
-          sb.rpc("cek_kelulusan_siswa", {
-            p_kode_akses: kode,
-            p_identitas: identitas,
-            p_token: password
-          })
-        );
+        let wave = 1;
+        while (!studentPayload) {
+          const waveDuration = getWaveDuration("student_login", wave);
+          progressCtrl.startWave(wave, waveDuration);
 
-        if (!rpcRes.error && rpcRes.data) {
-          const resObj = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
-          if (resObj && resObj.ok === false) {
-            showAlert(
-              resObj.message || "NIS/NISN atau Password siswa tidak sesuai.",
-              "error",
-              "alert-login"
-            );
+          const minVisualGate = sleep(Math.min(waveDuration, wave === 1 ? 1050 : 1450));
+          let outcome = { status: "retry" };
+
+          try {
+            const [res] = await Promise.all([
+              attemptStudentAuthOnce(sb, kode, identitas, password),
+              minVisualGate
+            ]);
+            outcome = res;
+          } catch (err) {
+            await minVisualGate;
+            if (isTransientError(err)) {
+              if (window.NetQueue?.reportCongestion) window.NetQueue.reportCongestion(1);
+            }
+            outcome = { status: "retry" };
+          }
+
+          if (outcome.status === "success" && outcome.payload) {
+            await progressCtrl.finishWave(240);
+            studentPayload = outcome.payload;
+            break;
+          }
+
+          if (outcome.status === "invalid") {
+            const localMatch = lookupLocalStudentFallback(kode, identitas, password);
+            if (localMatch) {
+              await progressCtrl.finishWave(220);
+              studentPayload = localMatch;
+              break;
+            }
+            progressCtrl.stop();
+            setStudentLoginProgressUI(false, 0, 1);
+            showAlert(outcome.message, "error", "alert-login");
             return;
           }
-          if (resObj && (resObj.siswa || resObj.student || resObj.nama_siswa)) {
-            studentPayload = resObj;
-          }
-        } else if (rpcRes.error) {
-          // 2. Fallback query langsung jika RPC belum dibuat / diperbarui
-          const schoolId = activeSchoolInfo.school_id;
-          const yearId = activeSchoolInfo.tahun_ajaran_id;
-          if (schoolId) {
-            const safeIdent = identitas.replace(/[,()"'\\]/g, "");
-            let qBuilder = sb
-              .from("students")
-              .select("*, rombels(name, jurusan)")
-              .eq("school_id", schoolId)
-              .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
-            if (yearId) {
-              qBuilder = qBuilder.eq("academic_year_id", yearId);
-            }
-            let qRes = await runQueued(() => qBuilder);
 
-            if (qRes.error) {
-              let qPlain = sb
-                .from("students")
-                .select("*")
-                .eq("school_id", schoolId)
-                .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
-              if (yearId) {
-                qPlain = qPlain.eq("academic_year_id", yearId);
-              }
-              qRes = await runQueued(() => qPlain);
-            }
-
-            if (!qRes.error && Array.isArray(qRes.data)) {
-              const matched = qRes.data.find((st) => {
-                if (st.is_active === false) return false;
-                return (
-                  isStudentIdentityMatch(st, identitas) &&
-                  isStudentPasswordMatch(st, password)
-                );
-              });
-
-              if (matched) {
-                runQueued(() =>
-                  sb
-                    .from("students")
-                    .update({ checked_at: matched.checked_at || new Date().toISOString() })
-                    .eq("id", matched.id)
-                ).catch(() => {});
-
-                const effectiveYearId = matched.academic_year_id || yearId;
-                let resSet = { data: null };
-                if (effectiveYearId) {
-                  resSet = await runQueued(() =>
-                    sb
-                      .from("announcement_settings")
-                      .select("*")
-                      .eq("school_id", schoolId)
-                      .eq("academic_year_id", effectiveYearId)
-                      .maybeSingle()
-                  );
-                }
-
-                studentPayload = {
-                  ok: true,
-                  sekolah: activeSchoolInfo,
-                  pengaturan: resSet.data || {},
-                  siswa: {
-                    ...matched,
-                    rombel_nama: matched.rombels?.name || matched.rombel_nama || "-",
-                    jurusan: matched.rombels?.jurusan || matched.jurusan || "-"
-                  }
-                };
-              }
-            }
-          }
+          // Jika belum berhasil masuk (limit Supabase / trafik padat), tuntaskan putaran ini
+          // lalu ulangi progress bar dari awal putaran berikutnya tanpa memunculkan pesan error!
+          await progressCtrl.finishWave(280);
+          wave += 1;
         }
-      }
-
-      // 3. Fallback LocalStorage DB
-      if (!studentPayload && window.AppConfig && typeof window.AppConfig.loadDB === "function") {
-        const db = window.AppConfig.loadDB();
-        const s = (db.schools || db.sekolah || []).find(
-          (x) => String(x.kode_akses || x.access_code || "").toUpperCase() === kode
-        );
-        if (s) {
-          const taList = db.academic_years || db.tahun_ajaran || [];
-          const ta = taList.find(
-            (y) => (y.school_id || y.sekolah_id) === s.id && y.is_active
+      } else {
+        progressCtrl.startWave(1, 850);
+        await sleep(750);
+        const localMatch = lookupLocalStudentFallback(kode, identitas, password);
+        if (!localMatch) {
+          progressCtrl.stop();
+          setStudentLoginProgressUI(false, 0, 1);
+          showAlert(
+            "NIS/NISN atau Password siswa tidak sesuai. Periksa kembali data Anda.",
+            "error",
+            "alert-login"
           );
-          const studentList = db.students || db.siswa_kelulusan || [];
-          const matched = studentList.find((st) => {
-            const stSchoolId = st.school_id || st.sekolah_id;
-            const stYearId = st.academic_year_id || st.tahun_ajaran_id;
-            if (stSchoolId !== s.id || (ta && stYearId !== ta.id)) return false;
-            if (st.is_active === false) return false;
-            return (
-              isStudentIdentityMatch(st, identitas) &&
-              isStudentPasswordMatch(st, password)
-            );
-          });
-
-          if (matched) {
-            matched.checked_at = matched.checked_at || new Date().toISOString();
-            if (typeof window.AppConfig.saveDB === "function") {
-              window.AppConfig.saveDB(db);
-            }
-            const rombelList = db.rombels || db.rombel || [];
-            const rm = rombelList.find((r) => r.id === matched.rombel_id) || {};
-            studentPayload = {
-              ok: true,
-              sekolah: { ...s, ...activeSchoolInfo },
-              tahun_ajaran: ta || { id: "ta-local", nama: activeSchoolInfo.tahun_ajaran },
-              rombel: rm,
-              pengaturan:
-                typeof window.AppConfig.getPengaturan === "function"
-                  ? window.AppConfig.getPengaturan(db, s.id, ta?.id)
-                  : {},
-              siswa: {
-                ...matched,
-                rombel_nama: rm.name || rm.nama_rombel || "-",
-                jurusan: rm.jurusan || "-"
-              }
-            };
-          }
+          return;
         }
-      }
-
-      if (!studentPayload) {
-        showAlert(
-          "NIS/NISN atau Password siswa tidak sesuai. Periksa kembali data Anda.",
-          "error",
-          "alert-login"
-        );
-        return;
+        await progressCtrl.finishWave(200);
+        studentPayload = localMatch;
       }
 
       const normalizedPayload = buildNormalizedStudentPayload(studentPayload);
@@ -930,18 +1377,9 @@
       } catch (_) {}
 
       window.location.href = "pengumuman.html";
-    } catch (err) {
-      console.error("Login siswa error:", err);
-      showAlert(
-        "Trafik sedang padat, silakan tekan tombol Lihat Hasil kembali.",
-        "error",
-        "alert-login"
-      );
     } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = defaultBtnText;
-      }
+      progressCtrl.stop();
+      isLoggingInStudent = false;
     }
   }
 
@@ -975,7 +1413,6 @@
       let sessionObj = null;
 
       if (sb) {
-        // 1. Coba RPC login_admin_sekolah jika tersedia
         const rpcAdmin = await runQueued(() =>
           sb.rpc("login_admin_sekolah", {
             p_kode_akses: activeSchoolInfo.kode_akses,
@@ -1004,7 +1441,6 @@
           }
         }
 
-        // 2. Fallback pengecekan kolom admin_token pada tabel schools / announcement_settings
         if (!sessionObj) {
           let validToken = String(activeSchoolInfo.admin_token || "").trim();
           if (!validToken && activeSchoolInfo.school_id) {
@@ -1033,7 +1469,6 @@
         }
       }
 
-      // 3. Fallback LocalStorage DB
       if (!sessionObj && window.AppConfig && typeof window.AppConfig.loadDB === "function") {
         const db = window.AppConfig.loadDB();
         const s = (db.schools || []).find(
@@ -1101,7 +1536,6 @@
       let sessionObj = null;
 
       if (sb) {
-        // 1. Coba RPC login_developer jika username non-email dipakai
         if (!username.includes("@")) {
           const rpcDev = await runQueued(() =>
             sb.rpc("login_developer", {
@@ -1123,7 +1557,6 @@
           }
         }
 
-        // 2. Supabase Auth Sign-In (mendukung format email langsung)
         if (!sessionObj && username.includes("@")) {
           const authRes = await sb.auth.signInWithPassword({
             email: username,
@@ -1145,7 +1578,6 @@
         }
       }
 
-      // 3. Fallback kredensial Developer di AppConfig
       if (!sessionObj && window.AppConfig && window.AppConfig.DEV_CREDENTIALS) {
         const cfg = window.AppConfig.DEV_CREDENTIALS;
         const cfgUser = String(cfg.username || "").toLowerCase();
@@ -1194,7 +1626,11 @@
     clearInterval(countdownTimer);
     clearInterval(queueTimer);
     activeSchoolInfo = null;
+    isCheckingSchool = false;
+    isLoggingInStudent = false;
     hideAlert();
+    setCheckCodeButtonProgress(false, 0, 1);
+    setStudentLoginProgressUI(false, 0, 1);
     setStudentFormLocked(false);
 
     if ($("kode-sekolah")) {
@@ -1217,7 +1653,6 @@
   document.addEventListener("DOMContentLoaded", () => {
     startPortalClock();
 
-    // Sinkronisasi pemilih zona waktu tersembunyi (.tz-btn) yang dipicu oleh #btn-tz-cycle
     document.querySelectorAll(".tz-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const tz = (btn.getAttribute("data-tz") || "WIB").toUpperCase();
@@ -1229,7 +1664,6 @@
       });
     });
 
-    // Toggle tampilkan / sembunyikan password pada semua form
     document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const targetId = btn.getAttribute("data-toggle-pass");
@@ -1241,13 +1675,11 @@
       });
     });
 
-    // Submit cek kode sekolah
     $("form-kode")?.addEventListener("submit", (e) => {
       e.preventDefault();
       lookupSchoolByCode($("kode-sekolah")?.value || "");
     });
 
-    // Tombol kembali pada tiap langkah
     $("btn-back-from-cd")?.addEventListener("click", resetToKodeView);
     $("btn-back-from-login")?.addEventListener("click", resetToKodeView);
 
@@ -1257,29 +1689,24 @@
       else switchView("view-kode");
     });
 
-    // Tombol Masuk Admin saat halaman masih countdown
     $("btn-admin-from-cd")?.addEventListener("click", () => {
       clearInterval(countdownTimer);
       switchView("view-login");
       activateLoginTab("admin");
     });
 
-    // Tab switcher Login Siswa vs Login Admin
     $("tab-siswa")?.addEventListener("click", () => activateLoginTab("siswa"));
     $("tab-admin")?.addEventListener("click", () => activateLoginTab("admin"));
 
-    // Filter angka saja pada input token admin 4 digit
     $("admin-token")?.addEventListener("input", (e) => {
       const clean = String(e.target.value || "").replace(/\D/g, "").slice(0, 4);
       if (e.target.value !== clean) e.target.value = clean;
     });
 
-    // Handler submit 3 form login
     $("form-login-siswa")?.addEventListener("submit", handleStudentLogin);
     $("form-login-admin")?.addEventListener("submit", handleAdminLogin);
     $("form-login-dev")?.addEventListener("submit", handleDevLogin);
 
-    // Cek parameter URL ?kode=XXXXXX
     const params = new URLSearchParams(window.location.search);
     const urlKode = (params.get("kode") || "")
       .trim()
