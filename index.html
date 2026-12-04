@@ -2080,14 +2080,14 @@
           <form id="form-login-siswa">
             <div id="siswa-locked-wrap" class="siswa-locked-zone">
               <div class="form-group">
-                <label class="form-label" for="siswa-nisn">NISN / NIS Siswa</label>
-                <input id="siswa-nisn" class="input" type="text" placeholder="Masukkan NISN atau NIS" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                <label class="form-label" for="siswa-nisn">NIS / NISN Siswa</label>
+                <input id="siswa-nisn" class="input" type="text" placeholder="Masukkan NIS (atau NISN jika terdaftar)" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
               </div>
               <div class="form-group">
-                <label class="form-label" for="siswa-token">Password / Token Siswa</label>
+                <label class="form-label" for="siswa-token">Password Siswa</label>
                 <div class="input-password-wrap">
-                  <input id="siswa-token" class="input" type="password" placeholder="Masukkan token akses siswa" autocomplete="current-password" required>
-                  <button type="button" id="btn-toggle-siswa-pass" class="toggle-pass-btn" data-toggle-pass="siswa-token" aria-label="Tampilkan token">👁</button>
+                  <input id="siswa-token" class="input" type="password" placeholder="Masukkan password siswa" autocomplete="current-password" required>
+                  <button type="button" id="btn-toggle-siswa-pass" class="toggle-pass-btn" data-toggle-pass="siswa-token" aria-label="Tampilkan password">👁</button>
                 </div>
               </div>
             </div>
@@ -2102,9 +2102,9 @@
           <!-- Form Admin Sekolah (Menggunakan Token Admin 4 Digit dari Database Supabase) -->
           <form id="form-login-admin" class="hidden">
             <div class="form-group">
-              <label class="form-label" for="admin-token">Token Admin Sekolah (4 Digit)</label>
+              <label class="form-label" for="admin-token">Token Admin Sekolah</label>
               <div class="input-password-wrap">
-                <input id="admin-token" class="input" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="Masukkan 4 digit token admin" autocomplete="current-password" required>
+                <input id="admin-token" class="input" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="Masukkan token admin" autocomplete="current-password" required>
                 <button type="button" class="toggle-pass-btn" data-toggle-pass="admin-token" aria-label="Tampilkan token admin">👁</button>
               </div>
             </div>

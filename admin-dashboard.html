@@ -764,14 +764,7 @@
     }
 
     /* ==========================================================================
-       MOBILE VIEW (< 768px):
-       - Header (.mobile-admin-header) & Footer (.mobile-bottom-nav) menggunakan
-         position: fixed top: 0 & bottom: 0 agar SELALU menempel presisi di batas
-         layar yang terlihat (tidak pernah terpotong/tertutup address bar Chrome
-         dan tidak menyisakan celah kosong di bawah footer)
-       - Konten utama (.admin-main) otomatis menyesuaikan padding atas & bawah
-         mengikuti tinggi aktual header & footer
-       - Panel Grafik Pie (70%) & Panel 4 Statistik (30%) dalam 1 baris
+       MOBILE VIEW (< 768px)
        ========================================================================== */
     @media (max-width: 767px) {
       html,
@@ -810,7 +803,6 @@
         gap: 0 !important;
       }
 
-      /* Header Atas Fixed Tepat di Atas Viewport Nyata (Anti-Ketutup Address Bar) */
       .mobile-admin-header {
         position: fixed !important;
         top: 0 !important;
@@ -849,7 +841,6 @@
         color: #ffffff !important;
       }
 
-      /* Area Konten Utama di Antara Header Fixed & Footer Fixed */
       .admin-main {
         display: block !important;
         width: 100% !important;
@@ -862,7 +853,6 @@
         box-sizing: border-box !important;
       }
 
-      /* Footer Bawah Fixed Flush Sampai Bawah Layar (Tanpa Celah Kosong) */
       .mobile-bottom-nav {
         position: fixed !important;
         bottom: 0 !important;
@@ -913,12 +903,6 @@
         box-shadow: none !important;
       }
 
-      /* ====================================================================
-         GRID DASHBOARD MOBILE:
-         - Baris 1: Panel Waktu Realtime & Countdown (100%)
-         - Baris 2: Panel Grafik Pie (70%) + Panel 4 Statistik (30%) dalam 1 Baris
-         - Baris 3: Log Realtime Siswa (100%)
-         ==================================================================== */
       #tab-dashboard:not(.hidden) {
         display: grid !important;
         grid-template-columns: minmax(0, 7fr) minmax(0, 3fr) !important;
@@ -930,13 +914,11 @@
         display: contents !important;
       }
 
-      /* Baris 1: Kartu Waktu Realtime + Jadwal + Countdown */
       #tab-dashboard .dash-row-1 > .dash-panel-card:nth-child(1) {
         grid-column: 1 / -1 !important;
         margin-bottom: 0 !important;
       }
 
-      /* Baris 2 Kiri (70%): Kartu Grafik Pie 3D + Legend Warna di Bawah Pie */
       #tab-dashboard .dash-row-1 > .dash-panel-card:nth-child(2) {
         grid-column: 1 / 2 !important;
         margin-bottom: 0 !important;
@@ -1000,7 +982,6 @@
         margin: 0 auto !important;
       }
 
-      /* Keterangan Warna Sudah Cek Lulus & Belum Cek Lulus di Bawah Pie (Mobile) */
       .pie3d-legend-grid {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1045,7 +1026,6 @@
         text-overflow: ellipsis !important;
       }
 
-      /* Baris 2 Kanan (30%): Panel 4 Statistik Tersusun Vertikal Sejajar Tinggi Pie 3D */
       #tab-dashboard .dash-stats-4 {
         grid-column: 2 / 3 !important;
         display: grid !important;
@@ -1108,7 +1088,6 @@
         line-height: 1.15 !important;
       }
 
-      /* Baris 3: Log Realtime Siswa (Full Width) */
       #tab-dashboard > .card {
         grid-column: 1 / -1 !important;
         margin-bottom: 0 !important;
@@ -1120,7 +1099,6 @@
         border-radius: 12px !important;
       }
 
-      /* Waktu Realtime, Jadwal Buka, Jadwal Tutup dalam 1 Baris & Tinggi Seragam */
       .time-schedule-trio {
         display: grid !important;
         grid-template-columns: 1.06fr 1fr 1fr !important;
@@ -1213,7 +1191,6 @@
         color: var(--text, #f1f5f9) !important;
       }
 
-      /* Countdown Mobile: Angka Besar di Kiri, Teks Hari/Jam/Menit/Detik di Kanannya */
       .dash-countdown-wrap {
         padding: 7px 8px !important;
         border-radius: 10px !important;
@@ -1256,7 +1233,6 @@
         white-space: nowrap;
       }
 
-      /* Kurangi Padding Vertikal Card, Form & Tabel di Mobile */
       .card {
         padding: 10px 10px !important;
         margin-bottom: 8px !important;
@@ -1282,7 +1258,6 @@
         font-size: 0.76rem !important;
       }
 
-      /* Sembunyikan tombol Select All, Batal, Invert di Mobile View */
       .chk-group-pills {
         display: none !important;
       }
@@ -1462,12 +1437,12 @@
     }
 
     /* =========================================================================
-       TABEL MASTER SISWA:
-       - Selain kolom Jurusan (4), Alamat (7), dan Keterangan (10),
+       TABEL MASTER SISWA (15 KOLOM):
+       1:No, 2:Nama, 3:Rombel, 4:Jurusan, 5:NIS, 6:NISN, 7:Tempat Lahir,
+       8:Tanggal Lahir, 9:Alamat, 10:Nama Ortu, 11:Password, 12:Kelulusan,
+       13:Keterangan, 14:Status, 15:Aksi
+       - Selain kolom Jurusan (4), Alamat (9), dan Keterangan (13),
          isinya TIDAK di-wrap teks (white-space: nowrap) & lebar menyesuaikan
-       - Kolom Alamat (7) dan Keterangan (10) dibuat wrapping teks penuh
-         dengan lebar kolom sama persis dengan Kolom Jurusan (4)
-       - Tombol Hapus per siswa di kolom Aksi dihilangkan
        ========================================================================= */
     #table-siswa-master {
       width: max-content !important;
@@ -1492,15 +1467,14 @@
       line-height: 1.28 !important;
     }
 
-    /* Semua kolom selain Jurusan (4), Alamat (7), Keterangan (10): DILARANG WRAP */
-    #table-siswa-master th:not(:nth-child(4)):not(:nth-child(7)):not(:nth-child(10)),
-    #table-siswa-master td:not(:nth-child(4)):not(:nth-child(7)):not(:nth-child(10)) {
+    /* Semua kolom selain Jurusan (4), Alamat (9), Keterangan (13): DILARANG WRAP */
+    #table-siswa-master th:not(:nth-child(4)):not(:nth-child(9)):not(:nth-child(13)),
+    #table-siswa-master td:not(:nth-child(4)):not(:nth-child(9)):not(:nth-child(13)) {
       white-space: nowrap !important;
       width: 1%;
     }
 
-    /* Pastikan pembungkus teks di dalam kolom non-wrap tidak memaksa 2 baris */
-    #table-siswa-master td:not(:nth-child(4)):not(:nth-child(7)):not(:nth-child(10)) .cell-clamp-2 {
+    #table-siswa-master td:not(:nth-child(4)):not(:nth-child(9)):not(:nth-child(13)) .cell-clamp-2 {
       display: inline !important;
       -webkit-line-clamp: unset !important;
       -webkit-box-orient: initial !important;
@@ -1510,14 +1484,13 @@
       max-height: none !important;
     }
 
-    /* Kolom 4 (Jurusan), Kolom 7 (Alamat), dan Kolom 10 (Keterangan):
-       Wrapping teks penuh dengan lebar kolom sama persis */
+    /* Kolom 4 (Jurusan), Kolom 9 (Alamat), dan Kolom 13 (Keterangan): Wrapping teks penuh */
     #table-siswa-master th:nth-child(4),
     #table-siswa-master td:nth-child(4),
-    #table-siswa-master th:nth-child(7),
-    #table-siswa-master td:nth-child(7),
-    #table-siswa-master th:nth-child(10),
-    #table-siswa-master td:nth-child(10) {
+    #table-siswa-master th:nth-child(9),
+    #table-siswa-master td:nth-child(9),
+    #table-siswa-master th:nth-child(13),
+    #table-siswa-master td:nth-child(13) {
       white-space: normal !important;
       width: 165px !important;
       min-width: 165px !important;
@@ -1526,10 +1499,9 @@
       overflow-wrap: break-word;
     }
 
-    /* Pastikan teks di dalam Jurusan (4), Alamat (7), dan Keterangan (10) ter-wrap penuh tanpa terpotong */
     #table-siswa-master td:nth-child(4) .cell-clamp-2,
-    #table-siswa-master td:nth-child(7) .cell-clamp-2,
-    #table-siswa-master td:nth-child(10) .cell-clamp-2 {
+    #table-siswa-master td:nth-child(9) .cell-clamp-2,
+    #table-siswa-master td:nth-child(13) .cell-clamp-2 {
       display: block !important;
       -webkit-line-clamp: unset !important;
       -webkit-box-orient: initial !important;
@@ -1541,7 +1513,25 @@
       overflow-wrap: break-word;
     }
 
-    /* Hilangkan tombol Hapus per siswa di kolom Aksi (Kolom 12) */
+    .stu-pass-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: rgba(29, 120, 116, 0.11);
+      color: #0e4f78;
+      border: 1px solid rgba(29, 120, 116, 0.25);
+    }
+    html[data-theme="dark"] .stu-pass-pill {
+      background: rgba(94, 234, 212, 0.14);
+      color: #5eead4;
+      border-color: rgba(94, 234, 212, 0.28);
+    }
+
+    /* Hilangkan tombol Hapus per siswa di kolom Aksi */
     #table-siswa-master tbody td:last-child .btn-danger,
     #table-siswa-master tbody td:last-child [data-action="delete"],
     #table-siswa-master tbody td:last-child [data-delete-id],
@@ -1835,10 +1825,10 @@
       }
       #table-siswa-master th:nth-child(4),
       #table-siswa-master td:nth-child(4),
-      #table-siswa-master th:nth-child(7),
-      #table-siswa-master td:nth-child(7),
-      #table-siswa-master th:nth-child(10),
-      #table-siswa-master td:nth-child(10) {
+      #table-siswa-master th:nth-child(9),
+      #table-siswa-master td:nth-child(9),
+      #table-siswa-master th:nth-child(13),
+      #table-siswa-master td:nth-child(13) {
         white-space: normal !important;
         min-width: 135px !important;
         width: 135px !important;
@@ -1870,7 +1860,7 @@
   <div id="admin-shell" class="admin-shell">
 
     <!-- ====================================================================
-         MOBILE HEADER TERKUNCI DI ATAS (< 768px) — FLAT & SETEMA FOOTER
+         MOBILE HEADER TERKUNCI DI ATAS (< 768px)
          ==================================================================== -->
     <header class="mobile-admin-header" aria-label="Header Sekolah Mobile">
       <div class="mob-school-left">
@@ -1899,11 +1889,9 @@
 
     <!-- ====================================================================
          PANEL NAVIGASI KIRI — SIDEBAR TETAP (PC / LAPTOP >= 768px)
-         Setema & Gradasi Soft Selaras dengan Panel Isi
          ==================================================================== -->
     <aside class="admin-right-sidebar admin-left-sidebar" aria-label="Panel Navigasi Admin">
       <div class="sidebar-scroll-area">
-        <!-- 1. Logo Sekolah (2x), Nama Sekolah & Tombol TA 2026/2027 (Hubungi Dev) -->
         <div class="sidebar-logo-wrap">
           <div id="sidebar-logo-circle" class="sidebar-logo-circle" title="Logo Sekolah">
             <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1917,7 +1905,6 @@
           </button>
         </div>
 
-        <!-- 2. Kode Akses Sekolah -->
         <div class="sidebar-code-box">
           <div class="sidebar-code-header">
             <span>Kode Akses</span>
@@ -1945,7 +1932,6 @@
           <div id="sidebar-code-cooldown" class="sidebar-cooldown-note hidden"></div>
         </div>
 
-        <!-- 3. Menu Navigasi Utama -->
         <nav class="sidebar-nav" aria-label="Menu Utama Admin">
           <button type="button" class="sidebar-nav-item active" data-nav-tab="tab-dashboard" title="Dashboard">
             <span class="sidebar-nav-left">
@@ -1989,7 +1975,6 @@
         </nav>
       </div>
 
-      <!-- 4. Terkunci di Bawah Panel Kiri: Nama Admin, Ganti Tema, Logout -->
       <div class="sidebar-footer-locked">
         <div class="sidebar-admin-box">
           <div id="sidebar-admin-avatar" class="sidebar-admin-avatar">AS</div>
@@ -2018,10 +2003,9 @@
     </aside>
 
     <!-- ====================================================================
-         AREA KONTEN UTAMA (KANAN DI DESKTOP, PENUH DI MOBILE)
+         AREA KONTEN UTAMA
          ==================================================================== -->
     <main class="admin-main">
-      <!-- Desktop Top Header (Rata Tengah Tanpa Tombol Simpan Global) -->
       <div class="admin-topbar-desktop">
         <button type="button" id="btn-back-dev" class="btn btn-outline btn-sm hidden">← Kembali ke Dev</button>
         <div class="topbar-title-center">
@@ -2034,10 +2018,7 @@
            1. MENU DASHBOARD (DEFAULT AKTIF)
            ================================================================== -->
       <section id="tab-dashboard" class="admin-tab-panel">
-        <!-- Panel 1: Baris Pertama — 2 Kolom Sama Lebar (1 : 1) di Desktop,
-             dan terbagi menjadi Baris 1 (Waktu/Countdown) + Baris 2 Kiri 70% (Pie 3D) di Mobile -->
         <div class="dash-row-1">
-          <!-- Kolom 1: Tanggal & Waktu Sekarang, Buka/Tutup Pengumuman, Countdown -->
           <div class="dash-panel-card">
             <div class="time-schedule-trio">
               <div class="realtime-hero-box">
@@ -2092,7 +2073,6 @@
             </div>
           </div>
 
-          <!-- Kolom 2 (70% di Mobile): Grafik Pie 3D Realtime Siswa Sudah Cek Kelulusan -->
           <div class="dash-panel-card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;min-width:0;">
               <div style="min-width:0;">
@@ -2113,7 +2093,6 @@
                 <canvas id="pie3d-canvas" width="320" height="205" aria-label="Grafik Pie 3D Siswa Cek Kelulusan"></canvas>
               </div>
 
-              <!-- Keterangan Warna Sudah Cek Lulus & Belum Cek Lulus di Bawah Pie -->
               <div class="pie3d-legend-grid">
                 <div class="pie3d-legend-item">
                   <span class="pie3d-swatch" style="background:#248678;"></span>
@@ -2138,8 +2117,6 @@
           </div>
         </div>
 
-        <!-- Panel 2 (30% di Mobile, sejajar 1 baris dengan Grafik Pie):
-             Total Siswa, Jumlah Lulus, Jumlah Tidak Lulus, Jumlah Rombel -->
         <div class="dash-stats-4">
           <div class="dash-stat-box">
             <div class="dash-stat-icon blue" aria-hidden="true">
@@ -2182,7 +2159,6 @@
           </div>
         </div>
 
-        <!-- Panel 3: Baris Ketiga — List Realtime Siswa Terakhir Ngecek -->
         <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;flex-shrink:0;">
             <div>
@@ -2280,6 +2256,9 @@
             <button type="button" class="var-chip" data-insert-var="{{nama_siswa}}">{{nama_siswa}}</button>
             <button type="button" class="var-chip" data-insert-var="{{nis}}">{{nis}}</button>
             <button type="button" class="var-chip" data-insert-var="{{nisn}}">{{nisn}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{tempat_lahir}}">{{tempat_lahir}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{tanggal_lahir}}">{{tanggal_lahir}}</button>
+            <button type="button" class="var-chip" data-insert-var="{{ttl}}">{{ttl}}</button>
             <button type="button" class="var-chip" data-insert-var="{{rombel}}">{{rombel}}</button>
             <button type="button" class="var-chip" data-insert-var="{{jurusan}}">{{jurusan}}</button>
             <button type="button" class="var-chip" data-insert-var="{{alamat}}">{{alamat}}</button>
@@ -2329,13 +2308,13 @@
             </div>
           </div>
 
-          <!-- Pengaturan Blok Data Siswa -->
           <div class="form-group" style="background:var(--surface-alt);border:1.25px solid var(--subpanel-border);border-radius:14px;padding:14px;">
             <label class="form-label" style="margin-bottom:8px;">Variabel Blok Data Siswa pada Surat</label>
             <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.84rem;font-weight:600;">
               <label><input type="checkbox" class="bio-field-chk" value="nama" checked> Nama Siswa</label>
               <label><input type="checkbox" class="bio-field-chk" value="nis" checked> NIS</label>
               <label><input type="checkbox" class="bio-field-chk" value="nisn" checked> NISN</label>
+              <label><input type="checkbox" class="bio-field-chk" value="ttl"> Tempat, Tanggal Lahir</label>
               <label><input type="checkbox" class="bio-field-chk" value="rombel" checked> Rombel / Kelas</label>
               <label><input type="checkbox" class="bio-field-chk" value="jurusan" checked> Jurusan</label>
               <label><input type="checkbox" class="bio-field-chk" value="nama_ortu"> Nama Orang Tua</label>
@@ -2401,7 +2380,6 @@
           </div>
         </div>
 
-        <!-- Upload 5 Aset Gambar (Auto Preview & Kompresi Browser) -->
         <div class="card">
           <h2 class="card-title">Upload Gambar &amp; Aset Sekolah (Auto Preview &amp; Kompresi)</h2>
           <p class="card-sub">Gambar dikompresi otomatis di browser sebelum disimpan. Transparansi dijaga untuk logo, stempel, dan tanda tangan.</p>
@@ -2463,7 +2441,6 @@
            4. MENU ROMBEL & SISWA
            ================================================================== -->
       <section id="tab-siswa" class="admin-tab-panel hidden">
-        <!-- 5 Panel Ringkasan Statistik Rombel & Siswa (1 Baris Penuh Desktop & Mobile) -->
         <div class="stu-stats-5">
           <div class="dash-stat-box">
             <div class="dash-stat-icon blue" aria-hidden="true">
@@ -2549,7 +2526,6 @@
 
           <div id="upload-progress-alert" class="alert alert-info upload-validation-box hidden"></div>
 
-          <!-- Bilah Kontrol 1 Baris Proporsional: Dropdown/Pencarian - Select All/Batal/Invert (Desktop Only) - Hapus - Refresh - Paging -->
           <div class="siswa-toolbar-bar">
             <div class="siswa-filter-search-slot">
               <select id="select-rombel-filter" class="select siswa-control-select" aria-label="Pilih Nama Rombel">
@@ -2557,13 +2533,12 @@
               </select>
 
               <div id="siswa-search-box-wrap" class="siswa-search-box-wrap hidden">
-                <input id="search-siswa-input" class="input siswa-search-inline" type="search" placeholder="Cari nama, NIS, NISN, rombel...">
+                <input id="search-siswa-input" class="input siswa-search-inline" type="search" placeholder="Cari nama, NIS, NISN, tempat lahir, rombel...">
                 <button type="button" id="btn-close-siswa-search" class="btn btn-outline btn-xs siswa-search-back-btn" title="Kembali ke pilihan Rombel" aria-label="Kembali ke pilihan Rombel">✕</button>
               </div>
             </div>
 
             <div class="siswa-toolbar-actions">
-              <!-- Tombol Select All, Batal, Invert: Muncul di Laptop (>=768px), Sembunyi di Mobile (<768px) -->
               <div class="chk-group-pills" role="group" aria-label="Pilihan Baris Siswa">
                 <button type="button" id="btn-select-all" class="btn btn-outline btn-xs" title="Pilih semua siswa yang tampil">Select All</button>
                 <button type="button" id="btn-unselect-all" class="btn btn-outline btn-xs" title="Batalkan semua pilihan">Batal</button>
@@ -2605,8 +2580,11 @@
                   <th class="sortable-th" data-sort-col="jurusan">Jurusan <span class="sort-ind">⇅</span></th>
                   <th class="sortable-th" data-sort-col="nis">NIS <span class="sort-ind">⇅</span></th>
                   <th class="sortable-th" data-sort-col="nisn">NISN <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="tempat_lahir">Tempat Lahir <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="tanggal_lahir">Tanggal Lahir <span class="sort-ind">⇅</span></th>
                   <th class="sortable-th" data-sort-col="alamat">Alamat <span class="sort-ind">⇅</span></th>
                   <th class="sortable-th" data-sort-col="ortu">Nama Ortu <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="password">Password <span class="sort-ind">⇅</span></th>
                   <th class="sortable-th" data-sort-col="status">Kelulusan <span class="sort-ind">⇅</span></th>
                   <th class="sortable-th" data-sort-col="keterangan">Keterangan <span class="sort-ind">⇅</span></th>
                   <th class="sortable-th" data-sort-col="aktif">Status <span class="sort-ind">⇅</span></th>
@@ -2615,13 +2593,12 @@
               </thead>
               <tbody id="tbody-siswa">
                 <tr>
-                  <td colspan="12" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data siswa pada tahun ajaran aktif.</td>
+                  <td colspan="15" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data siswa pada tahun ajaran aktif.</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <!-- Navigasi Halaman & Ringkasan Tampil (1 Baris) -->
           <div class="siswa-pagination-bar">
             <span id="siswa-table-summary" class="badge badge-teal"><span class="lbl-desktop">Menampilkan </span>0 dari 0 Siswa</span>
             <div id="siswa-page-controls">
@@ -2634,7 +2611,7 @@
       </section>
 
       <!-- ==================================================================
-           5. MENU DOKUMEN (KERTAS, MARGIN, PENEMPATAN, LINK 1,2,3..., PREVIEW)
+           5. MENU DOKUMEN
            ================================================================== -->
       <section id="tab-dokumen" class="admin-tab-panel hidden">
         <div class="card">
@@ -2732,7 +2709,6 @@
           </div>
         </div>
 
-        <!-- Live Preview Dokumen -->
         <div class="card">
           <h2 class="card-title">Live Preview Dokumen SKL / Pengumuman</h2>
           <p class="card-sub">Pratinjau langsung menyesuaikan ukuran kertas, margin, penempatan logo, stempel, TTD, dan variabel redaksi.</p>
@@ -2745,7 +2721,6 @@
 
     <!-- ====================================================================
          MOBILE ICON-ONLY BOTTOM BAR TERKUNCI DI BAWAH (< 768px)
-         Urutan: Jadwal -> Pengumuman -> Home (Default Aktif) -> Rombel+Siswa -> Dokumen
          ==================================================================== -->
     <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah Mobile">
       <button type="button" class="mob-nav-btn" data-nav-tab="tab-jadwal" aria-label="Jadwal" title="Setting Jadwal">
@@ -2771,7 +2746,7 @@
   </div>
 
   <!-- ======================================================================
-       MODAL GANTI KODE AKSES SEKOLAH (KHUSUS POPUP MOBILE)
+       MODAL GANTI KODE AKSES SEKOLAH (MOBILE)
        ====================================================================== -->
   <div id="mob-access-code-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mob-code-modal-title">
     <div class="modal-card">
@@ -2858,9 +2833,25 @@
       </div>
       <div class="grid-2">
         <div class="form-group">
+          <label class="form-label" for="stu-tempat-lahir">Tempat Lahir (Opsional)</label>
+          <input id="stu-tempat-lahir" class="input" type="text" placeholder="Contoh: Jakarta">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-tanggal-lahir">Tanggal Lahir (Format DD/MM/YYYY)</label>
+          <input id="stu-tanggal-lahir" class="input" type="text" maxlength="10" placeholder="DD/MM/YYYY (mis. 15/08/2008)">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
           <label class="form-label" for="stu-ortu">Nama Orang Tua / Wali (Min. 3 karakter) <span style="color:var(--danger);">*</span></label>
           <input id="stu-ortu" class="input" type="text" minlength="3" required>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="stu-password">Password Siswa (3–10 huruf/angka)</label>
+          <input id="stu-password" class="input" type="text" maxlength="10" placeholder="Kosongkan = auto 6 digit" autocomplete="off">
+        </div>
+      </div>
+      <div class="grid-2">
         <div class="form-group">
           <label class="form-label" for="stu-status">Status Kelulusan <span style="color:var(--danger);">*</span></label>
           <select id="stu-status" class="select">
@@ -2869,12 +2860,6 @@
             <option value="DITUNDA">DITUNDA</option>
           </select>
         </div>
-      </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label" for="stu-alamat">Alamat (Opsional)</label>
-          <input id="stu-alamat" class="input" type="text">
-        </div>
         <div class="form-group">
           <label class="form-label" for="stu-active">Status Akun Siswa</label>
           <select id="stu-active" class="select">
@@ -2882,6 +2867,10 @@
             <option value="false">Non-Aktif (Dikecualikan &amp; Tidak Bisa Login)</option>
           </select>
         </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="stu-alamat">Alamat (Opsional)</label>
+        <input id="stu-alamat" class="input" type="text">
       </div>
       <div class="form-group">
         <label class="form-label" for="stu-ket">Keterangan (Opsional)</label>
@@ -2902,7 +2891,7 @@
   <script src="js/image-compress.js"></script>
   <script src="js/admin-dashboard.js"></script>
   <script>
-    /* 1. Sinkronisasi Tinggi Aktual Header & Footer Fixed Mobile agar Konten Selalu Pas */
+    /* 1. Sinkronisasi Tinggi Aktual Header & Footer Fixed Mobile */
     (function () {
       function syncMobileBarsGeometry() {
         const headerEl = document.querySelector('.mobile-admin-header');
@@ -2941,35 +2930,20 @@
       });
     })();
 
-    /* 2. Format Singkat Tanggal Realtime pada Tampilan Mobile (Dddd, DD Mmm YYY) */
+    /* 2. Format Singkat Tanggal Realtime pada Tampilan Mobile */
     (function () {
       const dateEl = document.getElementById('dash-now-date');
       if (!dateEl) return;
 
       const dayShort = {
-        senin: 'Sen',
-        selasa: 'Sel',
-        rabu: 'Rab',
-        kamis: 'Kam',
-        jumat: 'Jum',
-        "jum'at": 'Jum',
-        sabtu: 'Sab',
-        minggu: 'Min'
+        senin: 'Sen', selasa: 'Sel', rabu: 'Rab', kamis: 'Kam',
+        jumat: 'Jum', "jum'at": 'Jum', sabtu: 'Sab', minggu: 'Min'
       };
 
       const monthShort = {
-        januari: 'Jan',
-        februari: 'Feb',
-        maret: 'Mar',
-        april: 'Apr',
-        mei: 'Mei',
-        juni: 'Jun',
-        juli: 'Jul',
-        agustus: 'Agu',
-        september: 'Sep',
-        oktober: 'Okt',
-        november: 'Nov',
-        desember: 'Des'
+        januari: 'Jan', februari: 'Feb', maret: 'Mar', april: 'Apr',
+        mei: 'Mei', juni: 'Jun', juli: 'Jul', agustus: 'Agu',
+        september: 'Sep', oktober: 'Okt', november: 'Nov', desember: 'Des'
       };
 
       let lastFullDate = '';
@@ -3073,13 +3047,9 @@
       function openCodeModal() {
         syncModalState();
         setFeedback('');
-        if (mobInput) {
-          mobInput.value = '';
-        }
+        if (mobInput) mobInput.value = '';
         modal.classList.add('open', 'is-visible');
-        setTimeout(() => {
-          if (mobInput) mobInput.focus();
-        }, 60);
+        setTimeout(() => { if (mobInput) mobInput.focus(); }, 60);
       }
 
       function closeCodeModal() {
@@ -3092,9 +3062,7 @@
       btnOpen.addEventListener('click', openCodeModal);
       if (btnCloseX) btnCloseX.addEventListener('click', closeCodeModal);
       if (btnCancel) btnCancel.addEventListener('click', closeCodeModal);
-      modal.addEventListener('click', function (e) {
-        if (e.target === modal) closeCodeModal();
-      });
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeCodeModal(); });
 
       if (mobInput) {
         mobInput.addEventListener('input', function () {
@@ -3106,16 +3074,11 @@
         btnCopy.addEventListener('click', function () {
           const code = getCurrentCode();
           if (!code || code === '------') return;
-          if (deskCopyBtn) {
-            deskCopyBtn.click();
-          } else if (navigator.clipboard) {
-            navigator.clipboard.writeText(code).catch(() => {});
-          }
+          if (deskCopyBtn) deskCopyBtn.click();
+          else if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
           const orig = btnCopy.textContent;
           btnCopy.textContent = 'Tersalin!';
-          setTimeout(() => {
-            btnCopy.textContent = orig;
-          }, 1400);
+          setTimeout(() => { btnCopy.textContent = orig; }, 1400);
         });
       }
 
@@ -3137,7 +3100,6 @@
           }
 
           setFeedback('Menyimpan kode akses baru...', false);
-
           if (deskEditBtn && deskEditForm && deskEditForm.classList.contains('hidden')) {
             deskEditBtn.click();
           }
@@ -3145,9 +3107,7 @@
             deskInput.value = newCode;
             deskInput.dispatchEvent(new Event('input', { bubbles: true }));
           }
-          if (deskSaveBtn) {
-            deskSaveBtn.click();
-          }
+          if (deskSaveBtn) deskSaveBtn.click();
 
           let checks = 0;
           const poll = setInterval(() => {
@@ -3171,11 +3131,7 @@
       }
     })();
 
-    /* 4. Penyempurnaan Halaman Rombel & Siswa:
-          - Tombol Select All, Batal, Invert aktif (muncul di desktop, sembunyi di mobile)
-          - Hapus tombol Hapus per baris siswa pada kolom Aksi
-          - Nonaktifkan paging saat sort/filter rombel tertentu (tampilkan semua siswa rombel tsb),
-            dan aktifkan paging hanya saat Tampilkan Semua atau Menu Pencarian */
+    /* 4. Penyempurnaan Halaman Rombel & Siswa */
     (function () {
       const tbody = document.getElementById('tbody-siswa');
       const chkHeaderAll = document.getElementById('chk-header-all');
@@ -3238,7 +3194,6 @@
             : boxes.map(function (cb) { return cb.checked; });
           snapshotBeforeClick = null;
 
-          // Tunggu 1 microtask agar jika admin-dashboard.js sudah membalikkan, tidak terbalik dua kali
           Promise.resolve().then(function () {
             const current = getRowCheckboxes();
             const alreadyChanged = current.some(function (cb, idx) {
@@ -3251,7 +3206,6 @@
         });
       }
 
-      /* Hapus tombol Hapus di setiap siswa pada kolom Aksi */
       function stripRowDeleteButtons() {
         if (!tbody) return;
         tbody.querySelectorAll('tr').forEach(function (tr) {
@@ -3274,9 +3228,6 @@
         });
       }
 
-      /* Aturan Paging:
-         - Jika sort/filter berdasarkan rombel tertentu -> tanpa paging (tampilkan semua data rombel tsb)
-         - Paging hanya aktif ketika pilih Tampilkan Semua (Semua Rombel) atau masuk menu pencarian */
       let userPreferredPageSize = (selectPageSize && selectPageSize.value && selectPageSize.value !== 'ALL')
         ? selectPageSize.value
         : '20';
@@ -3322,7 +3273,6 @@
         if (!selectPageSize || !pageControls) return;
 
         if (isSpecificRombelSelected()) {
-          // Rombel tertentu dipilih: sembunyikan paging & tampilkan semua siswa pada rombel tersebut
           selectPageSize.classList.add('hidden');
           pageControls.classList.add('hidden');
           if (selectPageSize.value !== 'ALL') {
@@ -3330,7 +3280,6 @@
             setPageSizeProgrammatically('ALL');
           }
         } else {
-          // Tampilkan Semua (Semua Rombel) atau Menu Pencarian: aktifkan paging
           selectPageSize.classList.remove('hidden');
           pageControls.classList.remove('hidden');
           if (autoForcedAll || (selectPageSize.value === 'ALL' && userPreferredPageSize !== 'ALL')) {
@@ -3341,38 +3290,26 @@
       }
 
       if (selectRombel) {
-        selectRombel.addEventListener('change', function () {
-          setTimeout(syncSiswaPagingMode, 0);
-        });
-        const rombelOptObs = new MutationObserver(function () {
-          setTimeout(syncSiswaPagingMode, 0);
-        });
+        selectRombel.addEventListener('change', function () { setTimeout(syncSiswaPagingMode, 0); });
+        const rombelOptObs = new MutationObserver(function () { setTimeout(syncSiswaPagingMode, 0); });
         rombelOptObs.observe(selectRombel, { childList: true });
       }
 
       if (searchBoxWrap) {
-        const searchVisObs = new MutationObserver(function () {
-          setTimeout(syncSiswaPagingMode, 0);
-        });
+        const searchVisObs = new MutationObserver(function () { setTimeout(syncSiswaPagingMode, 0); });
         searchVisObs.observe(searchBoxWrap, { attributes: true, attributeFilter: ['class'] });
       }
 
       if (searchInput) {
-        searchInput.addEventListener('input', function () {
-          setTimeout(syncSiswaPagingMode, 0);
-        });
+        searchInput.addEventListener('input', function () { setTimeout(syncSiswaPagingMode, 0); });
       }
 
       if (btnCloseSearch) {
-        btnCloseSearch.addEventListener('click', function () {
-          setTimeout(syncSiswaPagingMode, 0);
-        });
+        btnCloseSearch.addEventListener('click', function () { setTimeout(syncSiswaPagingMode, 0); });
       }
 
       if (tbody) {
-        const tbodyObs = new MutationObserver(function () {
-          stripRowDeleteButtons();
-        });
+        const tbodyObs = new MutationObserver(function () { stripRowDeleteButtons(); });
         tbodyObs.observe(tbody, { childList: true, subtree: true });
       }
 
