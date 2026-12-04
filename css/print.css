@@ -1,0 +1,52 @@
+/* ==========================================================================
+   Styling Cetak / PDF Vektor Tajam (A4 / F4 / Letter Dinamis)
+   ========================================================================== */
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    opacity: 1 !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print,
+  .topbar,
+  .status-banner,
+  .confetti-layer,
+  .toast {
+    display: none !important;
+  }
+
+  .container,
+  .container-narrow {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .skl-sheet {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    color: #000000 !important;
+  }
+
+  .skl-nilai-table tr {
+    page-break-inside: avoid;
+  }
+
+  .skl-signature-wrap {
+    page-break-inside: avoid;
+  }
+}
