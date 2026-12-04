@@ -122,6 +122,103 @@
     }
 
     /* ==========================================================================
+       LOG REALTIME HEADER, PAGER & TABEL ANTI-WRAP + STICKY NAMA DI KIRI
+       ========================================================================== */
+    #check-log-count-badge {
+      display: none !important;
+    }
+
+    .log-rt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .log-rt-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .log-rt-search-input {
+      min-height: 34px;
+      width: 220px;
+      font-size: 0.82rem;
+      min-width: 0;
+    }
+
+    .log-rt-pager {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .log-rt-pager .btn-xs {
+      min-height: 34px;
+      padding: 0 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .log-rt-page-ind {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      padding: 0 4px;
+      min-width: 34px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    #table-check-log {
+      width: max-content !important;
+      min-width: 100% !important;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    #table-check-log th,
+    #table-check-log td {
+      white-space: nowrap !important;
+      vertical-align: middle !important;
+    }
+
+    #table-check-log th.sticky-log-nama,
+    #table-check-log td.sticky-log-nama {
+      position: sticky !important;
+      left: 0 !important;
+      box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.16);
+    }
+
+    #table-check-log th.sticky-log-nama {
+      z-index: 4 !important;
+      background-color: var(--surface-alt) !important;
+    }
+
+    #table-check-log td.sticky-log-nama {
+      z-index: 2 !important;
+      background-color: var(--surface) !important;
+      font-weight: 700;
+    }
+
+    #table-check-log tbody tr:hover td.sticky-log-nama {
+      background-color: #e6f3f1 !important;
+    }
+
+    html[data-theme="dark"] #table-check-log tbody tr:hover td.sticky-log-nama {
+      background-color: #1c3444 !important;
+    }
+
+    /* ==========================================================================
        PANEL DIAGRAM PIE 3D: KETERANGAN WARNA SELALU DI BAWAH PIE (DESKTOP & MOBILE)
        ========================================================================== */
     .pie3d-stage {
@@ -582,6 +679,7 @@
         color: #ffffff;
       }
 
+      /* Tombol Logout Berwarna Merah (Desktop) */
       .admin-left-sidebar .sidebar-logout-btn {
         width: 100%;
         display: inline-flex;
@@ -590,22 +688,27 @@
         gap: 7px;
         padding: 8px 12px;
         border-radius: 10px;
-        border: 1.25px solid rgba(220, 38, 38, 0.35);
-        background: rgba(220, 38, 38, 0.08);
-        color: #dc2626;
+        border: 1.25px solid #b91c1c;
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #ffffff;
         font-size: 0.8rem;
         font-weight: 800;
         cursor: pointer;
-        transition: background-color 0.18s ease;
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24);
+        transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
       }
 
       html[data-theme="dark"] .admin-left-sidebar .sidebar-logout-btn {
-        color: #fca5a5;
-        background: rgba(239, 68, 68, 0.14);
+        color: #ffffff;
+        border-color: #ef4444;
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.32);
       }
 
       .admin-left-sidebar .sidebar-logout-btn:hover {
-        background: rgba(220, 38, 38, 0.16);
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(220, 38, 38, 0.34);
       }
 
       .admin-main {
@@ -753,6 +856,39 @@
         padding-right: 2px;
       }
 
+      #tab-siswa:not(.hidden) {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        padding-right: 0 !important;
+      }
+
+      #tab-siswa .stu-stats-5,
+      #tab-siswa .siswa-header-row,
+      #tab-siswa #upload-progress-alert,
+      #tab-siswa .siswa-toolbar-bar,
+      #tab-siswa .siswa-pagination-bar {
+        flex-shrink: 0 !important;
+      }
+
+      #tab-siswa > .card {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        margin-bottom: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+
+      #tab-siswa .table-wrap {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow: auto !important;
+        position: relative !important;
+      }
+
       /* Tampilkan tombol Select All, Batal, Invert di Layar Laptop / Desktop */
       .chk-group-pills {
         display: inline-flex !important;
@@ -839,6 +975,19 @@
         background: rgba(255, 255, 255, 0.14) !important;
         border: 1px solid rgba(255, 255, 255, 0.22) !important;
         color: #ffffff !important;
+      }
+
+      /* Tombol Logout Berwarna Merah (Mobile Header) */
+      .mobile-admin-header #btn-mob-logout {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+        border: 1px solid rgba(254, 202, 202, 0.55) !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(220, 38, 38, 0.38) !important;
+      }
+
+      .mobile-admin-header #btn-mob-logout:active {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+        transform: scale(0.96);
       }
 
       .admin-main {
@@ -1179,16 +1328,83 @@
         border-color: rgba(94, 234, 212, 0.28) !important;
       }
 
+      /* Jam Buka & Jam Tutup Digeser ke Baris ke-3 di Bawah Tanggal pada Mobile */
       .schedule-mini-val {
-        font-size: 0.68rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 2px !important;
+        font-size: 0.67rem !important;
         font-weight: 800 !important;
-        line-height: 1.2 !important;
+        line-height: 1.18 !important;
         color: var(--text, #0f172a) !important;
-        word-break: break-word;
+      }
+
+      .sched-date-line {
+        display: block !important;
+        font-size: 0.67rem !important;
+        font-weight: 800 !important;
+        line-height: 1.18 !important;
+        white-space: nowrap !important;
+      }
+
+      .sched-time-line {
+        display: block !important;
+        font-size: 0.66rem !important;
+        font-weight: 800 !important;
+        line-height: 1.18 !important;
+        color: var(--adm-teal, #0f766e) !important;
+        white-space: nowrap !important;
       }
 
       html[data-theme="dark"] .schedule-mini-val {
         color: var(--text, #f1f5f9) !important;
+      }
+
+      html[data-theme="dark"] .sched-time-line {
+        color: #5eead4 !important;
+      }
+
+      /* Toolbar Pencarian & Back .../... Next pada Log Realtime (Mobile) */
+      .log-rt-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+      }
+
+      .log-rt-controls {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+
+      .log-rt-search-input {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 34px !important;
+        font-size: 0.78rem !important;
+        padding: 4px 9px !important;
+      }
+
+      .log-rt-pager {
+        flex: 0 0 auto !important;
+        gap: 3px !important;
+      }
+
+      .log-rt-pager .btn-xs {
+        min-height: 34px !important;
+        padding: 0 7px !important;
+        font-size: 0.71rem !important;
+      }
+
+      .log-rt-page-ind {
+        font-size: 0.72rem !important;
+        min-width: 28px !important;
+        padding: 0 2px !important;
       }
 
       .dash-countdown-wrap {
@@ -1264,12 +1480,122 @@
     }
 
     /* ==========================================================================
-       POPUP JENDELA GANTI KODE AKSES SEKOLAH (MOBILE)
+       POPUP JENDELA GANTI KODE AKSES SEKOLAH & KONFIRMASI LOGOUT MODERN
        ========================================================================== */
     .modal-backdrop.is-visible {
       display: flex !important;
       opacity: 1 !important;
       pointer-events: auto !important;
+    }
+
+    @keyframes logoutModalPop {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    #logout-confirm-modal {
+      z-index: 2200 !important;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .logout-modal-card {
+      max-width: 390px !important;
+      width: calc(100% - 28px) !important;
+      padding: 24px 22px 20px !important;
+      border-radius: 18px !important;
+      text-align: center;
+      animation: logoutModalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .logout-modal-icon-wrap {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.11);
+      border: 1.5px solid rgba(220, 38, 38, 0.26);
+      color: #dc2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.14);
+    }
+
+    html[data-theme="dark"] .logout-modal-icon-wrap {
+      background: rgba(248, 113, 113, 0.15);
+      border-color: rgba(248, 113, 113, 0.32);
+      color: #f87171;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    }
+
+    .logout-modal-title {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .logout-modal-desc {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary, var(--muted));
+      line-height: 1.5;
+    }
+
+    .logout-modal-session-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 5px 12px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--subpanel-border);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .logout-modal-session-pill span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logout-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .logout-modal-actions .btn {
+      width: 100%;
+      min-height: 42px;
+      justify-content: center;
+      font-weight: 800;
+      border-radius: 11px;
+    }
+
+    .btn-logout-solid {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+      border: 1.25px solid #b91c1c !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+    }
+
+    .btn-logout-solid:hover:not(:disabled) {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.36);
     }
 
     .mob-code-current-box {
@@ -1437,12 +1763,7 @@
     }
 
     /* =========================================================================
-       TABEL MASTER SISWA (15 KOLOM):
-       1:No, 2:Nama, 3:Rombel, 4:Jurusan, 5:NIS, 6:NISN, 7:Tempat Lahir,
-       8:Tanggal Lahir, 9:Alamat, 10:Nama Ortu, 11:Password, 12:Kelulusan,
-       13:Keterangan, 14:Status, 15:Aksi
-       - Selain kolom Jurusan (4), Alamat (9), dan Keterangan (13),
-         isinya TIDAK di-wrap teks (white-space: nowrap) & lebar menyesuaikan
+       TABEL MASTER SISWA (15 KOLOM)
        ========================================================================= */
     #table-siswa-master {
       width: max-content !important;
@@ -1452,7 +1773,35 @@
       border-spacing: 0;
     }
 
+    #btn-edit-selected {
+      flex-shrink: 0;
+      min-height: 35px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      border-color: var(--adm-teal, #0f766e);
+      color: var(--adm-teal, #0f766e);
+      background: rgba(29, 120, 116, 0.08);
+    }
+    #btn-edit-selected:hover {
+      background: rgba(29, 120, 116, 0.16);
+    }
+    html[data-theme="dark"] #btn-edit-selected {
+      border-color: #5eead4;
+      color: #5eead4;
+      background: rgba(94, 234, 212, 0.12);
+    }
+
     #table-siswa-master thead th {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 6 !important;
+      background-color: var(--surface-alt) !important;
       text-align: center !important;
       vertical-align: middle !important;
       padding: 6px 10px !important;
@@ -1467,7 +1816,6 @@
       line-height: 1.28 !important;
     }
 
-    /* Semua kolom selain Jurusan (4), Alamat (9), Keterangan (13): DILARANG WRAP */
     #table-siswa-master th:not(:nth-child(4)):not(:nth-child(9)):not(:nth-child(13)),
     #table-siswa-master td:not(:nth-child(4)):not(:nth-child(9)):not(:nth-child(13)) {
       white-space: nowrap !important;
@@ -1484,7 +1832,6 @@
       max-height: none !important;
     }
 
-    /* Kolom 4 (Jurusan), Kolom 9 (Alamat), dan Kolom 13 (Keterangan): Wrapping teks penuh */
     #table-siswa-master th:nth-child(4),
     #table-siswa-master td:nth-child(4),
     #table-siswa-master th:nth-child(9),
@@ -1531,7 +1878,6 @@
       border-color: rgba(94, 234, 212, 0.28);
     }
 
-    /* Hilangkan tombol Hapus per siswa di kolom Aksi */
     #table-siswa-master tbody td:last-child .btn-danger,
     #table-siswa-master tbody td:last-child [data-action="delete"],
     #table-siswa-master tbody td:last-child [data-delete-id],
@@ -1560,40 +1906,56 @@
 
     #table-siswa-master th.col-no,
     #table-siswa-master td.col-no {
-      position: static !important;
-      width: 58px;
-      min-width: 58px;
+      position: sticky !important;
+      left: 0 !important;
+      width: 64px !important;
+      min-width: 64px !important;
+      max-width: 64px !important;
+      box-sizing: border-box !important;
       text-align: center !important;
       white-space: nowrap !important;
     }
+    #table-siswa-master th.col-no {
+      z-index: 8 !important;
+      top: 0 !important;
+      background-color: var(--surface-alt) !important;
+    }
+    #table-siswa-master td.col-no {
+      z-index: 4 !important;
+      background-color: var(--surface) !important;
+    }
 
-    /* Kolom Nama Siswa Terkunci di Kiri tanpa membungkus teks */
     #table-siswa-master th.sticky-nama-col,
     #table-siswa-master td.sticky-nama-col {
       position: sticky !important;
-      left: 0 !important;
+      left: var(--col-no-w, 64px) !important;
       min-width: 155px;
       max-width: none !important;
       white-space: nowrap !important;
       box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.16);
     }
     #table-siswa-master th.sticky-nama-col {
-      z-index: 5 !important;
+      z-index: 8 !important;
+      top: 0 !important;
       background-color: var(--surface-alt) !important;
     }
     #table-siswa-master td.sticky-nama-col {
-      z-index: 3 !important;
+      z-index: 4 !important;
       background-color: var(--surface) !important;
     }
+    #table-siswa-master tbody tr:hover td.col-no,
     #table-siswa-master tbody tr:hover td.sticky-nama-col {
       background-color: #e6f3f1 !important;
     }
+    html[data-theme="dark"] #table-siswa-master tbody tr:hover td.col-no,
     html[data-theme="dark"] #table-siswa-master tbody tr:hover td.sticky-nama-col {
       background-color: #1c3444 !important;
     }
+    #table-siswa-master tbody tr.stu-row-inactive td.col-no,
     #table-siswa-master tbody tr.stu-row-inactive td.sticky-nama-col {
       background-color: #f1f5f9 !important;
     }
+    html[data-theme="dark"] #table-siswa-master tbody tr.stu-row-inactive td.col-no,
     html[data-theme="dark"] #table-siswa-master tbody tr.stu-row-inactive td.sticky-nama-col {
       background-color: #1c263b !important;
     }
@@ -1726,44 +2088,93 @@
       }
     }
     @media (max-width: 767px) {
+      #tab-siswa:not(.hidden) {
+        display: flex !important;
+        flex-direction: column !important;
+        height: calc(100dvh - var(--mob-header-h, 56px) - var(--mob-footer-h, 54px) - 20px) !important;
+        max-height: calc(100dvh - var(--mob-header-h, 56px) - var(--mob-footer-h, 54px) - 20px) !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+      #tab-siswa .stu-stats-5,
+      #tab-siswa .siswa-header-row,
+      #tab-siswa #upload-progress-alert,
+      #tab-siswa .siswa-toolbar-bar,
+      #tab-siswa .siswa-pagination-bar {
+        flex-shrink: 0 !important;
+      }
+      #tab-siswa > .card {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        margin-bottom: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      #tab-siswa .table-wrap {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow: auto !important;
+        -webkit-overflow-scrolling: touch;
+        position: relative !important;
+      }
+      #btn-edit-selected {
+        min-height: 31px !important;
+        padding: 4px 7px !important;
+        font-size: 0.71rem !important;
+      }
       .stu-stats-5 {
+        display: grid !important;
         grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
         gap: 4px !important;
         margin-bottom: 8px !important;
       }
       .stu-stats-5 .dash-stat-box {
-        flex-direction: column !important;
+        display: flex !important;
+        flex-direction: row !important;
         align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        padding: 6px 2px !important;
-        gap: 2px !important;
-        border-radius: 10px !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        padding: 5px 4px !important;
+        gap: 4px !important;
+        border-radius: 9px !important;
         min-width: 0 !important;
+        overflow: hidden !important;
       }
       .stu-stats-5 .dash-stat-icon {
-        width: 22px !important;
-        height: 22px !important;
-        border-radius: 6px !important;
+        width: 18px !important;
+        height: 18px !important;
+        border-radius: 5px !important;
+        flex-shrink: 0 !important;
       }
       .stu-stats-5 .dash-stat-icon svg {
-        width: 13px !important;
-        height: 13px !important;
+        width: 11px !important;
+        height: 11px !important;
       }
       .stu-stats-5 .dash-stat-meta {
-        width: 100% !important;
-        text-align: center !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        text-align: left !important;
       }
       .stu-stats-5 .dash-stat-label {
-        font-size: 0.56rem !important;
-        line-height: 1.1 !important;
+        font-size: 0.52rem !important;
+        font-weight: 700 !important;
+        line-height: 1.12 !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
+        max-width: 100% !important;
       }
       .stu-stats-5 .dash-stat-value {
-        font-size: 0.92rem !important;
+        font-size: 0.82rem !important;
+        font-weight: 800 !important;
         line-height: 1.15 !important;
+        white-space: nowrap !important;
       }
       .siswa-card-title {
         font-size: 0.78rem !important;
@@ -1818,8 +2229,17 @@
         font-size: 0.74rem !important;
         line-height: 1.24 !important;
       }
+      #table-siswa-master th.col-no,
+      #table-siswa-master td.col-no {
+        width: 56px !important;
+        min-width: 56px !important;
+        max-width: 56px !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+      }
       #table-siswa-master th.sticky-nama-col,
       #table-siswa-master td.sticky-nama-col {
+        left: var(--col-no-w, 56px) !important;
         min-width: 130px !important;
         max-width: none !important;
       }
@@ -2077,8 +2497,8 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;min-width:0;">
               <div style="min-width:0;">
                 <h2 class="card-title" style="margin:0;">
-                  <span class="lbl-desktop">Statistik Cek Kelulusan (Pie 3D)</span>
-                  <span class="lbl-mobile">Cek Kelulusan (Pie 3D)</span>
+                  <span class="lbl-desktop">Statistik Cek Lulus Realtime</span>
+                  <span class="lbl-mobile">Cek Lulus Realtime</span>
                 </h2>
                 <p class="card-sub mobile-hide-sub" style="margin:2px 0 0;">Siswa yang berhasil login otomatis tercatat timestamp pengecekan.</p>
               </div>
@@ -2160,26 +2580,31 @@
         </div>
 
         <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;flex-shrink:0;">
+          <div class="log-rt-header">
             <div>
               <h2 class="card-title">Log Realtime Siswa Terakhir Mengecek Kelulusan</h2>
               <p class="card-sub mobile-hide-sub" style="margin:0;">Menampilkan riwayat siswa yang telah login dan membuka pengumuman kelulusan.</p>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span id="check-log-count-badge" class="badge badge-teal">0 Tercatat</span>
-              <input id="search-check-log" class="input" type="search" placeholder="Cari kelas, nama, atau NIS..." style="min-height:34px;width:230px;font-size:0.82rem;">
+            <div class="log-rt-controls">
+              <span id="check-log-count-badge" class="badge badge-teal hidden">0 Tercatat</span>
+              <input id="search-check-log" class="input log-rt-search-input" type="search" placeholder="Cari nama, kelas, atau NIS...">
+              <div id="check-log-page-controls" class="log-rt-pager" aria-label="Navigasi Halaman Log Realtime">
+                <button type="button" id="btn-log-prev" class="btn btn-outline btn-xs" title="Halaman sebelumnya" disabled>‹ Back</button>
+                <span id="log-page-indicator" class="log-rt-page-ind tabular">1/1</span>
+                <button type="button" id="btn-log-next" class="btn btn-outline btn-xs" title="Halaman berikutnya" disabled>Next ›</button>
+              </div>
             </div>
           </div>
 
           <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table" id="table-check-log">
               <thead>
                 <tr>
-                  <th>Kelas</th>
-                  <th>Nama Siswa</th>
-                  <th>NIS</th>
-                  <th>Status</th>
-                  <th>Tanggal &amp; Jam Cek Lulus</th>
+                  <th class="sticky-log-nama sortable-th" data-log-sort="nama">Nama Siswa <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-log-sort="kelas">Kelas <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-log-sort="nis">NIS <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-log-sort="status">Status <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-log-sort="waktu">Tanggal &amp; Jam Cek Lulus <span class="sort-ind">⇅</span></th>
                 </tr>
               </thead>
               <tbody id="tbody-check-log">
@@ -2538,6 +2963,11 @@
               </div>
             </div>
 
+            <button type="button" id="btn-edit-selected" class="btn btn-outline btn-xs hidden" title="Edit 1 data siswa terpilih">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Edit
+            </button>
+
             <div class="siswa-toolbar-actions">
               <div class="chk-group-pills" role="group" aria-label="Pilihan Baris Siswa">
                 <button type="button" id="btn-select-all" class="btn btn-outline btn-xs" title="Pilih semua siswa yang tampil">Select All</button>
@@ -2883,6 +3313,39 @@
     </div>
   </div>
 
+  <!-- ======================================================================
+       MODAL KONFIRMASI LOGOUT MODERN (SESUAI TEMA LIGHT / DARK)
+       ====================================================================== -->
+  <div id="logout-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title">
+    <div class="modal-card logout-modal-card">
+      <div class="logout-modal-icon-wrap" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </div>
+      <h2 id="logout-modal-title" class="logout-modal-title">Keluar dari Panel Admin?</h2>
+      <p class="logout-modal-desc">
+        Sesi login Anda akan diakhiri. Pastikan seluruh perubahan data maupun pengaturan pengumuman telah disimpan.
+      </p>
+      <div class="logout-modal-session-pill">
+        <span id="logout-modal-school-label">Admin Sekolah</span>
+      </div>
+      <div class="logout-modal-actions">
+        <button type="button" id="btn-cancel-logout" class="btn btn-outline">Batal</button>
+        <button type="button" id="btn-confirm-logout" class="btn btn-logout-solid">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Ya, Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Supabase & Modul Inti -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
@@ -2930,61 +3393,125 @@
       });
     })();
 
-    /* 2. Format Singkat Tanggal Realtime pada Tampilan Mobile */
+    /* 2. Format Singkat Tanggal Realtime & Pemisahan Baris Jam Buka/Tutup di Mobile */
     (function () {
       const dateEl = document.getElementById('dash-now-date');
-      if (!dateEl) return;
+      if (dateEl) {
+        const dayShort = {
+          senin: 'Sen', selasa: 'Sel', rabu: 'Rab', kamis: 'Kam',
+          jumat: 'Jum', "jum'at": 'Jum', sabtu: 'Sab', minggu: 'Min'
+        };
 
-      const dayShort = {
-        senin: 'Sen', selasa: 'Sel', rabu: 'Rab', kamis: 'Kam',
-        jumat: 'Jum', "jum'at": 'Jum', sabtu: 'Sab', minggu: 'Min'
-      };
+        const monthShort = {
+          januari: 'Jan', februari: 'Feb', maret: 'Mar', april: 'Apr',
+          mei: 'Mei', juni: 'Jun', juli: 'Jul', agustus: 'Agu',
+          september: 'Sep', oktober: 'Okt', november: 'Nov', desember: 'Des'
+        };
 
-      const monthShort = {
-        januari: 'Jan', februari: 'Feb', maret: 'Mar', april: 'Apr',
-        mei: 'Mei', juni: 'Jun', juli: 'Jul', agustus: 'Agu',
-        september: 'Sep', oktober: 'Okt', november: 'Nov', desember: 'Des'
-      };
+        let lastFullDate = '';
+        let isInternalUpdate = false;
 
-      let lastFullDate = '';
-      let isInternalUpdate = false;
-
-      function toShortIndonesianDate(raw) {
-        const clean = String(raw || '').trim();
-        const m = clean.match(/^([A-Za-z']+),\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
-        if (!m) return clean;
-        const dKey = m[1].toLowerCase();
-        const mKey = m[3].toLowerCase();
-        const dAbbr = dayShort[dKey] || m[1].slice(0, 3);
-        const dd = m[2].padStart(2, '0');
-        const mAbbr = monthShort[mKey] || m[3].slice(0, 3);
-        return `${dAbbr}, ${dd} ${mAbbr} ${m[4]}`;
-      }
-
-      function applyDateFormat() {
-        if (isInternalUpdate) return;
-        const current = dateEl.textContent.trim();
-        if (!current || current === 'Memuat tanggal...') return;
-
-        if (/^[A-Za-z']{4,},\s*\d{1,2}\s+[A-Za-z]{4,}\s+\d{4}$/.test(current)) {
-          lastFullDate = current;
+        function toShortIndonesianDate(raw) {
+          const clean = String(raw || '').trim();
+          const m = clean.match(/^([A-Za-z']+),\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+          if (!m) return clean;
+          const dKey = m[1].toLowerCase();
+          const mKey = m[3].toLowerCase();
+          const dAbbr = dayShort[dKey] || m[1].slice(0, 3);
+          const dd = m[2].padStart(2, '0');
+          const mAbbr = monthShort[mKey] || m[3].slice(0, 3);
+          return `${dAbbr}, ${dd} ${mAbbr} ${m[4]}`;
         }
 
+        function applyDateFormat() {
+          if (isInternalUpdate) return;
+          const current = dateEl.textContent.trim();
+          if (!current || current === 'Memuat tanggal...') return;
+
+          if (/^[A-Za-z']{4,},\s*\d{1,2}\s+[A-Za-z]{4,}\s+\d{4}$/.test(current)) {
+            lastFullDate = current;
+          }
+
+          const isMobile = window.innerWidth < 768;
+          const targetText = isMobile
+            ? toShortIndonesianDate(lastFullDate || current)
+            : (lastFullDate || current);
+
+          if (current !== targetText) {
+            isInternalUpdate = true;
+            dateEl.textContent = targetText;
+            isInternalUpdate = false;
+          }
+        }
+
+        const observer = new MutationObserver(applyDateFormat);
+        observer.observe(dateEl, { childList: true, characterData: true, subtree: true });
+        window.addEventListener('resize', applyDateFormat);
+      }
+
+      /* Pisahkan teks Jam Buka & Jam Tutup ke baris ke-3 di bawah Tanggal saat Mobile View */
+      const schedIds = ['dash-sched-buka', 'dash-sched-tutup'];
+      const schedState = new Map();
+
+      function escapeSchedHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function formatScheduleElement(el) {
+        if (!el) return;
+        const state = schedState.get(el) || { raw: '', internal: false };
+        if (state.internal) return;
+
+        const currentText = el.textContent.replace(/\s+/g, ' ').trim();
+        if (!currentText || currentText === '-') return;
+
+        if (!el.querySelector('.sched-date-line')) {
+          state.raw = currentText;
+        }
+        const raw = state.raw || currentText;
         const isMobile = window.innerWidth < 768;
-        const targetText = isMobile
-          ? toShortIndonesianDate(lastFullDate || current)
-          : (lastFullDate || current);
 
-        if (current !== targetText) {
-          isInternalUpdate = true;
-          dateEl.textContent = targetText;
-          isInternalUpdate = false;
+        state.internal = true;
+        schedState.set(el, state);
+
+        if (isMobile) {
+          const match = raw.match(/^(.+?)[,\s]+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s*[A-Za-z]{2,5})?)$/);
+          if (match) {
+            const datePart = match[1].replace(/[,\s]+$/, '');
+            const timePart = match[2].trim();
+            el.innerHTML =
+              '<span class="sched-date-line">' + escapeSchedHtml(datePart) + '</span>' +
+              '<span class="sched-time-line">' + escapeSchedHtml(timePart) + '</span>';
+          } else {
+            el.textContent = raw;
+          }
+        } else if (el.textContent !== raw || el.querySelector('.sched-date-line')) {
+          el.textContent = raw;
         }
+
+        setTimeout(function () {
+          const s = schedState.get(el);
+          if (s) s.internal = false;
+        }, 0);
       }
 
-      const observer = new MutationObserver(applyDateFormat);
-      observer.observe(dateEl, { childList: true, characterData: true, subtree: true });
-      window.addEventListener('resize', applyDateFormat);
+      schedIds.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        schedState.set(el, { raw: '', internal: false });
+        const obs = new MutationObserver(function () { formatScheduleElement(el); });
+        obs.observe(el, { childList: true, characterData: true, subtree: true });
+        formatScheduleElement(el);
+      });
+
+      window.addEventListener('resize', function () {
+        schedIds.forEach(function (id) {
+          formatScheduleElement(document.getElementById(id));
+        });
+      });
     })();
 
     /* 3. Pengendali Jendela Popup Ganti Kode Akses Sekolah di Mobile */
@@ -3308,14 +3835,468 @@
         btnCloseSearch.addEventListener('click', function () { setTimeout(syncSiswaPagingMode, 0); });
       }
 
+      const btnEditSelected = document.getElementById('btn-edit-selected');
+      const btnDeleteSelected = document.getElementById('btn-delete-selected');
+      const tableMaster = document.getElementById('table-siswa-master');
+      let lastSingleSelectedId = null;
+
+      function syncStickyNoWidth() {
+        if (!tableMaster) return;
+        const thNo = tableMaster.querySelector('thead th.col-no');
+        if (thNo && thNo.offsetWidth > 0) {
+          tableMaster.style.setProperty('--col-no-w', thNo.offsetWidth + 'px');
+        }
+      }
+
+      function getSelectedCount() {
+        const checkedBoxes = getRowCheckboxes().filter(function (cb) { return cb.checked; });
+        if (checkedBoxes.length === 1) {
+          lastSingleSelectedId = checkedBoxes[0].getAttribute('data-stu-id') || lastSingleSelectedId;
+        }
+        if (btnDeleteSelected) {
+          const m = (btnDeleteSelected.textContent || '').match(/\((\d+)\)/);
+          if (m) {
+            return parseInt(m[1], 10);
+          }
+        }
+        return checkedBoxes.length;
+      }
+
+      function syncEditSelectedButton() {
+        if (!btnEditSelected) return;
+        const count = getSelectedCount();
+        if (count === 0) {
+          lastSingleSelectedId = null;
+        }
+        if (count === 1) {
+          btnEditSelected.classList.remove('hidden');
+        } else {
+          btnEditSelected.classList.add('hidden');
+        }
+      }
+
+      if (btnEditSelected) {
+        btnEditSelected.addEventListener('click', function () {
+          const checkedBoxes = getRowCheckboxes().filter(function (cb) { return cb.checked; });
+          const targetId = checkedBoxes.length === 1
+            ? checkedBoxes[0].getAttribute('data-stu-id')
+            : lastSingleSelectedId;
+          if (!targetId || !tbody) return;
+
+          const directEditBtn = tbody.querySelector('[data-edit-stu="' + CSS.escape(String(targetId)) + '"]');
+          if (directEditBtn) {
+            directEditBtn.click();
+            return;
+          }
+
+          if (selectPageSize && selectPageSize.value !== 'ALL') {
+            selectPageSize.value = 'ALL';
+            selectPageSize.dispatchEvent(new Event('change', { bubbles: true }));
+            setTimeout(function () {
+              const foundBtn = tbody.querySelector('[data-edit-stu="' + CSS.escape(String(targetId)) + '"]');
+              if (foundBtn) foundBtn.click();
+            }, 30);
+          }
+        });
+      }
+
       if (tbody) {
-        const tbodyObs = new MutationObserver(function () { stripRowDeleteButtons(); });
+        tbody.addEventListener('change', function (e) {
+          if (e.target && e.target.matches('input[type="checkbox"]')) {
+            setTimeout(syncEditSelectedButton, 0);
+          }
+        });
+        const tbodyObs = new MutationObserver(function () {
+          stripRowDeleteButtons();
+          syncStickyNoWidth();
+          syncEditSelectedButton();
+        });
         tbodyObs.observe(tbody, { childList: true, subtree: true });
       }
+
+      if (chkHeaderAll) {
+        chkHeaderAll.addEventListener('change', function () {
+          setTimeout(syncEditSelectedButton, 0);
+        });
+      }
+
+      if (btnDeleteSelected) {
+        const delTextObs = new MutationObserver(function () {
+          syncEditSelectedButton();
+        });
+        delTextObs.observe(btnDeleteSelected, { childList: true, characterData: true, subtree: true, attributes: true });
+      }
+
+      window.addEventListener('resize', syncStickyNoWidth);
 
       document.addEventListener('DOMContentLoaded', function () {
         stripRowDeleteButtons();
         syncSiswaPagingMode();
+        syncStickyNoWidth();
+        syncEditSelectedButton();
+      });
+    })();
+
+    /* 5. Log Realtime Siswa: Urutan Kolom Nama (Sticky Kiri), Kelas, NIS, Status, Tgl & Waktu + Sort + Paging 20 */
+    (function () {
+      const tbody = document.getElementById('tbody-check-log');
+      const table = document.getElementById('table-check-log');
+      const searchInput = document.getElementById('search-check-log');
+      const btnPrev = document.getElementById('btn-log-prev');
+      const btnNext = document.getElementById('btn-log-next');
+      const pageInd = document.getElementById('log-page-indicator');
+
+      if (!tbody || !table) return;
+
+      const PAGE_SIZE = 20;
+      let allRecords = [];
+      let currentPage = 1;
+      let sortCol = null;
+      let sortDir = 'asc';
+      let isInternalRender = false;
+
+      const monthMap = {
+        jan: 0, januari: 0,
+        feb: 1, februari: 1,
+        mar: 2, maret: 2,
+        apr: 3, april: 3,
+        mei: 4,
+        jun: 5, juni: 5,
+        jul: 6, juli: 6,
+        agu: 7, agt: 7, agustus: 7,
+        sep: 8, sept: 8, september: 8,
+        okt: 9, oktober: 9,
+        nov: 10, november: 10,
+        des: 11, desember: 11
+      };
+
+      function parseIndoTimestamp(raw) {
+        const clean = String(raw || '').trim();
+        const m = clean.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})(?:[,\s]+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?)?/);
+        if (m) {
+          const day = parseInt(m[1], 10);
+          const mon = monthMap[m[2].toLowerCase()] ?? 0;
+          const yr = parseInt(m[3], 10);
+          const hh = parseInt(m[4] || '0', 10);
+          const mm = parseInt(m[5] || '0', 10);
+          const ss = parseInt(m[6] || '0', 10);
+          return new Date(yr, mon, day, hh, mm, ss).getTime();
+        }
+        const mSlash = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?)?/);
+        if (mSlash) {
+          return new Date(
+            parseInt(mSlash[3], 10),
+            parseInt(mSlash[2], 10) - 1,
+            parseInt(mSlash[1], 10),
+            parseInt(mSlash[4] || '0', 10),
+            parseInt(mSlash[5] || '0', 10),
+            parseInt(mSlash[6] || '0', 10)
+          ).getTime();
+        }
+        const parsed = Date.parse(clean);
+        return Number.isNaN(parsed) ? 0 : parsed;
+      }
+
+      function updateSortIndicators() {
+        table.querySelectorAll('thead th[data-log-sort]').forEach(function (th) {
+          const col = th.getAttribute('data-log-sort');
+          const ind = th.querySelector('.sort-ind');
+          if (col === sortCol) {
+            th.classList.add('sort-active');
+            if (ind) ind.textContent = sortDir === 'asc' ? '▲' : '▼';
+          } else {
+            th.classList.remove('sort-active');
+            if (ind) ind.textContent = '⇅';
+          }
+        });
+      }
+
+      function getProcessedRecords() {
+        const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        let list = allRecords;
+
+        if (q) {
+          list = list.filter(function (rec) {
+            return (
+              rec.namaText.toLowerCase().includes(q) ||
+              rec.kelasText.toLowerCase().includes(q) ||
+              rec.nisText.toLowerCase().includes(q) ||
+              rec.statusText.toLowerCase().includes(q) ||
+              rec.waktuText.toLowerCase().includes(q)
+            );
+          });
+        }
+
+        if (sortCol) {
+          const factor = sortDir === 'asc' ? 1 : -1;
+          list = list.slice().sort(function (a, b) {
+            if (sortCol === 'waktu') {
+              return (a.waktuTs - b.waktuTs) * factor;
+            }
+            if (sortCol === 'kelas' || sortCol === 'nis') {
+              return a[sortCol + 'Text'].localeCompare(b[sortCol + 'Text'], 'id', { numeric: true, sensitivity: 'base' }) * factor;
+            }
+            return a[sortCol + 'Text'].localeCompare(b[sortCol + 'Text'], 'id', { sensitivity: 'base' }) * factor;
+          });
+        }
+
+        return list;
+      }
+
+      function renderLogTable() {
+        const filtered = getProcessedRecords();
+        const total = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        if (pageInd) pageInd.textContent = currentPage + '/' + totalPages;
+        if (btnPrev) btnPrev.disabled = currentPage <= 1 || total === 0;
+        if (btnNext) btnNext.disabled = currentPage >= totalPages || total === 0;
+
+        isInternalRender = true;
+        tbody.innerHTML = '';
+
+        if (total === 0) {
+          const emptyTr = document.createElement('tr');
+          const emptyTd = document.createElement('td');
+          emptyTd.colSpan = 5;
+          emptyTd.style.textAlign = 'center';
+          emptyTd.style.color = 'var(--muted)';
+          emptyTd.style.padding = '20px';
+          emptyTd.textContent = allRecords.length === 0
+            ? 'Belum ada siswa yang tercatat mengecek kelulusan.'
+            : 'Tidak ada data log yang sesuai dengan pencarian.';
+          emptyTr.appendChild(emptyTd);
+          tbody.appendChild(emptyTr);
+          setTimeout(function () { isInternalRender = false; }, 0);
+          return;
+        }
+
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+        const frag = document.createDocumentFragment();
+
+        pageItems.forEach(function (rec) {
+          const tr = document.createElement('tr');
+
+          const tdNama = document.createElement('td');
+          tdNama.className = 'sticky-log-nama';
+          tdNama.innerHTML = rec.namaHTML;
+
+          const tdKelas = document.createElement('td');
+          tdKelas.innerHTML = rec.kelasHTML;
+
+          const tdNis = document.createElement('td');
+          tdNis.className = 'tabular';
+          tdNis.innerHTML = rec.nisHTML;
+
+          const tdStatus = document.createElement('td');
+          tdStatus.innerHTML = rec.statusHTML;
+
+          const tdWaktu = document.createElement('td');
+          tdWaktu.className = 'tabular';
+          tdWaktu.innerHTML = rec.waktuHTML;
+
+          tr.appendChild(tdNama);
+          tr.appendChild(tdKelas);
+          tr.appendChild(tdNis);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdWaktu);
+          frag.appendChild(tr);
+        });
+
+        tbody.appendChild(frag);
+        setTimeout(function () { isInternalRender = false; }, 0);
+      }
+
+      function harvestFromExternalRender() {
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        const extracted = [];
+
+        rows.forEach(function (tr) {
+          const tds = tr.querySelectorAll('td');
+          if (tds.length < 5) return;
+          // admin-dashboard.js merender urutan awal: [Kelas, Nama Siswa, NIS, Status, Tanggal & Jam]
+          const kelasHTML = tds[0].innerHTML;
+          const kelasText = tds[0].textContent.trim();
+          const namaHTML = tds[1].innerHTML;
+          const namaText = tds[1].textContent.trim();
+          const nisHTML = tds[2].innerHTML;
+          const nisText = tds[2].textContent.trim();
+          const statusHTML = tds[3].innerHTML;
+          const statusText = tds[3].textContent.trim();
+          const waktuHTML = tds[4].innerHTML;
+          const waktuText = tds[4].textContent.trim();
+
+          extracted.push({
+            namaHTML: namaHTML,
+            namaText: namaText,
+            kelasHTML: kelasHTML,
+            kelasText: kelasText,
+            nisHTML: nisHTML,
+            nisText: nisText,
+            statusHTML: statusHTML,
+            statusText: statusText,
+            waktuHTML: waktuHTML,
+            waktuText: waktuText,
+            waktuTs: parseIndoTimestamp(waktuText)
+          });
+        });
+
+        allRecords = extracted;
+        currentPage = 1;
+        renderLogTable();
+      }
+
+      const logObserver = new MutationObserver(function () {
+        if (isInternalRender) return;
+        harvestFromExternalRender();
+      });
+      logObserver.observe(tbody, { childList: true });
+
+      table.querySelectorAll('thead th[data-log-sort]').forEach(function (th) {
+        th.addEventListener('click', function () {
+          const col = th.getAttribute('data-log-sort');
+          if (!col) return;
+          if (sortCol === col) {
+            sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            sortCol = col;
+            sortDir = col === 'waktu' ? 'desc' : 'asc';
+          }
+          currentPage = 1;
+          updateSortIndicators();
+          renderLogTable();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function (e) {
+          e.stopImmediatePropagation();
+          currentPage = 1;
+          renderLogTable();
+        }, true);
+      }
+
+      if (btnPrev) {
+        btnPrev.addEventListener('click', function () {
+          if (currentPage > 1) {
+            currentPage -= 1;
+            renderLogTable();
+          }
+        });
+      }
+
+      if (btnNext) {
+        btnNext.addEventListener('click', function () {
+          const totalPages = Math.max(1, Math.ceil(getProcessedRecords().length / PAGE_SIZE));
+          if (currentPage < totalPages) {
+            currentPage += 1;
+            renderLogTable();
+          }
+        });
+      }
+    })();
+
+    /* 6. Popup Konfirmasi Logout Modern Sesuai Tema (Desktop & Mobile) */
+    (function () {
+      const modal = document.getElementById('logout-confirm-modal');
+      const btnCancel = document.getElementById('btn-cancel-logout');
+      const btnConfirm = document.getElementById('btn-confirm-logout');
+      const schoolLabel = document.getElementById('logout-modal-school-label');
+
+      if (!modal || !btnCancel || !btnConfirm) return;
+
+      let pendingTriggerBtn = null;
+
+      function syncLogoutSchoolInfo() {
+        if (!schoolLabel) return;
+        const deskSchool = (document.getElementById('sidebar-school-name')?.textContent || '').trim();
+        const mobSchool = (document.getElementById('mob-school-name')?.textContent || '').trim();
+        const deskTa = (document.getElementById('sidebar-ta-text')?.textContent || '').trim();
+        const name = (deskSchool && deskSchool !== 'Admin Sekolah')
+          ? deskSchool
+          : ((mobSchool && mobSchool !== 'Memuat Sekolah...') ? mobSchool : 'Admin Sekolah');
+        schoolLabel.textContent = deskTa ? (name + ' • ' + deskTa) : name;
+      }
+
+      function openLogoutModal(triggerBtn) {
+        pendingTriggerBtn = triggerBtn || document.getElementById('btn-logout');
+        syncLogoutSchoolInfo();
+        btnConfirm.disabled = false;
+        const span = btnConfirm.querySelector('span');
+        if (span) span.textContent = 'Ya, Logout';
+        modal.classList.add('open', 'is-visible');
+        setTimeout(function () { btnCancel.focus(); }, 50);
+      }
+
+      function closeLogoutModal() {
+        modal.classList.remove('open', 'is-visible');
+        pendingTriggerBtn = null;
+      }
+
+      /* Tangkap klik pada tombol logout desktop & mobile sebelum handler asli berjalan */
+      document.addEventListener('click', function (e) {
+        const targetBtn = e.target && e.target.closest ? e.target.closest('#btn-logout, #btn-mob-logout') : null;
+        if (!targetBtn) return;
+        if (e.__logoutConfirmed) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        openLogoutModal(targetBtn);
+      }, true);
+
+      btnCancel.addEventListener('click', closeLogoutModal);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeLogoutModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('is-visible')) {
+          closeLogoutModal();
+        }
+      });
+
+      btnConfirm.addEventListener('click', async function () {
+        btnConfirm.disabled = true;
+        const span = btnConfirm.querySelector('span');
+        if (span) span.textContent = 'Keluar...';
+
+        const trigger = pendingTriggerBtn || document.getElementById('btn-logout') || document.getElementById('btn-mob-logout');
+        const origConfirm = window.confirm;
+        window.confirm = function () { return true; };
+
+        try {
+          if (trigger) {
+            const confirmedEvent = new MouseEvent('click', {
+              bubbles: true,
+              cancelable: true,
+              view: window
+            });
+            confirmedEvent.__logoutConfirmed = true;
+            trigger.dispatchEvent(confirmedEvent);
+          }
+        } finally {
+          setTimeout(function () {
+            window.confirm = origConfirm;
+          }, 50);
+        }
+
+        /* Fallback aman bila modul eksternal belum mengarahkan halaman dalam 900ms */
+        setTimeout(async function () {
+          try {
+            const sbClient = window.sb || window.supabaseClient || window._supabase;
+            if (sbClient && sbClient.auth && typeof sbClient.auth.signOut === 'function') {
+              await sbClient.auth.signOut();
+            }
+          } catch (_) {}
+          try {
+            sessionStorage.clear();
+          } catch (_) {}
+          window.location.href = 'index.html';
+        }, 900);
       });
     })();
   </script>
