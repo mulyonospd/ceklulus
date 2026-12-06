@@ -1,52 +1,509 @@
 /* ==========================================================================
-   Styling Cetak / PDF Vektor Tajam (A4 / F4 / Letter Dinamis)
+   print.css - Pengaturan Kertas Cetak & PDF Vektor (SKL & Transkrip Nilai)
+   Mendukung kertas A4, F4/Folio, Letter secara presisi.
    ========================================================================== */
 
+:root {
+  --skl-paper-width: 210mm;
+  --skl-paper-min-height: 297mm;
+  --skl-margin-top: 15mm;
+  --skl-margin-right: 18mm;
+  --skl-margin-bottom: 15mm;
+  --skl-margin-left: 18mm;
+  --skl-font-family: "Times New Roman", Times, Georgia, serif;
+  --skl-font-size: 11.5pt;
+  --skl-line-height: 1.42;
+  --skl-table-font-size: 10pt;
+}
+
+.skl-sheet-viewport {
+  width: 100%;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.skl-paper {
+  width: var(--skl-paper-width);
+  min-height: var(--skl-paper-min-height);
+  margin: 0 auto;
+  padding: var(--skl-margin-top) var(--skl-margin-right) var(--skl-margin-bottom) var(--skl-margin-left);
+  background: #ffffff;
+  color: #000000;
+  font-family: var(--skl-font-family);
+  font-size: var(--skl-font-size);
+  line-height: var(--skl-line-height);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  position: relative;
+}
+
+.skl-paper.paper-a4 {
+  --skl-paper-width: 210mm;
+  --skl-paper-min-height: 297mm;
+}
+
+.skl-paper.paper-f4 {
+  --skl-paper-width: 215mm;
+  --skl-paper-min-height: 330mm;
+}
+
+.skl-paper.paper-letter {
+  --skl-paper-width: 216mm;
+  --skl-paper-min-height: 279mm;
+}
+
+/* Kop Surat */
+.skl-kop {
+  margin-bottom: 10pt;
+}
+
+.skl-kop-image-wrap {
+  width: 100%;
+  text-align: center;
+}
+
+.skl-kop-image {
+  width: 100%;
+  max-height: 44mm;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.skl-kop-standard {
+  display: grid;
+  grid-template-columns: 22mm 1fr 22mm;
+  align-items: center;
+  gap: 8pt;
+}
+
+.skl-kop-standard.logo-kiri-saja {
+  grid-template-columns: 22mm 1fr;
+}
+
+.skl-kop-standard.logo-kanan-saja {
+  grid-template-columns: 1fr 22mm;
+}
+
+.skl-kop-standard.logo-sembunyikan {
+  grid-template-columns: 1fr;
+}
+
+.skl-logo-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skl-logo-img {
+  max-width: 20mm;
+  max-height: 22mm;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.skl-kop-text {
+  text-align: center;
+}
+
+.skl-kop-line1 {
+  margin: 0;
+  font-size: 0.98em;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.skl-kop-school {
+  margin: 2pt 0;
+  font-size: 1.28em;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.skl-kop-address {
+  margin: 2pt 0 0;
+  font-size: 0.84em;
+  line-height: 1.28;
+}
+
+.skl-kop-divider {
+  margin-top: 7pt;
+  border-top: 2.2pt solid #000000;
+  border-bottom: 0.8pt solid #000000;
+  height: 4pt;
+}
+
+/* Judul & Nomor Surat */
+.skl-title-block {
+  text-align: center;
+  margin: 8pt 0 10pt;
+}
+
+.skl-doc-title {
+  margin: 0;
+  font-size: 1.16em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3pt;
+}
+
+.skl-doc-number {
+  margin: 2pt 0 0;
+  font-size: 0.95em;
+}
+
+/* Paragraf */
+.skl-paragraph,
+.skl-body-paragraphs p {
+  margin: 0 0 7pt;
+  text-align: justify;
+}
+
+/* Tabel Identitas */
+.skl-identity-wrap {
+  margin: 6pt 0 9pt 12pt;
+}
+
+.skl-identity-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.skl-identity-table td {
+  padding: 1.8pt 4pt 1.8pt 0;
+  vertical-align: top;
+}
+
+.skl-identity-table .id-label {
+  width: 34%;
+  white-space: nowrap;
+}
+
+.skl-identity-table .id-colon {
+  width: 12pt;
+  text-align: center;
+}
+
+.skl-identity-table .id-value.is-strong {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Kotak Keputusan Status */
+.skl-decision-block {
+  text-align: center;
+  margin: 8pt 0 10pt;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.skl-decision-intro {
+  margin: 0 0 5pt;
+}
+
+.skl-decision-box {
+  display: inline-block;
+  min-width: 50%;
+  padding: 5pt 20pt;
+  border: 1.6pt solid #14532d;
+  color: #14532d;
+  background: #f0fdf4;
+  font-size: 1.28em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.skl-decision-box.status-tidak-lulus {
+  border-color: #7f1d1d;
+  color: #7f1d1d;
+  background: #fef2f2;
+}
+
+.skl-decision-box.status-ditunda {
+  border-color: #78350f;
+  color: #78350f;
+  background: #fffbeb;
+}
+
+.skl-student-note {
+  margin: 5pt auto 0;
+  max-width: 86%;
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+/* Tabel Nilai */
+.skl-grades-section {
+  margin: 8pt 0 10pt;
+}
+
+.skl-grades-title {
+  margin: 0 0 5pt;
+  font-size: 0.98em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.skl-grades-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--skl-table-font-size);
+}
+
+.skl-grades-table thead {
+  display: table-header-group;
+}
+
+.skl-grades-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.skl-grades-table th,
+.skl-grades-table td {
+  border: 0.8pt solid #000000;
+  padding: 3.2pt 6pt;
+}
+
+.skl-grades-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  text-align: center;
+}
+
+.skl-grades-table .col-no {
+  width: 10mm;
+  text-align: center;
+}
+
+.skl-grades-table .col-mapel {
+  text-align: left;
+}
+
+.skl-grades-table .col-nilai {
+  width: 24mm;
+  text-align: center;
+}
+
+.skl-grades-table .col-predikat {
+  width: 22mm;
+  text-align: center;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+/* Catatan KKM / Khusus */
+.skl-special-note {
+  margin: 7pt 0 9pt;
+  padding: 5pt 8pt;
+  border-left: 2.2pt solid #154d79;
+  background: #f8fafc;
+  font-size: 0.9em;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Blok Tanda Tangan & Stempel */
+.skl-signature-row {
+  margin-top: 12pt;
+  display: flex;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.skl-signature-row.align-right {
+  justify-content: flex-end;
+}
+
+.skl-signature-row.align-left {
+  justify-content: flex-start;
+}
+
+.skl-signature-row.align-center {
+  justify-content: center;
+}
+
+.skl-ttd-box {
+  width: 72mm;
+  text-align: left;
+  position: relative;
+}
+
+.skl-ttd-date,
+.skl-ttd-role,
+.skl-ttd-name,
+.skl-ttd-nip {
+  margin: 0;
+  line-height: 1.32;
+}
+
+.skl-ttd-media {
+  position: relative;
+  height: 22mm;
+  margin: 2pt 0;
+  display: flex;
+  align-items: center;
+}
+
+.skl-ttd-img {
+  max-height: 20mm;
+  max-width: 54mm;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+}
+
+.skl-stempel-img {
+  position: absolute;
+  left: -22px;
+  top: -6px;
+  max-height: 26mm;
+  max-width: 26mm;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  z-index: 2;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.skl-ttd-name {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2pt;
+}
+
+.skl-ttd-nip {
+  font-size: 0.92em;
+}
+
+/* Responsif di Layar HP */
+@media screen and (max-width: 767px) {
+  .skl-sheet-viewport {
+    overflow-x: visible;
+    padding: 0;
+  }
+
+  .skl-paper {
+    width: 100%;
+    min-height: auto;
+    padding: 16px 12px 20px;
+    font-size: 12.5px;
+  }
+
+  .skl-kop-standard {
+    grid-template-columns: 42px 1fr 42px;
+    gap: 6px;
+  }
+
+  .skl-logo-img {
+    max-width: 40px;
+    max-height: 44px;
+  }
+
+  .skl-identity-wrap {
+    margin-left: 0;
+  }
+
+  .skl-ttd-box {
+    width: 210px;
+  }
+}
+
+/* ==========================================================================
+   ATURAN CETAK / PDF VEKTOR (@media print)
+   ========================================================================== */
 @media print {
-  * {
+  @page {
+    size: A4 portrait;
+    margin: 15mm 18mm;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    opacity: 1 !important;
+    transform: none !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  body {
-    background: #ffffff !important;
-    opacity: 1 !important;
-    transform: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
   .no-print,
-  .topbar,
-  .status-banner,
-  .confetti-layer,
-  .toast {
+  .pk-topbar,
+  .ann-card-shell,
+  .pk-actions-wrap,
+  .pk-doc-toolbar,
+  .pk-preview-bar,
+  .pk-confetti-layer {
     display: none !important;
   }
 
-  .container,
-  .container-narrow {
-    max-width: 100% !important;
+  .pk-main,
+  .pk-doc-viewer,
+  .skl-sheet-viewport {
+    max-width: none !important;
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
   }
 
-  .skl-sheet {
-    border: 0 !important;
+  /* Cetak hanya dokumen aktif (SKL atau Transkrip) */
+  body[data-print-doc="skl"] #transkripSheetViewport {
+    display: none !important;
+  }
+
+  body[data-print-doc="skl"] #sklSheetViewport {
+    display: block !important;
+  }
+
+  body[data-print-doc="transkrip"] #sklSheetViewport {
+    display: none !important;
+  }
+
+  body[data-print-doc="transkrip"] #transkripSheetViewport {
+    display: block !important;
+  }
+
+  .skl-paper {
+    width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    width: 100% !important;
-    color: #000000 !important;
+    background: #ffffff !important;
   }
 
-  .skl-nilai-table tr {
-    page-break-inside: avoid;
-  }
-
-  .skl-signature-wrap {
+  .skl-kop,
+  .skl-title-block,
+  .skl-identity-wrap,
+  .skl-decision-block,
+  .skl-signature-row {
+    break-inside: avoid;
     page-break-inside: avoid;
   }
 }
