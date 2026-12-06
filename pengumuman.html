@@ -1,86 +1,1025 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hasil Pengumuman Kelulusan</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pengumuman Kelulusan Peserta Didik</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/print.css">
+  <style>
+    /* ======================================================================
+       Style Terpadu Halaman Pengumuman Siswa
+       Menjamin halaman langsung tampil (anti-blank) & responsif di HP/Laptop
+       ====================================================================== */
+    :root {
+      --ann-grad-start: #0f2d48;
+      --ann-grad-mid: #154d79;
+      --ann-grad-end: #1c7274;
+      --ann-accent: #154d79;
+      --ann-surface: #ffffff;
+      --ann-bg: #eef3f8;
+      --ann-text: #0f2238;
+      --ann-muted: #475569;
+      --ann-border: #cbd5e1;
+      --ann-lulus-bg: #ecfdf5;
+      --ann-lulus-text: #15803d;
+      --ann-lulus-border: #86efac;
+      --ann-tidak-bg: #fef2f2;
+      --ann-tidak-text: #b91c1c;
+      --ann-tidak-border: #fca5a5;
+      --ann-tunda-bg: #fffbeb;
+      --ann-tunda-text: #b45309;
+      --ann-tunda-border: #fcd34d;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--ann-bg);
+      color: var(--ann-text);
+      line-height: 1.5;
+      opacity: 1 !important;
+      transform: none !important;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Topbar Navigasi Ringkas */
+    .pk-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid rgba(15, 34, 56, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .pk-topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pk-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pk-brand-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .pk-brand-text {
+      min-width: 0;
+    }
+
+    .pk-brand-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #0f2238;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pk-brand-sub {
+      margin: 0;
+      font-size: 0.76rem;
+      color: #64748b;
+    }
+
+    .pk-btn-logout {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .pk-btn-logout:hover {
+      background: #f8fafc;
+    }
+
+    .pk-btn-logout:active {
+      transform: scale(0.98);
+    }
+
+    /* Container Utama */
+    .pk-main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 14px 42px;
+    }
+
+    /* Banner Mode Pratinjau Admin */
+    .pk-preview-bar {
+      background: #0f2d48;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    /* Empty State jika belum login */
+    .pk-empty-card {
+      max-width: 460px;
+      margin: 44px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 12px 30px -10px rgba(15, 45, 72, 0.15);
+    }
+
+    .pk-empty-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.18rem;
+      color: #0f2238;
+    }
+
+    .pk-empty-card p {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    /* ======================================================================
+       KARTU PENGUMUMAN SINGKAT (SESUAI REFERENSI DESAIN GRADASI BIRU-TEAL)
+       ====================================================================== */
+    .ann-card-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px -14px rgba(15, 45, 72, 0.25);
+      border: 1px solid rgba(15, 45, 72, 0.12);
+    }
+
+    .ann-card-shell.is-landscape {
+      max-width: 780px;
+    }
+
+    /* Tema Visual Kartu Pengumuman */
+    .ann-card-shell[data-ann-theme="blue-teal"] {
+      --ann-grad-start: #0f2d48;
+      --ann-grad-mid: #154d79;
+      --ann-grad-end: #1c7274;
+      --ann-accent: #154d79;
+    }
+
+    .ann-card-shell[data-ann-theme="emerald-gold"] {
+      --ann-grad-start: #064e3b;
+      --ann-grad-mid: #0f766e;
+      --ann-grad-end: #115e59;
+      --ann-accent: #0f766e;
+    }
+
+    .ann-card-shell[data-ann-theme="navy-royal"] {
+      --ann-grad-start: #102a4c;
+      --ann-grad-mid: #1e3a8a;
+      --ann-grad-end: #2563eb;
+      --ann-accent: #1e3a8a;
+    }
+
+    .ann-card-shell[data-ann-theme="maroon-classic"] {
+      --ann-grad-start: #4c0519;
+      --ann-grad-mid: #881337;
+      --ann-grad-end: #9f1239;
+      --ann-accent: #881337;
+    }
+
+    /* Header Gradasi Kartu */
+    .ann-header {
+      background: linear-gradient(135deg, var(--ann-grad-start) 0%, var(--ann-grad-mid) 52%, var(--ann-grad-end) 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 22px 20px 20px;
+      position: relative;
+    }
+
+    .ann-logo-badge {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .ann-logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .ann-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.25;
+    }
+
+    .ann-year {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.92);
+      text-transform: uppercase;
+    }
+
+    .ann-school {
+      margin: 3px 0 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #fde68a;
+      text-transform: uppercase;
+    }
+
+    /* Badan Putih Kartu Pengumuman */
+    .ann-body {
+      padding: 20px 22px 18px;
+      background: #ffffff;
+      color: #0f2238;
+    }
+
+    .ann-card-shell.is-landscape .ann-body-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .ann-intro-text {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #334155;
+      text-align: justify;
+    }
+
+    /* Tabel Biodata Ringkas */
+    .ann-bio-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .ann-bio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .ann-bio-table td {
+      padding: 4px 2px;
+      vertical-align: top;
+    }
+
+    .ann-bio-label {
+      width: 38%;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .ann-bio-sep {
+      width: 12px;
+      color: #64748b;
+      text-align: center;
+    }
+
+    .ann-bio-val {
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* Blok Pernyataan Status Kelulusan */
+    .ann-status-section {
+      text-align: center;
+      margin: 6px 0 14px;
+    }
+
+    .ann-status-label {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .ann-status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 210px;
+      padding: 10px 24px;
+      border-radius: 12px;
+      font-size: 1.32rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 2px solid var(--ann-lulus-border);
+      background: var(--ann-lulus-bg);
+      color: var(--ann-lulus-text);
+    }
+
+    .ann-status-pill.is-tidak {
+      border-color: var(--ann-tidak-border);
+      background: var(--ann-tidak-bg);
+      color: var(--ann-tidak-text);
+    }
+
+    .ann-status-pill.is-tunda {
+      border-color: var(--ann-tunda-border);
+      background: var(--ann-tunda-bg);
+      color: var(--ann-tunda-text);
+    }
+
+    .ann-status-msg {
+      margin: 10px 0 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #334155;
+    }
+
+    /* Keterangan Tambahan */
+    .ann-extra-note {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border-left: 3.5px solid var(--ann-accent);
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #334155;
+    }
+
+    /* Blok Pengesahan & TTD KS pada Kartu Pengumuman */
+    .ann-sign-wrap {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ann-sign-box {
+      width: 215px;
+      text-align: left;
+      font-size: 0.82rem;
+      color: #0f172a;
+      position: relative;
+    }
+
+    .ann-sign-line {
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .ann-sign-media {
+      position: relative;
+      height: 58px;
+      margin: 4px 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .ann-sign-ttd {
+      max-height: 54px;
+      max-width: 145px;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ann-sign-stempel {
+      position: absolute;
+      left: -18px;
+      top: -6px;
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      z-index: 2;
+      opacity: 0.88;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    .ann-sign-name {
+      margin: 0;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+    .ann-sign-nip {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    /* Footer Gradasi Kartu Pengumuman (Kiri: Tanggal & Jam Akses | Kanan: Nama Sekolah) */
+    .ann-footer {
+      background: linear-gradient(135deg, var(--ann-grad-start) 0%, var(--ann-grad-mid) 52%, var(--ann-grad-end) 100%);
+      color: rgba(255, 255, 255, 0.94);
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .ann-footer-left {
+      white-space: nowrap;
+    }
+
+    .ann-footer-right {
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ======================================================================
+       PANEL TOMBOL SIMPAN PENGUMUMAN & 3 TOMBOL UNDUHAN DOKUMEN
+       ====================================================================== */
+    .pk-actions-wrap {
+      max-width: 480px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ann-card-shell.is-landscape + .pk-actions-wrap {
+      max-width: 780px;
+    }
+
+    .pk-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1.5px solid transparent;
+      transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pk-btn:active {
+      transform: scale(0.985);
+    }
+
+    .pk-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .pk-btn-save-card {
+      background: linear-gradient(135deg, #0f2d48 0%, #154d79 55%, #1c7274 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(21, 77, 121, 0.45);
+    }
+
+    .pk-btn-save-card:hover {
+      opacity: 0.95;
+    }
+
+    .pk-doc-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .pk-btn-skl {
+      background: #ffffff;
+      color: #0f2d48;
+      border-color: #154d79;
+    }
+
+    .pk-btn-skl:hover {
+      background: #f0f7ff;
+    }
+
+    .pk-btn-transkrip {
+      background: #ffffff;
+      color: #0f766e;
+      border-color: #0f766e;
+    }
+
+    .pk-btn-transkrip:hover {
+      background: #f0fdfa;
+    }
+
+    .pk-btn-custom {
+      background: #fef8e7;
+      color: #92400e;
+      border-color: #d97706;
+    }
+
+    .pk-btn-custom:hover {
+      background: #fef3c7;
+    }
+
+    .pk-status-info {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 0.83rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* ======================================================================
+       PANEL PRATINJAU & CETAK DOKUMEN RESMI (SKL / TRANSKRIP)
+       ====================================================================== */
+    .pk-doc-viewer {
+      margin-top: 24px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    .pk-doc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .pk-doc-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .pk-doc-tab {
+      min-height: 36px;
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pk-doc-tab.active {
+      background: #ffffff;
+      color: #0f2d48;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .pk-doc-print-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pk-btn-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid #154d79;
+      background: #154d79;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pk-btn-mini.secondary {
+      background: #ffffff;
+      color: #154d79;
+    }
+
+    /* Konfeti Super Ringan (Maks 3 Detik) */
+    .pk-confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 70;
+    }
+
+    .pk-confetti-piece {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: pk-confetti-fall 2.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes pk-confetti-fall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate3d(var(--drift, 20px), 92vh, 0) rotate(540deg); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pk-confetti-layer { display: none !important; }
+    }
+
+    @media (max-width: 639px) {
+      .pk-brand-sub { display: none; }
+      .ann-card-shell.is-landscape .ann-body-grid { grid-template-columns: 1fr; }
+      .ann-body { padding: 16px 16px 14px; }
+      .ann-sign-wrap { justify-content: flex-end; }
+      .ann-sign-box { width: 195px; }
+      .pk-doc-btn-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body>
-  <header class="topbar no-print">
-    <div class="topbar-inner">
-      <div class="brand-wrap">
-        <div class="brand-badge">🎓</div>
-        <div>
-          <div id="top-school-name" class="brand-title">Sekolah</div>
-          <div id="top-school-sub" class="brand-sub">Tahun Ajaran</div>
+<body class="page-ready" data-print-doc="skl">
+  <!-- Animasi Perayaan Ringan (Maks 3 Detik, khusus LULUS) -->
+  <div id="confettiLayer" class="pk-confetti-layer hidden no-print" aria-hidden="true"></div>
+
+  <!-- Topbar Navigasi -->
+  <header id="topbar" class="pk-topbar no-print hidden">
+    <div class="pk-topbar-inner">
+      <div class="pk-brand">
+        <img id="topbarLogo" class="pk-brand-logo hidden" alt="Logo Sekolah" decoding="async">
+        <div class="pk-brand-text">
+          <p id="topbarSchool" class="pk-brand-title">Pengumuman Kelulusan</p>
+          <p id="topbarYear" class="pk-brand-sub">Tahun Ajaran</p>
         </div>
       </div>
-      <div class="topbar-actions">
-        <button type="button" id="btn-back-portal" class="btn btn-ghost-light btn-sm">← Kembali</button>
-        <button type="button" id="btn-logout" class="btn btn-accent btn-sm">Logout</button>
-      </div>
+      <button type="button" id="btnLogout" class="pk-btn-logout">
+        Keluar
+      </button>
     </div>
   </header>
 
-  <main class="container container-narrow">
-    <!-- Banner Status Kelulusan -->
-    <section id="status-banner" class="status-banner lulus no-print">
-      <div style="font-size:0.84rem;opacity:0.88;">HASIL KELULUSAN PESERTA DIDIK</div>
-      <h1 id="banner-nama" style="margin:4px 0;font-size:1.45rem;">Nama Siswa</h1>
-      <div id="banner-status" class="status-pill-lg">LULUS</div>
-      <p id="banner-pesan" style="margin:8px auto 0;max-width:560px;font-size:0.9rem;opacity:0.92;"></p>
+  <main class="pk-main">
+    <!-- Empty State jika sesi belum ditemukan -->
+    <section id="emptyState" class="pk-empty-card no-print hidden" aria-live="polite">
+      <h1>Sesi Pengumuman Belum Ditemukan</h1>
+      <p>
+        Silakan masukkan Kode Akses Sekolah, NIS/NISN, dan Password pada halaman portal untuk melihat hasil kelulusan Anda.
+      </p>
+      <a id="btnBackLogin" href="index.html" class="pk-btn pk-btn-save-card">
+        Kembali ke Halaman Login
+      </a>
     </section>
 
-    <!-- Panel Tombol Aksi Cetak / Download -->
-    <section class="card no-print" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-      <div>
-        <div class="card-title" style="margin:0;">Surat Keterangan Kelulusan (SKL)</div>
-        <div id="paper-info-badge" style="font-size:0.8rem;color:var(--muted);">Format Cetak: A4 • Vektor Tajam</div>
-      </div>
-      <div class="btn-row">
-        <button type="button" id="btn-print-pdf" class="btn btn-primary">
-          ⬇ Download / Cetak PDF
+    <!-- Konten Utama Siswa -->
+    <div id="mainContent" class="hidden">
+      <!-- Banner Pratinjau Admin -->
+      <div id="previewBanner" class="pk-preview-bar no-print hidden">
+        <span><strong>Mode Pratinjau Admin:</strong> Menampilkan simulasi halaman kelulusan siswa.</span>
+        <button type="button" id="btnClosePreview" class="pk-btn-logout" style="min-height:34px;padding:4px 12px;">
+          Tutup
         </button>
-        <a id="btn-ext-download" href="#" target="_blank" rel="noopener" class="btn btn-accent hidden">
-          ↗ Link Download Eksternal
-        </a>
-      </div>
-    </section>
-
-    <!-- Lembar SKL Resmi (Dicetak Tajam via @media print) -->
-    <article class="skl-sheet" aria-label="Surat Keterangan Kelulusan">
-      <div id="skl-kop-container"></div>
-
-      <div class="skl-title-block">
-        <h2 id="skl-judul">SURAT KETERANGAN KELULUSAN</h2>
-        <p id="skl-nomor">Nomor: -</p>
       </div>
 
-      <p id="skl-p1" style="margin:0 0 10px;text-align:justify;"></p>
-
-      <table id="skl-bio" class="skl-bio-table"></table>
-
-      <p id="skl-p2" style="margin:10px 0;text-align:justify;"></p>
-
-      <div id="skl-nilai-wrap"></div>
-
-      <p id="skl-p3" style="margin:10px 0 0;text-align:justify;"></p>
-
-      <div class="skl-signature-wrap">
-        <div class="skl-signature-box">
-          <div id="skl-kota-tgl">Kota, Tanggal</div>
-          <div id="skl-jabatan-ks">Kepala Sekolah</div>
-          <div class="skl-stamp-area">
-            <img id="skl-stempel-img" class="skl-stempel-img" src="" alt="Stempel Sekolah">
-            <img id="skl-ttd-img" class="skl-ttd-img" src="" alt="Tanda Tangan Kepala Sekolah">
+      <!-- ====================================================================
+           1. KARTU PENGUMUMAN SINGKAT (GRADASI BIRU-TEAL)
+           ==================================================================== -->
+      <section id="annCardShell" class="ann-card-shell no-print" data-ann-theme="blue-teal" aria-label="Kartu Pengumuman Kelulusan">
+        <!-- Header Gradasi -->
+        <div class="ann-header">
+          <div id="annLogoWrap" class="ann-logo-badge">
+            <img id="annLogoImg" alt="Logo Sekolah" decoding="async">
           </div>
-          <div><strong id="skl-nama-ks" style="text-decoration:underline;">Nama Kepala Sekolah</strong></div>
-          <div id="skl-nip-ks" style="font-size:0.9rem;">NIP. -</div>
+          <h1 id="annJudul" class="ann-title">PENGUMUMAN KELULUSAN</h1>
+          <p id="annTahunAjaran" class="ann-year">TAHUN AJARAN 2025/2026</p>
+          <p id="annNamaSekolah" class="ann-school">NAMA SEKOLAH</p>
         </div>
-      </div>
-    </article>
+
+        <!-- Isi Kartu Putih Bersih -->
+        <div class="ann-body">
+          <div class="ann-body-grid">
+            <div class="ann-col-main">
+              <p id="annParagrafAwal" class="ann-intro-text"></p>
+
+              <!-- Data Siswa -->
+              <div id="annBioBox" class="ann-bio-box">
+                <table class="ann-bio-table">
+                  <tbody id="annBioBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="ann-col-side">
+              <!-- Pernyataan Lulus / Tidak Lulus -->
+              <div class="ann-status-section">
+                <p id="annStatusLabel" class="ann-status-label">Dinyatakan:</p>
+                <div id="annStatusPill" class="ann-status-pill">LULUS</div>
+                <p id="annStatusMsg" class="ann-status-msg"></p>
+              </div>
+
+              <!-- Keterangan Tambahan -->
+              <div id="annExtraNote" class="ann-extra-note hidden"></div>
+
+              <!-- Blok Pengesahan (Kota, Tanggal, Jabatan, Nama KS, NIP, Stempel, TTD) -->
+              <div id="annSignWrap" class="ann-sign-wrap">
+                <div class="ann-sign-box">
+                  <p id="annSignKotaTgl" class="ann-sign-line"></p>
+                  <p id="annSignJabatan" class="ann-sign-line">Kepala Sekolah,</p>
+                  <div id="annSignMedia" class="ann-sign-media">
+                    <img id="annSignStempel" class="ann-sign-stempel hidden" alt="Stempel Sekolah" decoding="async">
+                    <img id="annSignTtd" class="ann-sign-ttd hidden" alt="Tanda Tangan Kepala Sekolah" decoding="async">
+                  </div>
+                  <p id="annSignNamaKs" class="ann-sign-name"></p>
+                  <p id="annSignNipKs" class="ann-sign-nip"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Gradasi (Kiri: Tanggal & Jam Akses | Kanan: Nama Sekolah) -->
+        <div class="ann-footer">
+          <span id="annFooterLeft" class="ann-footer-left">-</span>
+          <span id="annFooterRight" class="ann-footer-right">-</span>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           2. TOMBOL SIMPAN PENGUMUMAN & 3 TOMBOL UNDUHAN DI BAWAH KARTU
+           ==================================================================== -->
+      <section class="pk-actions-wrap no-print" aria-label="Unduh Dokumen Kelulusan">
+        <button type="button" id="btnSaveAnnouncement" class="pk-btn pk-btn-save-card">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="btnSaveAnnouncementLabel">Simpan Pengumuman</span>
+        </button>
+
+        <div id="docButtonsGrid" class="pk-doc-btn-grid">
+          <button type="button" id="btnDownloadSkl" class="pk-btn pk-btn-skl">
+            <span>Download SKL</span>
+          </button>
+
+          <button type="button" id="btnDownloadTranskrip" class="pk-btn pk-btn-transkrip">
+            <span>Download Transkrip</span>
+          </button>
+
+          <a id="btnDownloadCustom" href="#" target="_blank" rel="noopener noreferrer" class="pk-btn pk-btn-custom hidden">
+            <span id="btnDownloadCustomLabel">Download File</span>
+          </a>
+        </div>
+
+        <div id="actionStatusToast" class="pk-status-info hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- ====================================================================
+           3. PRATINJAU & AREA CETAK DOKUMEN RESMI (SKL & TRANSKRIP)
+           ==================================================================== -->
+      <section id="docViewerSection" class="pk-doc-viewer">
+        <div class="pk-doc-toolbar no-print">
+          <div class="pk-doc-tabs" role="tablist">
+            <button type="button" id="tabDocSkl" class="pk-doc-tab active" role="tab" aria-selected="true">
+              Surat Keterangan Kelulusan (SKL)
+            </button>
+            <button type="button" id="tabDocTranskrip" class="pk-doc-tab" role="tab" aria-selected="false">
+              Transkrip Nilai
+            </button>
+          </div>
+
+          <div class="pk-doc-print-actions">
+            <button type="button" id="btnPrintActiveDoc" class="pk-btn-mini">
+              Cetak / Simpan PDF
+            </button>
+            <button type="button" id="btnDownloadActivePdf" class="pk-btn-mini secondary">
+              Unduh PDF Langsung
+            </button>
+          </div>
+        </div>
+
+        <!-- LEMBAR 1: SURAT KETERANGAN KELULUSAN (SKL) -->
+        <div id="sklSheetViewport" class="skl-sheet-viewport">
+          <article id="sklPaper" class="skl-paper paper-a4" aria-label="Surat Keterangan Kelulusan">
+            <header id="sklKopWrap" class="skl-kop">
+              <div id="sklKopImageWrap" class="skl-kop-image-wrap hidden">
+                <img id="sklKopImage" class="skl-kop-image" alt="Kop Surat Sekolah" decoding="async">
+              </div>
+              <div id="sklKopStandardWrap" class="skl-kop-standard">
+                <div id="sklLogoLeftWrap" class="skl-logo-slot">
+                  <img id="sklLogoDaerah" class="skl-logo-img hidden" alt="Logo Daerah" decoding="async">
+                </div>
+                <div class="skl-kop-text">
+                  <p id="sklKopInstansi" class="skl-kop-line1"></p>
+                  <h2 id="sklKopSekolah" class="skl-kop-school"></h2>
+                  <p id="sklKopAlamat" class="skl-kop-address"></p>
+                </div>
+                <div id="sklLogoRightWrap" class="skl-logo-slot">
+                  <img id="sklLogoSekolah" class="skl-logo-img hidden" alt="Logo Sekolah" decoding="async">
+                </div>
+              </div>
+              <div id="sklKopDivider" class="skl-kop-divider"></div>
+            </header>
+
+            <section class="skl-title-block">
+              <h2 id="sklJudulSurat" class="skl-doc-title">SURAT KETERANGAN KELULUSAN</h2>
+              <p id="sklNomorSurat" class="skl-doc-number"></p>
+            </section>
+
+            <section id="sklPembuka" class="skl-paragraph"></section>
+
+            <section class="skl-identity-wrap">
+              <table class="skl-identity-table">
+                <tbody id="sklIdentityBody"></tbody>
+              </table>
+            </section>
+
+            <section class="skl-decision-block">
+              <p class="skl-decision-intro">Dinyatakan:</p>
+              <div id="sklDecisionBox" class="skl-decision-box">LULUS</div>
+              <p id="sklKeteranganSiswa" class="skl-student-note hidden"></p>
+            </section>
+
+            <section id="sklParagrafIsi" class="skl-body-paragraphs"></section>
+
+            <section id="sklNilaiSection" class="skl-grades-section hidden">
+              <h3 class="skl-grades-title">Daftar Nilai Kelulusan</h3>
+              <table class="skl-grades-table">
+                <thead>
+                  <tr>
+                    <th class="col-no">No</th>
+                    <th class="col-mapel">Mata Pelajaran</th>
+                    <th class="col-nilai">Nilai</th>
+                  </tr>
+                </thead>
+                <tbody id="sklNilaiBody"></tbody>
+                <tfoot id="sklNilaiFoot" class="hidden">
+                  <tr>
+                    <td colspan="2" class="text-right"><strong>Rata-rata Nilai</strong></td>
+                    <td id="sklNilaiRata" class="text-center"><strong>-</strong></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </section>
+
+            <section id="sklPenutup" class="skl-paragraph"></section>
+
+            <footer id="sklTtdWrapper" class="skl-signature-row align-right">
+              <div class="skl-ttd-box">
+                <p id="sklKotaTanggal" class="skl-ttd-date"></p>
+                <p id="sklJabatanKs" class="skl-ttd-role">Kepala Sekolah,</p>
+                <div class="skl-ttd-media">
+                  <img id="sklStempelImg" class="skl-stempel-img hidden" alt="Stempel Sekolah" decoding="async">
+                  <img id="sklTtdImg" class="skl-ttd-img hidden" alt="Tanda Tangan Kepala Sekolah" decoding="async">
+                </div>
+                <p id="sklNamaKs" class="skl-ttd-name"></p>
+                <p id="sklNipKs" class="skl-ttd-nip"></p>
+              </div>
+            </footer>
+          </article>
+        </div>
+
+        <!-- LEMBAR 2: TRANSKRIP NILAI -->
+        <div id="transkripSheetViewport" class="skl-sheet-viewport hidden">
+          <article id="transkripPaper" class="skl-paper paper-a4" aria-label="Transkrip Nilai">
+            <header id="trKopWrap" class="skl-kop">
+              <div id="trKopImageWrap" class="skl-kop-image-wrap hidden">
+                <img id="trKopImage" class="skl-kop-image" alt="Kop Surat Sekolah" decoding="async">
+              </div>
+              <div id="trKopStandardWrap" class="skl-kop-standard">
+                <div id="trLogoLeftWrap" class="skl-logo-slot">
+                  <img id="trLogoDaerah" class="skl-logo-img hidden" alt="Logo Daerah" decoding="async">
+                </div>
+                <div class="skl-kop-text">
+                  <p id="trKopInstansi" class="skl-kop-line1"></p>
+                  <h2 id="trKopSekolah" class="skl-kop-school"></h2>
+                  <p id="trKopAlamat" class="skl-kop-address"></p>
+                </div>
+                <div id="trLogoRightWrap" class="skl-logo-slot">
+                  <img id="trLogoSekolah" class="skl-logo-img hidden" alt="Logo Sekolah" decoding="async">
+                </div>
+              </div>
+              <div id="trKopDivider" class="skl-kop-divider"></div>
+            </header>
+
+            <section class="skl-title-block">
+              <h2 id="trJudulSurat" class="skl-doc-title">TRANSKRIP NILAI KELULUSAN</h2>
+              <p id="trNomorSurat" class="skl-doc-number"></p>
+            </section>
+
+            <section id="trPembuka" class="skl-paragraph"></section>
+
+            <section class="skl-identity-wrap">
+              <table class="skl-identity-table">
+                <tbody id="trIdentityBody"></tbody>
+              </table>
+            </section>
+
+            <section class="skl-grades-section">
+              <table id="trGradesTable" class="skl-grades-table">
+                <thead>
+                  <tr>
+                    <th class="col-no">No</th>
+                    <th class="col-mapel">Mata Pelajaran</th>
+                    <th class="col-nilai">Nilai Akhir</th>
+                    <th id="trThPredikat" class="col-predikat hidden">Predikat</th>
+                  </tr>
+                </thead>
+                <tbody id="trNilaiBody"></tbody>
+                <tfoot id="trNilaiFoot">
+                  <tr id="trRowJumlah">
+                    <td colspan="2" class="text-right"><strong>Jumlah Nilai</strong></td>
+                    <td id="trNilaiJumlah" class="text-center"><strong>-</strong></td>
+                    <td id="trFootPredikat1" class="hidden"></td>
+                  </tr>
+                  <tr id="trRowRata">
+                    <td colspan="2" class="text-right"><strong>Rata-rata Nilai</strong></td>
+                    <td id="trNilaiRata" class="text-center"><strong>-</strong></td>
+                    <td id="trFootPredikat2" class="hidden"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </section>
+
+            <section id="trCatatanKkm" class="skl-special-note hidden"></section>
+            <section id="trPenutup" class="skl-paragraph"></section>
+
+            <footer id="trTtdWrapper" class="skl-signature-row align-right">
+              <div class="skl-ttd-box">
+                <p id="trKotaTanggal" class="skl-ttd-date"></p>
+                <p id="trJabatanKs" class="skl-ttd-role">Kepala Sekolah,</p>
+                <div class="skl-ttd-media">
+                  <img id="trStempelImg" class="skl-stempel-img hidden" alt="Stempel Sekolah" decoding="async">
+                  <img id="trTtdImg" class="skl-ttd-img hidden" alt="Tanda Tangan Kepala Sekolah" decoding="async">
+                </div>
+                <p id="trNamaKs" class="skl-ttd-name"></p>
+                <p id="trNipKs" class="skl-ttd-nip"></p>
+              </div>
+            </footer>
+          </article>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script src="js/config.js"></script>

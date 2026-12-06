@@ -2274,7 +2274,201 @@
         font-size: 0.67rem !important;
       }
     }
-  </style>
+  
+    /* ==========================================================================
+       SUB-TABS REDAKSI, PENGATURAN DOKUMEN & LIVE PREVIEW 3 DOKUMEN
+       ========================================================================== */
+    .subtab-pills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--subpanel-border);
+    }
+
+    .subtab-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1.25px solid var(--subpanel-border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .subtab-pill-btn:hover {
+      border-color: #1d7874;
+      color: var(--text-primary);
+    }
+
+    .subtab-pill-btn.active {
+      background: linear-gradient(135deg, #154c79 0%, #1d7874 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(21, 76, 121, 0.22);
+    }
+
+    .redaksi-sub-panel.hidden,
+    .dokumen-sub-panel.hidden,
+    .preview-doc-pane.hidden {
+      display: none !important;
+    }
+
+    .section-soft-box {
+      background: var(--surface-alt);
+      border: 1.25px solid var(--subpanel-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .chk-flex-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .chk-flex-grid label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Live Preview Kartu Pengumuman */
+    .ann-preview-stage {
+      display: flex;
+      justify-content: center;
+      padding: 12px 6px;
+      overflow-x: auto;
+    }
+
+    .ann-live-card {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ffffff;
+      color: #0f2238;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 12px 30px rgba(15, 34, 56, 0.14);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .ann-live-card.is-landscape {
+      max-width: 780px;
+    }
+
+    .ann-live-header {
+      padding: 20px 22px;
+      text-align: center;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0f2d48 0%, #154d79 55%, #1c7274 100%);
+    }
+
+    .ann-live-card[data-ann-theme="emerald-gold"] .ann-live-header,
+    .ann-live-card[data-ann-theme="emerald-gold"] .ann-live-footer {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #115e59 100%);
+    }
+
+    .ann-live-card[data-ann-theme="navy-royal"] .ann-live-header,
+    .ann-live-card[data-ann-theme="navy-royal"] .ann-live-footer {
+      background: linear-gradient(135deg, #102a4c 0%, #1e3a8a 55%, #2563eb 100%);
+    }
+
+    .ann-live-card[data-ann-theme="maroon-classic"] .ann-live-header,
+    .ann-live-card[data-ann-theme="maroon-classic"] .ann-live-footer {
+      background: linear-gradient(135deg, #4c0519 0%, #881337 55%, #9f1239 100%);
+    }
+
+    .ann-live-logo-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #ffffff;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .ann-live-logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .ann-live-body {
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .ann-live-card.is-landscape .ann-live-body {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: start;
+      gap: 20px;
+    }
+
+    .ann-live-bio-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+    }
+
+    .ann-live-status-box {
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .ann-live-pill {
+      display: inline-block;
+      padding: 8px 26px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      color: #15803d;
+      border: 2px solid #86efac;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      margin: 6px 0 10px;
+    }
+
+    .ann-live-footer {
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0f2d48 0%, #154d79 55%, #1c7274 100%);
+    }
+
+    @media (max-width: 640px) {
+      .subtab-pill-btn {
+        font-size: 0.76rem;
+        padding: 6px 10px;
+        min-height: 34px;
+      }
+    }
+</style>
 </head>
 <body>
   <div id="admin-shell" class="admin-shell">
@@ -2674,10 +2868,17 @@
            ================================================================== -->
       <section id="tab-redaksi" class="admin-tab-panel hidden">
         <div class="card">
-          <h2 class="card-title">Editor Variabel Redaksi Pengumuman &amp; SKL</h2>
-          <p class="card-sub">Klik tombol variabel di bawah untuk menyisipkan otomatis ke kolom teks yang sedang aktif.</p>
+          <h2 class="card-title">Editor Redaksi Pengumuman, SKL, Transkrip &amp; Aset Sekolah</h2>
+          <p class="card-sub">Pilih sub-bagian di bawah untuk mengatur redaksi Kartu Pengumuman siswa, Surat Keterangan Kelulusan (SKL), Transkrip Nilai, dan aset gambar sekolah.</p>
 
-          <div class="var-chips">
+          <div class="subtab-pills-bar" role="tablist" aria-label="Sub Menu Redaksi dan Logo">
+            <button type="button" class="subtab-pill-btn active" data-redaksi-sub="sub-redaksi-pengumuman">1. Kartu Pengumuman</button>
+            <button type="button" class="subtab-pill-btn" data-redaksi-sub="sub-redaksi-skl">2. Redaksi SKL</button>
+            <button type="button" class="subtab-pill-btn" data-redaksi-sub="sub-redaksi-transkrip">3. Transkrip Nilai</button>
+            <button type="button" class="subtab-pill-btn" data-redaksi-sub="sub-redaksi-aset">4. Upload Logo &amp; TTD</button>
+          </div>
+
+          <div id="redaksi-varchips-bar" class="var-chips">
             <button type="button" class="var-chip" data-insert-var="{{nama_siswa}}">{{nama_siswa}}</button>
             <button type="button" class="var-chip" data-insert-var="{{nis}}">{{nis}}</button>
             <button type="button" class="var-chip" data-insert-var="{{nisn}}">{{nisn}}</button>
@@ -2695,168 +2896,348 @@
             <button type="button" class="var-chip" data-insert-var="{{nama_ks}}">{{nama_ks}}</button>
           </div>
 
-          <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="red-pakai-kop">Mode Kop Surat</label>
-              <select id="red-pakai-kop" class="select">
-                <option value="kop_teks_logo">Pakai Kop Teks + Logo</option>
-                <option value="kop_gambar">Pakai Kop Gambar Utuh</option>
-                <option value="tanpa_kop">Tanpa Kop Surat</option>
-              </select>
+          <!-- SUB 3.1: REDAKSI KARTU PENGUMUMAN SINGKAT -->
+          <div id="sub-redaksi-pengumuman" class="redaksi-sub-panel">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-ann-judul">Judul Kartu Pengumuman</label>
+                <input id="red-ann-judul" class="input" type="text" placeholder="PENGUMUMAN KELULUSAN">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-ann-label-dinyatakan">Label Teks Sebelum Status Kelulusan</label>
+                <input id="red-ann-label-dinyatakan" class="input" type="text" placeholder="Dinyatakan:">
+              </div>
             </div>
+
             <div class="form-group">
-              <label class="form-label" for="red-judul">Judul Pengumuman</label>
-              <input id="red-judul" class="input" type="text" placeholder="SURAT KETERANGAN KELULUSAN">
+              <label class="form-label" for="red-ann-paragraf-awal">Paragraf Pembuka Kartu Pengumuman</label>
+              <textarea id="red-ann-paragraf-awal" class="textarea" style="min-height:68px;" placeholder="Berdasarkan hasil rapat pleno dewan guru {{nama_sekolah}} tentang penetapan kelulusan peserta didik Tahun Ajaran {{tahun_ajaran}}, dengan ini menerangkan bahwa:"></textarea>
+            </div>
+
+            <div class="section-soft-box">
+              <label class="form-label" style="margin-bottom:8px;">Identitas Siswa yang Ditampilkan pada Kartu Pengumuman</label>
+              <div class="chk-flex-grid">
+                <label><input type="checkbox" class="ann-bio-chk" value="nama" checked> Nama Lengkap</label>
+                <label><input type="checkbox" class="ann-bio-chk" value="nis_nisn" checked> NIS / NISN (Gabung)</label>
+                <label><input type="checkbox" class="ann-bio-chk" value="nis"> NIS Saja</label>
+                <label><input type="checkbox" class="ann-bio-chk" value="nisn"> NISN Saja</label>
+                <label><input type="checkbox" class="ann-bio-chk" value="ttl" checked> Tempat, Tgl Lahir</label>
+                <label><input type="checkbox" class="ann-bio-chk" value="rombel" checked> Kelas / Rombel</label>
+                <label><input type="checkbox" class="ann-bio-chk" value="jurusan"> Jurusan</label>
+                <label><input type="checkbox" class="ann-bio-chk" value="nama_ortu"> Nama Orang Tua</label>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-ann-kata-lulus">Pesan Jika Status LULUS</label>
+                <textarea id="red-ann-kata-lulus" class="textarea" style="min-height:68px;" placeholder="Selamat! Anda dinyatakan LULUS. Silakan mengunduh Surat Keterangan Kelulusan (SKL) dan Transkrip Nilai melalui tombol di bawah ini."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-ann-kata-tidak">Pesan Jika Status TIDAK LULUS / DITUNDA</label>
+                <textarea id="red-ann-kata-tidak" class="textarea" style="min-height:68px;" placeholder="Tetap semangat. Silakan menghubungi pihak sekolah / wali kelas untuk informasi tindak lanjut."></textarea>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.84rem;font-weight:700;margin-bottom:6px;">
+                <input id="red-ann-tampil-ket" type="checkbox"> Tampilkan Catatan / Keterangan Tambahan di Kartu Pengumuman
+              </label>
+              <textarea id="red-ann-ket-tambahan" class="textarea" style="min-height:56px;" placeholder="Contoh: Pengambilan cap tiga jari dan SKL fisik dilaksanakan mulai tanggal 10 Juni 2026 di ruang Tata Usaha."></textarea>
+            </div>
+
+            <div class="section-soft-box">
+              <label class="form-label" style="margin-bottom:8px;">Pengaturan Pengesahan &amp; Elemen Visual Kartu Pengumuman</label>
+              <div class="chk-flex-grid" style="margin-bottom:10px;">
+                <label><input id="red-ann-tampil-logo" type="checkbox" checked> Logo Sekolah di Header</label>
+                <label><input id="red-ann-tampil-pengesahan" type="checkbox" checked> Blok Pengesahan KS</label>
+                <label><input id="red-ann-tampil-kota-tgl" type="checkbox" checked> Kota &amp; Tanggal</label>
+                <label><input id="red-ann-tampil-jabatan" type="checkbox" checked> Jabatan KS</label>
+                <label><input id="red-ann-tampil-ttd" type="checkbox" checked> Gambar TTD KS</label>
+                <label><input id="red-ann-tampil-stempel" type="checkbox" checked> Stempel Sekolah</label>
+                <label><input id="red-ann-tampil-nama-ks" type="checkbox" checked> Nama KS</label>
+                <label><input id="red-ann-tampil-nip-ks" type="checkbox" checked> NIP KS</label>
+              </div>
+              <div class="grid-3">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="red-ann-nama-ks">Nama Kepala Sekolah</label>
+                  <input id="red-ann-nama-ks" class="input" type="text">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="red-ann-nip-ks">NIP Kepala Sekolah</label>
+                  <input id="red-ann-nip-ks" class="input" type="text">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="red-ann-jabatan-ks">Jabatan Penandatangan</label>
+                  <input id="red-ann-jabatan-ks" class="input" type="text" placeholder="Kepala Sekolah">
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:10px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="red-ann-kota">Kota Surat</label>
+                  <input id="red-ann-kota" class="input" type="text">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="red-ann-tgl">Tanggal Surat</label>
+                  <input id="red-ann-tgl" class="input" type="text" placeholder="2 Juni 2026">
+                </div>
+              </div>
+            </div>
+
+            <div class="section-soft-box" style="margin-bottom:0;">
+              <label class="form-label" style="margin-bottom:8px;">Tombol Aksi di Bawah Kartu Pengumuman Siswa</label>
+              <div class="chk-flex-grid" style="margin-bottom:10px;">
+                <label><input id="red-ann-tampil-btn-skl" type="checkbox" checked> Tombol Download SKL</label>
+                <label><input id="red-ann-tampil-btn-transkrip" type="checkbox" checked> Tombol Download Transkrip Nilai</label>
+                <label><input id="red-ann-tampil-btn-custom" type="checkbox"> Tombol Link File Custom (Google Drive / Cloud)</label>
+              </div>
+              <div class="grid-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="red-ann-custom-btn-label">Label Tombol Custom</label>
+                  <input id="red-ann-custom-btn-label" class="input" type="text" placeholder="Download Berkas Kelulusan">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="red-ann-custom-btn-url">URL Link File Custom</label>
+                  <input id="red-ann-custom-btn-url" class="input" type="url" placeholder="https://drive.google.com/...">
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="red-kop-teks">Kop Teks (Header Instansi)</label>
-              <textarea id="red-kop-teks" class="textarea" style="min-height:76px;" placeholder="PEMERINTAH PROVINSI ...&#10;DINAS PENDIDIKAN ...&#10;NAMA SEKOLAH &amp; ALAMAT"></textarea>
+          <!-- SUB 3.2: REDAKSI SURAT KETERANGAN KELULUSAN (SKL) -->
+          <div id="sub-redaksi-skl" class="redaksi-sub-panel hidden">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-pakai-kop">Mode Kop Surat</label>
+                <select id="red-pakai-kop" class="select">
+                  <option value="kop_teks_logo">Pakai Kop Teks + Logo</option>
+                  <option value="kop_gambar">Pakai Kop Gambar Utuh</option>
+                  <option value="tanpa_kop">Tanpa Kop Surat</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-judul">Judul Surat Keterangan Kelulusan</label>
+                <input id="red-judul" class="input" type="text" placeholder="SURAT KETERANGAN KELULUSAN">
+              </div>
             </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-kop-teks">Kop Teks (Header Instansi)</label>
+                <textarea id="red-kop-teks" class="textarea" style="min-height:76px;" placeholder="PEMERINTAH PROVINSI ...&#10;DINAS PENDIDIKAN ...&#10;NAMA SEKOLAH &amp; ALAMAT"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-nomor">Nomor Surat SKL</label>
+                <input id="red-nomor" class="input" type="text" placeholder="421.3/105/SMAN1/2026">
+                <p class="form-hint">Mendukung teks statis maupun variabel seperti <code>{{tahun_ajaran}}</code>.</p>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-p1a">Paragraf 1.a (Pembuka Awal)</label>
+                <textarea id="red-p1a" class="textarea" placeholder="Yang bertanda tangan di bawah ini Kepala {{nama_sekolah}} menerangkan bahwa:"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-p1b">Paragraf 1.b (Pengantar Data Siswa)</label>
+                <textarea id="red-p1b" class="textarea" placeholder="Berdasarkan kriteria kelulusan peserta didik Tahun Ajaran {{tahun_ajaran}}, dengan ini menyatakan data peserta didik berikut:"></textarea>
+              </div>
+            </div>
+
+            <div class="section-soft-box">
+              <label class="form-label" style="margin-bottom:8px;">Variabel Blok Data Siswa pada Surat SKL</label>
+              <div class="chk-flex-grid">
+                <label><input type="checkbox" class="bio-field-chk" value="nama" checked> Nama Siswa</label>
+                <label><input type="checkbox" class="bio-field-chk" value="nis" checked> NIS</label>
+                <label><input type="checkbox" class="bio-field-chk" value="nisn" checked> NISN</label>
+                <label><input type="checkbox" class="bio-field-chk" value="ttl"> Tempat, Tanggal Lahir</label>
+                <label><input type="checkbox" class="bio-field-chk" value="rombel" checked> Rombel / Kelas</label>
+                <label><input type="checkbox" class="bio-field-chk" value="jurusan" checked> Jurusan</label>
+                <label><input type="checkbox" class="bio-field-chk" value="nama_ortu"> Nama Orang Tua</label>
+                <label><input type="checkbox" class="bio-field-chk" value="alamat"> Alamat</label>
+                <label><input type="checkbox" class="bio-field-chk" value="status_lulus" checked> Status Kelulusan</label>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.84rem;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+                <input id="cfg-tampil-nilai" type="checkbox"> Tampilkan tabel nilai mata pelajaran siswa langsung di dalam dokumen SKL
+              </label>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-p2a">Paragraf 2.a (Pernyataan Keputusan)</label>
+                <textarea id="red-p2a" class="textarea" placeholder="Dinyatakan {{status_lulus}} dari satuan pendidikan pada Tahun Ajaran {{tahun_ajaran}}."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-p2b">Paragraf 2.b (Catatan / Keterangan Tambahan)</label>
+                <textarea id="red-p2b" class="textarea" placeholder="Surat Keterangan Kelulusan ini berlaku sementara sampai diterbitkannya Ijazah asli."></textarea>
+              </div>
+            </div>
+
             <div class="form-group">
-              <label class="form-label" for="red-nomor">Nomor Surat (Setting Nomor)</label>
-              <input id="red-nomor" class="input" type="text" placeholder="421.3/105/SMAN1/2026">
-              <p class="form-hint">Mendukung teks statis maupun variabel seperti <code>{{tahun_ajaran}}</code>.</p>
+              <label class="form-label" for="red-penutup">Paragraf Penutup SKL</label>
+              <textarea id="red-penutup" class="textarea" style="min-height:68px;" placeholder="Demikian surat keterangan ini dibuat untuk dapat dipergunakan sebagaimana mestinya."></textarea>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-kata-lulus">Ucapan Default LULUS</label>
+                <textarea id="red-kata-lulus" class="textarea" style="min-height:64px;" placeholder="SELAMAT! Anda dinyatakan LULUS. Teruslah berkarya dan raih cita-cita terbaik."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-kata-tidak">Pesan Default TIDAK LULUS</label>
+                <textarea id="red-kata-tidak" class="textarea" style="min-height:64px;" placeholder="Tetap semangat. Silakan menghubungi wali kelas atau bagian kurikulum sekolah untuk informasi tindak lanjut."></textarea>
+              </div>
+            </div>
+
+            <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="red-nama-ks">Nama Kepala Sekolah (Nama KS)</label>
+                <input id="red-nama-ks" class="input" type="text">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-nip-ks">NIP Kepala Sekolah</label>
+                <input id="red-nip-ks" class="input" type="text">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-jabatan-ks">Jabatan Penandatangan</label>
+                <input id="red-jabatan-ks" class="input" type="text" placeholder="Kepala Sekolah">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-kota">Kota Surat</label>
+                <input id="red-kota" class="input" type="text">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-tgl">Tanggal Surat</label>
+                <input id="red-tgl" class="input" type="text" placeholder="2 Juni 2026">
+              </div>
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="red-p1a">Paragraf 1.a (Pembuka Awal)</label>
-              <textarea id="red-p1a" class="textarea" placeholder="Yang bertanda tangan di bawah ini Kepala {{nama_sekolah}} menerangkan bahwa:"></textarea>
+          <!-- SUB 3.3: REDAKSI TRANSKRIP NILAI -->
+          <div id="sub-redaksi-transkrip" class="redaksi-sub-panel hidden">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-tr-judul">Judul Dokumen Transkrip Nilai</label>
+                <input id="red-tr-judul" class="input" type="text" placeholder="TRANSKRIP NILAI KELULUSAN">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-tr-nomor">Nomor Surat Transkrip Nilai</label>
+                <input id="red-tr-nomor" class="input" type="text" placeholder="421.3 / TRN / {{tahun_ajaran}}">
+              </div>
             </div>
+
             <div class="form-group">
-              <label class="form-label" for="red-p1b">Paragraf 1.b (Pengantar Data Siswa)</label>
-              <textarea id="red-p1b" class="textarea" placeholder="Berdasarkan kriteria kelulusan peserta didik Tahun Ajaran {{tahun_ajaran}}, dengan ini menyatakan data peserta didik berikut:"></textarea>
+              <label class="form-label" for="red-tr-pembuka">Paragraf Pembuka Transkrip Nilai</label>
+              <textarea id="red-tr-pembuka" class="textarea" style="min-height:68px;" placeholder="Yang bertanda tangan di bawah ini, {{jabatan_ks}} {{nama_sekolah}}, menerangkan daftar nilai hasil belajar peserta didik Tahun Ajaran {{tahun_ajaran}} sebagai berikut:"></textarea>
+            </div>
+
+            <div class="section-soft-box">
+              <label class="form-label" style="margin-bottom:8px;">Identitas Siswa pada Transkrip Nilai</label>
+              <div class="chk-flex-grid">
+                <label><input type="checkbox" class="tr-bio-chk" value="nama" checked> Nama Lengkap</label>
+                <label><input type="checkbox" class="tr-bio-chk" value="nis" checked> NIS</label>
+                <label><input type="checkbox" class="tr-bio-chk" value="nisn" checked> NISN</label>
+                <label><input type="checkbox" class="tr-bio-chk" value="ttl" checked> Tempat, Tanggal Lahir</label>
+                <label><input type="checkbox" class="tr-bio-chk" value="rombel" checked> Kelas / Rombel</label>
+                <label><input type="checkbox" class="tr-bio-chk" value="jurusan" checked> Jurusan</label>
+                <label><input type="checkbox" class="tr-bio-chk" value="nama_ortu"> Nama Orang Tua</label>
+                <label><input type="checkbox" class="tr-bio-chk" value="alamat"> Alamat</label>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-tr-catatan-kkm">Catatan KKM / Keterangan Nilai (Opsional)</label>
+                <textarea id="red-tr-catatan-kkm" class="textarea" style="min-height:68px;" placeholder="Contoh: Kriteria Ketuntasan Minimal (KKM) satuan pendidikan adalah 75,00."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-tr-penutup">Paragraf Penutup Transkrip Nilai</label>
+                <textarea id="red-tr-penutup" class="textarea" style="min-height:68px;" placeholder="Demikian transkrip nilai ini diterbitkan sebagai lampiran resmi kelulusan peserta didik."></textarea>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="red-tr-nama-ks">Nama Kepala Sekolah</label>
+                <input id="red-tr-nama-ks" class="input" type="text">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-tr-nip-ks">NIP Kepala Sekolah</label>
+                <input id="red-tr-nip-ks" class="input" type="text">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-tr-jabatan-ks">Jabatan Penandatangan</label>
+                <input id="red-tr-jabatan-ks" class="input" type="text" placeholder="Kepala Sekolah">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="red-tr-kota">Kota Surat</label>
+                <input id="red-tr-kota" class="input" type="text">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="red-tr-tgl">Tanggal Surat</label>
+                <input id="red-tr-tgl" class="input" type="text" placeholder="2 Juni 2026">
+              </div>
             </div>
           </div>
 
-          <div class="form-group" style="background:var(--surface-alt);border:1.25px solid var(--subpanel-border);border-radius:14px;padding:14px;">
-            <label class="form-label" style="margin-bottom:8px;">Variabel Blok Data Siswa pada Surat</label>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.84rem;font-weight:600;">
-              <label><input type="checkbox" class="bio-field-chk" value="nama" checked> Nama Siswa</label>
-              <label><input type="checkbox" class="bio-field-chk" value="nis" checked> NIS</label>
-              <label><input type="checkbox" class="bio-field-chk" value="nisn" checked> NISN</label>
-              <label><input type="checkbox" class="bio-field-chk" value="ttl"> Tempat, Tanggal Lahir</label>
-              <label><input type="checkbox" class="bio-field-chk" value="rombel" checked> Rombel / Kelas</label>
-              <label><input type="checkbox" class="bio-field-chk" value="jurusan" checked> Jurusan</label>
-              <label><input type="checkbox" class="bio-field-chk" value="nama_ortu"> Nama Orang Tua</label>
-              <label><input type="checkbox" class="bio-field-chk" value="alamat"> Alamat</label>
-              <label><input type="checkbox" class="bio-field-chk" value="status_lulus" checked> Status Kelulusan</label>
-            </div>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.84rem;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
-              <input id="cfg-tampil-nilai" type="checkbox"> Tampilkan tabel nilai mata pelajaran siswa di pengumuman &amp; SKL
-            </label>
-          </div>
+          <!-- SUB 3.4: UPLOAD GAMBAR & ASET SEKOLAH -->
+          <div id="sub-redaksi-aset" class="redaksi-sub-panel hidden">
+            <p class="card-sub" style="margin-top:0;">Gambar dikompresi otomatis di browser sebelum disimpan. Transparansi dijaga untuk logo, stempel, dan tanda tangan.</p>
 
-          <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="red-p2a">Paragraf 2.a (Pernyataan Keputusan)</label>
-              <textarea id="red-p2a" class="textarea" placeholder="Dinyatakan {{status_lulus}} dari satuan pendidikan pada Tahun Ajaran {{tahun_ajaran}}."></textarea>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="red-p2b">Paragraf 2.b (Catatan / Keterangan Tambahan)</label>
-              <textarea id="red-p2b" class="textarea" placeholder="Surat Keterangan Kelulusan ini berlaku sementara sampai diterbitkannya Ijazah asli."></textarea>
-            </div>
-          </div>
+            <div class="grid-3">
+              <div class="asset-card">
+                <strong>1. Kop Sekolah</strong>
+                <small style="color:var(--muted);">Max lebar 1200px • Target &lt; 100 KB</small>
+                <div class="asset-preview-box"><img id="preview-kop" class="hidden" alt="Preview Kop Sekolah"></div>
+                <input type="file" accept="image/*" data-asset-input="kop" class="input" style="padding:7px;">
+                <small id="info-kop" style="color:var(--adm-teal);font-weight:700;">Belum ada gambar kop.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="kop">Hapus Kop</button>
+              </div>
 
-          <div class="form-group">
-            <label class="form-label" for="red-penutup">Paragraf Penutup</label>
-            <textarea id="red-penutup" class="textarea" style="min-height:68px;" placeholder="Demikian surat keterangan ini dibuat untuk dapat dipergunakan sebagaimana mestinya."></textarea>
-          </div>
+              <div class="asset-card">
+                <strong>2. Logo Sekolah</strong>
+                <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
+                <div class="asset-preview-box"><img id="preview-logo_sekolah" class="hidden" alt="Preview Logo Sekolah"></div>
+                <input type="file" accept="image/*" data-asset-input="logo_sekolah" class="input" style="padding:7px;">
+                <small id="info-logo_sekolah" style="color:var(--adm-teal);font-weight:700;">Default memakai ikon topi wisuda.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_sekolah">Reset Logo</button>
+              </div>
 
-          <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="red-kata-lulus">Kata Lulus (Ucapan Banner LULUS)</label>
-              <textarea id="red-kata-lulus" class="textarea" style="min-height:70px;" placeholder="SELAMAT! Anda dinyatakan LULUS. Teruslah berkarya dan raih cita-cita terbaik."></textarea>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="red-kata-tidak">Kata-kata Tidak Lulus (Pesan Banner TIDAK LULUS)</label>
-              <textarea id="red-kata-tidak" class="textarea" style="min-height:70px;" placeholder="Tetap semangat. Silakan menghubungi wali kelas atau bagian kurikulum sekolah untuk informasi tindak lanjut."></textarea>
-            </div>
-          </div>
+              <div class="asset-card">
+                <strong>3. Logo Kab / Prov / Dinas</strong>
+                <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
+                <div class="asset-preview-box"><img id="preview-logo_daerah" class="hidden" alt="Preview Logo Daerah"></div>
+                <input type="file" accept="image/*" data-asset-input="logo_daerah" class="input" style="padding:7px;">
+                <small id="info-logo_daerah" style="color:var(--adm-teal);font-weight:700;">Opsional untuk kop 2 logo.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_daerah">Hapus Logo Daerah</button>
+              </div>
 
-          <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;">
-          <div class="grid-3">
-            <div class="form-group">
-              <label class="form-label" for="red-nama-ks">Nama Kepala Sekolah (Nama KS)</label>
-              <input id="red-nama-ks" class="input" type="text">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="red-nip-ks">NIP Kepala Sekolah</label>
-              <input id="red-nip-ks" class="input" type="text">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="red-jabatan-ks">Jabatan Penandatangan</label>
-              <input id="red-jabatan-ks" class="input" type="text" placeholder="Kepala Sekolah">
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="red-kota">Kota Surat</label>
-              <input id="red-kota" class="input" type="text">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="red-tgl">Tanggal Surat</label>
-              <input id="red-tgl" class="input" type="text" placeholder="2 Juni 2026">
-            </div>
-          </div>
-        </div>
+              <div class="asset-card">
+                <strong>4. Stempel Sekolah</strong>
+                <small style="color:var(--muted);">Max 260×260px • Transparan &lt; 40 KB</small>
+                <div class="asset-preview-box"><img id="preview-stempel" class="hidden" alt="Preview Stempel"></div>
+                <input type="file" accept="image/*" data-asset-input="stempel" class="input" style="padding:7px;">
+                <small id="info-stempel" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="stempel">Hapus Stempel</button>
+              </div>
 
-        <div class="card">
-          <h2 class="card-title">Upload Gambar &amp; Aset Sekolah (Auto Preview &amp; Kompresi)</h2>
-          <p class="card-sub">Gambar dikompresi otomatis di browser sebelum disimpan. Transparansi dijaga untuk logo, stempel, dan tanda tangan.</p>
-
-          <div class="grid-3">
-            <div class="asset-card">
-              <strong>1. Kop Sekolah</strong>
-              <small style="color:var(--muted);">Max lebar 1200px • Target &lt; 100 KB</small>
-              <div class="asset-preview-box"><img id="preview-kop" class="hidden" alt="Preview Kop Sekolah"></div>
-              <input type="file" accept="image/*" data-asset-input="kop" class="input" style="padding:7px;">
-              <small id="info-kop" style="color:var(--adm-teal);font-weight:700;">Belum ada gambar kop.</small>
-              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="kop">Hapus Kop</button>
-            </div>
-
-            <div class="asset-card">
-              <strong>2. Logo Sekolah</strong>
-              <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
-              <div class="asset-preview-box"><img id="preview-logo_sekolah" class="hidden" alt="Preview Logo Sekolah"></div>
-              <input type="file" accept="image/*" data-asset-input="logo_sekolah" class="input" style="padding:7px;">
-              <small id="info-logo_sekolah" style="color:var(--adm-teal);font-weight:700;">Default memakai ikon topi wisuda.</small>
-              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_sekolah">Reset Logo</button>
-            </div>
-
-            <div class="asset-card">
-              <strong>3. Logo Kab / Prov / Dinas</strong>
-              <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
-              <div class="asset-preview-box"><img id="preview-logo_daerah" class="hidden" alt="Preview Logo Daerah"></div>
-              <input type="file" accept="image/*" data-asset-input="logo_daerah" class="input" style="padding:7px;">
-              <small id="info-logo_daerah" style="color:var(--adm-teal);font-weight:700;">Opsional untuk kop 2 logo.</small>
-              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_daerah">Hapus Logo Daerah</button>
-            </div>
-
-            <div class="asset-card">
-              <strong>4. Stempel Sekolah</strong>
-              <small style="color:var(--muted);">Max 260×260px • Transparan &lt; 40 KB</small>
-              <div class="asset-preview-box"><img id="preview-stempel" class="hidden" alt="Preview Stempel"></div>
-              <input type="file" accept="image/*" data-asset-input="stempel" class="input" style="padding:7px;">
-              <small id="info-stempel" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
-              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="stempel">Hapus Stempel</button>
-            </div>
-
-            <div class="asset-card">
-              <strong>5. TTD Kepala Sekolah</strong>
-              <small style="color:var(--muted);">Max 320×180px • Transparan &lt; 40 KB</small>
-              <div class="asset-preview-box"><img id="preview-ttd_ks" class="hidden" alt="Preview TTD KS"></div>
-              <input type="file" accept="image/*" data-asset-input="ttd_ks" class="input" style="padding:7px;">
-              <small id="info-ttd_ks" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
-              <button type="button" class="btn btn-outline btn-xs" data-clear-asset="ttd_ks">Hapus TTD</button>
+              <div class="asset-card">
+                <strong>5. TTD Kepala Sekolah</strong>
+                <small style="color:var(--muted);">Max 320×180px • Transparan &lt; 40 KB</small>
+                <div class="asset-preview-box"><img id="preview-ttd_ks" class="hidden" alt="Preview TTD KS"></div>
+                <input type="file" accept="image/*" data-asset-input="ttd_ks" class="input" style="padding:7px;">
+                <small id="info-ttd_ks" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="ttd_ks">Hapus TTD</button>
+              </div>
             </div>
           </div>
 
-          <div class="btn-row" style="justify-content:flex-end;margin-top:16px;">
+          <div class="btn-row" style="justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
             <button type="button" id="btn-save-redaksi" class="btn btn-primary">Simpan Redaksi &amp; Logo</button>
           </div>
         </div>
@@ -3046,104 +3427,246 @@
       <section id="tab-dokumen" class="admin-tab-panel hidden">
         <div class="card">
           <h2 class="card-title">Pengaturan Kertas, Tata Letak Dokumen &amp; Link Unduhan</h2>
-          <p class="card-sub">Atur ukuran kertas, margin, penempatan elemen surat, serta daftar link unduhan eksternal.</p>
+          <p class="card-sub">Atur tampilan Kartu Pengumuman, ukuran kertas &amp; margin SKL, format angka Transkrip Nilai, serta daftar link unduhan.</p>
 
-          <div class="grid-3">
-            <div class="form-group">
-              <label class="form-label" for="prt-kertas">Setting Ukuran Kertas</label>
-              <select id="prt-kertas" class="select">
-                <option value="A4">A4 (210 × 297 mm)</option>
-                <option value="F4">F4 / Folio (215 × 330 mm)</option>
-                <option value="Letter">Letter (216 × 279 mm)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="prt-font">Ukuran Font Surat (pt)</label>
-              <input id="prt-font" class="input" type="number" min="9" max="15" value="12">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="cfg-mode-dl">Format Unduhan Siswa</label>
-              <select id="cfg-mode-dl" class="select">
-                <option value="print_client">Cetak / Download PDF Browser</option>
-                <option value="link_eksternal">Link Eksternal Saja</option>
-                <option value="keduanya">Keduanya (PDF Browser + Link Eksternal)</option>
-              </select>
+          <div class="subtab-pills-bar" role="tablist" aria-label="Sub Menu Pengaturan Dokumen">
+            <button type="button" class="subtab-pill-btn active" data-dokumen-sub="sub-dok-pengumuman">1. Kartu Pengumuman</button>
+            <button type="button" class="subtab-pill-btn" data-dokumen-sub="sub-dok-skl">2. Dokumen SKL &amp; Link</button>
+            <button type="button" class="subtab-pill-btn" data-dokumen-sub="sub-dok-transkrip">3. Transkrip Nilai</button>
+          </div>
+
+          <!-- SUB 5.1: SETTING KARTU PENGUMUMAN -->
+          <div id="sub-dok-pengumuman" class="dokumen-sub-panel">
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="doc-ann-orientasi">Orientasi Kartu Pengumuman</label>
+                <select id="doc-ann-orientasi" class="select">
+                  <option value="portrait">Portrait (Vertikal — Cocok di HP)</option>
+                  <option value="landscape">Landscape (Melebar — 2 Kolom)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-ann-tema">Tema Warna Gradasi Kartu</label>
+                <select id="doc-ann-tema" class="select">
+                  <option value="blue-teal">Biru Navy – Teal (Default)</option>
+                  <option value="emerald-gold">Hijau Emerald – Teal</option>
+                  <option value="navy-royal">Biru Royal – Navy</option>
+                  <option value="maroon-classic">Merah Marun Klasik</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-ann-format">Format Tombol Simpan Pengumuman</label>
+                <select id="doc-ann-format" class="select">
+                  <option value="jpg">Gambar Kartu HD (.JPG)</option>
+                  <option value="pdf">Dokumen PDF (.PDF)</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <div class="grid-4">
-            <div class="form-group">
-              <label class="form-label" for="prt-margin-top">Margin Atas (mm)</label>
-              <input id="prt-margin-top" class="input" type="number" min="5" max="40" value="16">
+          <!-- SUB 5.2: SETTING DOKUMEN SKL & LINK EKSTERNAL -->
+          <div id="sub-dok-skl" class="dokumen-sub-panel hidden">
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="prt-kertas">Setting Ukuran Kertas SKL</label>
+                <select id="prt-kertas" class="select">
+                  <option value="A4">A4 (210 × 297 mm)</option>
+                  <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                  <option value="Letter">Letter (216 × 279 mm)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-font">Ukuran Font Surat SKL (pt)</label>
+                <input id="prt-font" class="input" type="number" min="9" max="15" step="0.5" value="11.5">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cfg-mode-dl">Format Unduhan Siswa</label>
+                <select id="cfg-mode-dl" class="select">
+                  <option value="print_client">Cetak / Download PDF Browser</option>
+                  <option value="link_eksternal">Link Eksternal Saja</option>
+                  <option value="keduanya">Keduanya (PDF Browser + Link Eksternal)</option>
+                </select>
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="prt-margin-bottom">Margin Bawah (mm)</label>
-              <input id="prt-margin-bottom" class="input" type="number" min="5" max="40" value="16">
+
+            <div class="grid-4">
+              <div class="form-group">
+                <label class="form-label" for="prt-margin-top">Margin Atas (mm)</label>
+                <input id="prt-margin-top" class="input" type="number" min="5" max="40" value="15">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-margin-bottom">Margin Bawah (mm)</label>
+                <input id="prt-margin-bottom" class="input" type="number" min="5" max="40" value="15">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-margin-left">Margin Kiri (mm)</label>
+                <input id="prt-margin-left" class="input" type="number" min="5" max="40" value="18">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-margin-right">Margin Kanan (mm)</label>
+                <input id="prt-margin-right" class="input" type="number" min="5" max="40" value="18">
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="prt-margin-left">Margin Kiri (mm)</label>
-              <input id="prt-margin-left" class="input" type="number" min="5" max="40" value="18">
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="prt-posisi-logo">Penempatan Logo Kop</label>
+                <select id="prt-posisi-logo" class="select">
+                  <option value="kiri_kanan">Logo Daerah Kiri &amp; Logo Sekolah Kanan</option>
+                  <option value="kiri_saja">Logo Sekolah di Kiri Saja</option>
+                  <option value="kanan_saja">Logo Sekolah di Kanan Saja</option>
+                  <option value="sembunyikan">Tanpa Logo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-posisi-ttd">Penempatan Blok TTD KS</label>
+                <select id="prt-posisi-ttd" class="select">
+                  <option value="kanan">Rata Kanan (Standar Dinas)</option>
+                  <option value="tengah">Rata Tengah</option>
+                  <option value="kiri">Rata Kiri</option>
+                </select>
+              </div>
+              <div class="form-group" style="display:flex;flex-direction:column;justify-content:center;gap:8px;padding-top:14px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
+                  <input id="prt-tampil-kop" type="checkbox" checked> Tampilkan Kop &amp; Garis Pembatas
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
+                  <input id="prt-stempel" type="checkbox" checked> Tampilkan Stempel Menumpuk TTD KS
+                </label>
+              </div>
             </div>
+
+            <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
+
             <div class="form-group">
-              <label class="form-label" for="prt-margin-right">Margin Kanan (mm)</label>
-              <input id="prt-margin-right" class="input" type="number" min="5" max="40" value="18">
+              <label class="form-label" for="cfg-link-umum">Link Unduhan Utama (Opsional)</label>
+              <input id="cfg-link-umum" class="input" type="url" placeholder="https://drive.google.com/drive/folders/...">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                <label class="form-label" style="margin:0;">Setting Link Tambahan (Link 1, Link 2, Link 3, dst.)</label>
+                <button type="button" id="btn-add-ext-link" class="btn btn-outline btn-xs">+ Tambah Link</button>
+              </div>
+              <div id="ext-links-container"></div>
             </div>
           </div>
 
-          <div class="grid-3">
-            <div class="form-group">
-              <label class="form-label" for="prt-posisi-logo">Penempatan Logo</label>
-              <select id="prt-posisi-logo" class="select">
-                <option value="kiri_kanan">Logo Daerah Kiri &amp; Logo Sekolah Kanan</option>
-                <option value="kiri_saja">Logo Sekolah di Kiri Saja</option>
-                <option value="kanan_saja">Logo Sekolah di Kanan Saja</option>
-                <option value="tanpa_logo">Tanpa Logo</option>
-              </select>
+          <!-- SUB 5.3: SETTING DOKUMEN TRANSKRIP NILAI -->
+          <div id="sub-dok-transkrip" class="dokumen-sub-panel hidden">
+            <div class="grid-4">
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-kertas">Ukuran Kertas Transkrip</label>
+                <select id="doc-tr-kertas" class="select">
+                  <option value="A4">A4 (210 × 297 mm)</option>
+                  <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                  <option value="Letter">Letter (216 × 279 mm)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-font">Ukuran Font Surat (pt)</label>
+                <input id="doc-tr-font" class="input" type="number" min="8.5" max="14" step="0.5" value="11">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-font-tabel">Ukuran Font Tabel Nilai (pt)</label>
+                <input id="doc-tr-font-tabel" class="input" type="number" min="8" max="12" step="0.5" value="9.5">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-desimal">Jumlah Angka Desimal Nilai</label>
+                <select id="doc-tr-desimal" class="select">
+                  <option value="0">0 Desimal (Bulat, mis. 89)</option>
+                  <option value="1">1 Desimal (mis. 89,5)</option>
+                  <option value="2" selected>2 Desimal (mis. 89,50)</option>
+                </select>
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="prt-posisi-ttd">Penempatan Blok TTD KS</label>
-              <select id="prt-posisi-ttd" class="select">
-                <option value="kanan">Rata Kanan (Standar Dinas)</option>
-                <option value="tengah">Rata Tengah</option>
-                <option value="kiri">Rata Kiri</option>
-              </select>
+
+            <div class="grid-4">
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-margin-top">Margin Atas (mm)</label>
+                <input id="doc-tr-margin-top" class="input" type="number" min="5" max="40" value="14">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-margin-bottom">Margin Bawah (mm)</label>
+                <input id="doc-tr-margin-bottom" class="input" type="number" min="5" max="40" value="14">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-margin-left">Margin Kiri (mm)</label>
+                <input id="doc-tr-margin-left" class="input" type="number" min="5" max="40" value="16">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-margin-right">Margin Kanan (mm)</label>
+                <input id="doc-tr-margin-right" class="input" type="number" min="5" max="40" value="16">
+              </div>
             </div>
-            <div class="form-group" style="display:flex;flex-direction:column;justify-content:center;gap:8px;padding-top:14px;">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
-                <input id="prt-tampil-kop" type="checkbox" checked> Tampilkan Kop &amp; Garis Pembatas
-              </label>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
-                <input id="prt-stempel" type="checkbox" checked> Tampilkan Stempel Menumpuk TTD KS
-              </label>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-posisi-logo">Penempatan Logo Kop Transkrip</label>
+                <select id="doc-tr-posisi-logo" class="select">
+                  <option value="kiri_kanan">Logo Daerah Kiri &amp; Logo Sekolah Kanan</option>
+                  <option value="kiri_saja">Logo Sekolah di Kiri Saja</option>
+                  <option value="kanan_saja">Logo Sekolah di Kanan Saja</option>
+                  <option value="sembunyikan">Tanpa Logo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-posisi-ttd">Penempatan Blok TTD KS</label>
+                <select id="doc-tr-posisi-ttd" class="select">
+                  <option value="kanan">Rata Kanan (Standar Dinas)</option>
+                  <option value="tengah">Rata Tengah</option>
+                  <option value="kiri">Rata Kiri</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="section-soft-box" style="margin-bottom:0;">
+              <label class="form-label" style="margin-bottom:8px;">Elemen Tabel &amp; Pengesahan Transkrip Nilai</label>
+              <div class="chk-flex-grid">
+                <label><input id="doc-tr-tampil-kop" type="checkbox" checked> Tampilkan Kop Surat</label>
+                <label><input id="doc-tr-stempel" type="checkbox" checked> Tampilkan Stempel Sekolah</label>
+                <label><input id="doc-tr-tampil-jumlah" type="checkbox" checked> Baris Jumlah Nilai</label>
+                <label><input id="doc-tr-tampil-rata" type="checkbox" checked> Baris Rata-rata Nilai</label>
+                <label><input id="doc-tr-tampil-predikat" type="checkbox"> Kolom Predikat (A/B/C)</label>
+              </div>
             </div>
           </div>
 
-          <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
-
-          <div class="form-group">
-            <label class="form-label" for="cfg-link-umum">Link Unduhan Utama (Opsional)</label>
-            <input id="cfg-link-umum" class="input" type="url" placeholder="https://drive.google.com/drive/folders/...">
-          </div>
-
-          <div class="form-group">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-              <label class="form-label" style="margin:0;">Setting Link Tambahan (Link 1, Link 2, Link 3, dst.)</label>
-              <button type="button" id="btn-add-ext-link" class="btn btn-outline btn-xs">+ Tambah Link</button>
-            </div>
-            <div id="ext-links-container"></div>
-          </div>
-
-          <div class="btn-row" style="justify-content:flex-end;margin-top:12px;">
+          <div class="btn-row" style="justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
             <button type="button" id="btn-open-full-preview" class="btn btn-outline btn-sm">Buka Halaman Pratinjau Penuh</button>
             <button type="button" id="btn-save-dokumen" class="btn btn-primary">Simpan Setting Dokumen</button>
           </div>
         </div>
 
         <div class="card">
-          <h2 class="card-title">Live Preview Dokumen SKL / Pengumuman</h2>
-          <p class="card-sub">Pratinjau langsung menyesuaikan ukuran kertas, margin, penempatan logo, stempel, TTD, dan variabel redaksi.</p>
-          <div class="doc-preview-frame">
-            <div id="doc-live-preview-sheet" class="skl-sheet"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h2 class="card-title" style="margin-bottom:2px;">Live Preview Dokumen Siswa</h2>
+              <p class="card-sub" style="margin:0;">Pratinjau langsung tampilan Kartu Pengumuman, Surat Keterangan Kelulusan (SKL), dan Transkrip Nilai.</p>
+            </div>
+            <div class="subtab-pills-bar" style="margin:0;padding:0;border:0;" role="tablist" aria-label="Pilih Dokumen Pratinjau">
+              <button type="button" class="subtab-pill-btn active" data-preview-doc="pengumuman">Kartu Pengumuman</button>
+              <button type="button" class="subtab-pill-btn" data-preview-doc="skl">Surat SKL</button>
+              <button type="button" class="subtab-pill-btn" data-preview-doc="transkrip">Transkrip Nilai</button>
+            </div>
+          </div>
+
+          <div id="preview-pane-pengumuman" class="preview-doc-pane">
+            <div class="ann-preview-stage">
+              <div id="doc-live-preview-ann" class="ann-live-card" data-ann-theme="blue-teal"></div>
+            </div>
+          </div>
+
+          <div id="preview-pane-skl" class="preview-doc-pane hidden">
+            <div class="doc-preview-frame">
+              <div id="doc-live-preview-sheet" class="skl-sheet"></div>
+            </div>
+          </div>
+
+          <div id="preview-pane-transkrip" class="preview-doc-pane hidden">
+            <div class="doc-preview-frame">
+              <div id="doc-live-preview-transkrip" class="skl-sheet"></div>
+            </div>
           </div>
         </div>
       </section>
