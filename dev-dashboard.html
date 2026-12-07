@@ -9,7 +9,7 @@
     <!-- Konfigurasi & Helper Aplikasi Pengumuman Kelulusan -->
     <script src="js/config.js"></script>
     <script>
-        /* Jembatan Sinkronisasi Sesi Awal (Mencegah redirect prematur oleh js/auth.js) */
+        /* Jembatan Sinkronisasi Sesi Awal (Mencegah redirect prematur & menjaga token RPC dev) */
         (function bridgeInitialDevSession() {
             try {
                 const candidateKeys = [
@@ -24,6 +24,11 @@
                     'auth_session'
                 ];
 
+                const isDevRole = (val) => {
+                    const r = String(val || '').trim().toLowerCase();
+                    return r === 'dev' || r === 'developer' || r === 'superadmin';
+                };
+
                 let foundDev = null;
 
                 for (const key of candidateKeys) {
@@ -31,11 +36,28 @@
                     if (!raw) continue;
                     try {
                         const parsed = JSON.parse(raw);
-                        if (parsed && (parsed.role === 'dev' || parsed.isDev === true || parsed.user_role === 'dev')) {
+                        if (parsed && (isDevRole(parsed.role) || parsed.isDev === true || isDevRole(parsed.user_role))) {
                             foundDev = parsed;
                             break;
                         }
                     } catch (_) {}
+                }
+
+                // Cek juga token RPC developer terpisah jika sesi utama belum tersalin ke sessionStorage
+                const standaloneToken = (
+                    sessionStorage.getItem('pk_dev_session_token_v1') ||
+                    localStorage.getItem('pk_dev_session_token_v1') ||
+                    ''
+                ).trim();
+
+                if (!foundDev && standaloneToken) {
+                    foundDev = {
+                        role: 'dev',
+                        auth_mode: 'dev_rpc',
+                        dev_token: standaloneToken,
+                        token: standaloneToken,
+                        nama: 'Developer'
+                    };
                 }
 
                 // Cek juga token Supabase Auth di localStorage (sb-*-auth-token) jika sesi custom belum tertulis
@@ -50,9 +72,10 @@
                                 const userObj = parsedSb?.user || parsedSb?.currentSession?.user;
                                 if (userObj && userObj.id) {
                                     const metaRole = (userObj.user_metadata?.role || userObj.app_metadata?.role || '').toLowerCase();
-                                    if (metaRole === 'dev') {
+                                    if (isDevRole(metaRole)) {
                                         foundDev = {
                                             role: 'dev',
+                                            auth_mode: 'supabase_auth',
                                             user_id: userObj.id,
                                             email: userObj.email || '',
                                             nama: userObj.user_metadata?.nama || userObj.user_metadata?.name || userObj.email || 'Developer'
@@ -66,15 +89,27 @@
                 }
 
                 if (foundDev) {
-                    const normalizedSession = JSON.stringify({
+                    const tok = String(foundDev.dev_token || foundDev.token || standaloneToken || '').trim();
+                    const devNama = foundDev.nama || foundDev.nama_admin || foundDev.name || foundDev.display_name || foundDev.username || foundDev.email || 'Developer';
+                    const normalizedObj = {
                         role: 'dev',
+                        auth_mode: foundDev.auth_mode || (tok ? 'dev_rpc' : 'legacy'),
                         user_id: foundDev.user_id || foundDev.id || '',
-                        email: foundDev.email || '',
-                        nama: foundDev.nama || foundDev.name || foundDev.display_name || foundDev.email || 'Developer',
-                        timestamp: Date.now()
-                    });
+                        username: foundDev.username || '',
+                        email: foundDev.email || foundDev.username || '',
+                        nama: devNama,
+                        nama_admin: devNama,
+                        dev_token: tok,
+                        token: tok,
+                        expires_at: foundDev.expires_at || '',
+                        timestamp: foundDev.timestamp || Date.now()
+                    };
+                    const normalizedSession = JSON.stringify(normalizedObj);
                     if (!sessionStorage.getItem('pk_active_session_v1')) {
                         sessionStorage.setItem('pk_active_session_v1', normalizedSession);
+                    }
+                    if (tok && !sessionStorage.getItem('pk_dev_session_token_v1')) {
+                        sessionStorage.setItem('pk_dev_session_token_v1', tok);
                     }
                 }
             } catch (e) {
@@ -1854,7 +1889,38 @@
             };
         }
 
+        /* ==================== HELPER SANITASI HTML (ANTI-XSS) ==================== */
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeJsSingleQuoted(value) {
+            return String(value ?? '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/\r/g, '')
+                .replace(/\n/g, ' ');
+        }
+
         /* ==================== 2. EVENT LISTENER UNTUK TOMBOL ESC ==================== */
+        function closeModalById(modalId) {
+            if (modalId === 'confirmModal') {
+                closeConfirmModal();
+            } else if (modalId === 'periodeModal') {
+                closePeriodeModal();
+            } else if (modalId === 'pasteRegisterModal') {
+                closePasteRegisterModal();
+            } else {
+                const el = document.getElementById(modalId);
+                if (el) el.classList.remove('active');
+            }
+        }
+
         document.addEventListener('keydown', function(event) {
             if (event.key === "Escape") {
                 const confirmModal = document.getElementById('confirmModal');
@@ -1864,14 +1930,14 @@
                 }
                 const modals = document.querySelectorAll('.modal-overlay.active');
                 modals.forEach(modal => {
-                    modal.classList.remove('active');
+                    closeModalById(modal.id);
                 });
             }
         });
 
         function handleOverlayClick(event, modalId) {
             if (event.target.id === modalId) {
-                document.getElementById(modalId).classList.remove('active');
+                closeModalById(modalId);
             }
         }
 
@@ -2154,6 +2220,7 @@
         function clearAllDevSessions() {
             const keys = [
                 'pk_active_session_v1',
+                'pk_dev_session_token_v1',
                 'pk_session',
                 'pk_dev_session',
                 'devLoggedIn',
@@ -2170,36 +2237,76 @@
             });
         }
 
+        function getActiveDevToken(storedSession) {
+            const fromStored = String(storedSession?.dev_token || storedSession?.token || '').trim();
+            if (fromStored) return fromStored;
+            if (window.AppAuth && typeof window.AppAuth.getDevToken === 'function') {
+                const fromAuth = String(window.AppAuth.getDevToken() || '').trim();
+                if (fromAuth) return fromAuth;
+            }
+            return String(
+                sessionStorage.getItem('pk_dev_session_token_v1') ||
+                localStorage.getItem('pk_dev_session_token_v1') ||
+                ''
+            ).trim();
+        }
+
         function confirmLogout() {
             openConfirmModal("Logout", "Yakin ingin keluar dari Dashboard Developer?", false, async () => {
+                const stored = findStoredDevSession();
+                const devToken = getActiveDevToken(stored);
+
                 try {
                     const client = resolveSupabaseClient();
+                    if (client && devToken) {
+                        await client.rpc('logout_dev', { p_token: devToken });
+                    }
                     if (client && client.auth) {
                         await client.auth.signOut();
                     }
                 } catch (e) {
-                    // Abaikan error signOut jaringan dan tetap arahkan ke halaman login
+                    // Abaikan error jaringan saat logout dan tetap bersihkan sesi lokal
                 }
                 clearAllDevSessions();
-                if (window.AppAuth && typeof window.AppAuth.logout === 'function') {
-                    window.AppAuth.logout('index.html');
+                if (window.AppAuth && typeof window.AppAuth.clearSession === 'function') {
+                    window.AppAuth.clearSession();
+                }
+                if (window.AppAuth && typeof window.AppAuth.navigateTo === 'function') {
+                    window.AppAuth.navigateTo('index.html');
                 } else {
                     window.location.href = 'index.html';
                 }
             });
         }
 
-        /* ==================== 6. VERIFIKASI SESI DEVELOPER (ANTI-MENTAL) ==================== */
+        /* ==================== 6. VERIFIKASI SESI DEVELOPER (RPC DEV_SESSIONS & ANTI-MENTAL) ==================== */
+        function isDevRoleName(val) {
+            const r = String(val || '').trim().toLowerCase();
+            return r === 'dev' || r === 'developer' || r === 'superadmin';
+        }
+
         function persistUnifiedDevSession(devName, extra = {}) {
+            const tok = String(extra.dev_token || extra.token || getActiveDevToken(extra) || '').trim();
             const payload = {
                 role: 'dev',
+                auth_mode: extra.auth_mode || (tok ? 'dev_rpc' : 'supabase_auth'),
                 nama: devName || 'Developer',
-                user_id: extra.user_id || '',
-                email: extra.email || '',
+                nama_admin: devName || 'Developer',
+                user_id: extra.user_id || extra.id || '',
+                username: extra.username || '',
+                email: extra.email || extra.username || '',
+                dev_token: tok,
+                token: tok,
+                expires_at: extra.expires_at || '',
                 timestamp: Date.now()
             };
             try {
                 sessionStorage.setItem('pk_active_session_v1', JSON.stringify(payload));
+                localStorage.setItem('pk_active_session_v1', JSON.stringify(payload));
+                if (tok) {
+                    sessionStorage.setItem('pk_dev_session_token_v1', tok);
+                    localStorage.setItem('pk_dev_session_token_v1', tok);
+                }
                 if (window.AppAuth && typeof window.AppAuth.setSession === 'function') {
                     window.AppAuth.setSession(payload);
                 }
@@ -2212,7 +2319,7 @@
                     window.AppAuth?.getSession?.() ||
                     window.Auth?.getSession?.() ||
                     window.AuthGuard?.getSession?.();
-                if (helperSess && String(helperSess.role || '').toLowerCase() === 'dev') {
+                if (helperSess && isDevRoleName(helperSess.role)) {
                     return helperSess;
                 }
             } catch (_) {}
@@ -2233,7 +2340,7 @@
                 if (!raw) continue;
                 try {
                     const parsed = JSON.parse(raw);
-                    if (parsed && (String(parsed.role || '').toLowerCase() === 'dev' || parsed.isDev === true || String(parsed.user_role || '').toLowerCase() === 'dev')) {
+                    if (parsed && (isDevRoleName(parsed.role) || parsed.isDev === true || isDevRoleName(parsed.user_role))) {
                         return parsed;
                     }
                 } catch (_) {}
@@ -2248,7 +2355,7 @@
                     if (!val || !val.startsWith('{')) continue;
                     try {
                         const obj = JSON.parse(val);
-                        if (obj && (String(obj.role || '').toLowerCase() === 'dev' || obj.isDev === true || String(obj.user_role || '').toLowerCase() === 'dev')) {
+                        if (obj && (isDevRoleName(obj.role) || obj.isDev === true || isDevRoleName(obj.user_role))) {
                             return obj;
                         }
                     } catch (_) {}
@@ -2292,17 +2399,82 @@
             loadDataSekolah();
         }
 
+        function redirectToLoginPage(message) {
+            if (message) showToast(message);
+            setTimeout(() => {
+                if (window.AppAuth && typeof window.AppAuth.navigateTo === 'function') {
+                    window.AppAuth.navigateTo('index.html');
+                } else {
+                    window.location.href = 'index.html';
+                }
+            }, 650);
+        }
+
         async function cekSesiDeveloper() {
             supabaseClient = resolveSupabaseClient();
 
             try {
                 const storedDev = findStoredDevSession();
-                if (storedDev) {
-                    const devName = storedDev.nama || storedDev.name || storedDev.display_name || storedDev.email || 'Developer';
+                const devToken = getActiveDevToken(storedDev);
+
+                // 1. Verifikasi token sesi server (public.dev_sessions via RPC verify_dev_session)
+                if (devToken && supabaseClient) {
+                    let verifyRes = null;
+                    if (window.AppAuth && typeof window.AppAuth.verifyDevSession === 'function') {
+                        verifyRes = await window.AppAuth.verifyDevSession(supabaseClient);
+                    } else {
+                        const rpc = await supabaseClient.rpc('verify_dev_session', { p_token: devToken });
+                        if (rpc.error) {
+                            verifyRes = { ok: false, reason: 'rpc_error', error: rpc.error };
+                        } else {
+                            const payload = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data;
+                            verifyRes = (payload && payload.ok === true)
+                                ? { ok: true, dev: payload.dev || {}, expires_at: payload.expires_at, token: devToken }
+                                : { ok: false, reason: 'invalid_session', message: payload?.message };
+                        }
+                    }
+
+                    if (verifyRes && verifyRes.ok) {
+                        const d = verifyRes.dev || {};
+                        const devName = d.nama || storedDev?.nama || d.username || 'Developer';
+                        activateDevDashboard(devName, {
+                            ...(storedDev || {}),
+                            auth_mode: 'dev_rpc',
+                            user_id: d.id || storedDev?.user_id || '',
+                            username: d.username || storedDev?.username || '',
+                            email: d.username || storedDev?.email || '',
+                            dev_token: devToken,
+                            token: devToken,
+                            expires_at: verifyRes.expires_at || storedDev?.expires_at || ''
+                        });
+                        return;
+                    }
+
+                    if (verifyRes && verifyRes.reason === 'invalid_session') {
+                        clearAllDevSessions();
+                        redirectToLoginPage(verifyRes.message || 'Sesi Developer sudah berakhir. Silakan login kembali.');
+                        return;
+                    }
+
+                    // Jika gangguan jaringan sementara atau RPC belum ada, izinkan fallback hanya jika expires_at lokal belum lewat
+                    if (storedDev) {
+                        const expMs = storedDev.expires_at ? Date.parse(storedDev.expires_at) : NaN;
+                        if (isNaN(expMs) || expMs > Date.now()) {
+                            const devName = storedDev.nama || storedDev.nama_admin || storedDev.username || storedDev.email || 'Developer';
+                            activateDevDashboard(devName, storedDev);
+                            return;
+                        }
+                    }
+                }
+
+                // 2. Sesi tersimpan non-RPC (mis. login Supabase Auth / lokal)
+                if (storedDev && !devToken) {
+                    const devName = storedDev.nama || storedDev.nama_admin || storedDev.name || storedDev.display_name || storedDev.email || 'Developer';
                     activateDevDashboard(devName, storedDev);
                     return;
                 }
 
+                // 3. Fallback Supabase Auth session
                 if (supabaseClient && supabaseClient.auth) {
                     const session = await getSupabaseAuthSessionWithRetry(supabaseClient);
                     if (session && session.user) {
@@ -2314,9 +2486,9 @@
                             ''
                         ).toLowerCase();
 
-                        if (metaRole === 'dev') {
+                        if (isDevRoleName(metaRole)) {
                             const devName = session.user.user_metadata?.nama || session.user.user_metadata?.name || email || 'Developer';
-                            activateDevDashboard(devName, { user_id: uid, email });
+                            activateDevDashboard(devName, { auth_mode: 'supabase_auth', user_id: uid, email });
                             return;
                         }
 
@@ -2326,9 +2498,9 @@
                             .eq('id', uid)
                             .maybeSingle();
 
-                        if (resProfById.data && String(resProfById.data.role || '').toLowerCase() === 'dev') {
-                            const devName = resProfById.data.nama || resProfById.data.name || email || 'Developer';
-                            activateDevDashboard(devName, { user_id: uid, email });
+                        if (resProfById.data && isDevRoleName(resProfById.data.role)) {
+                            const devName = resProfById.data.nama || resProfById.data.full_name || resProfById.data.name || email || 'Developer';
+                            activateDevDashboard(devName, { auth_mode: 'supabase_auth', user_id: uid, email });
                             return;
                         }
 
@@ -2338,21 +2510,26 @@
                             .eq('user_id', uid)
                             .maybeSingle();
 
-                        if (resRole.data && String(resRole.data.role || '').toLowerCase() === 'dev') {
+                        if (resRole.data && isDevRoleName(resRole.data.role)) {
                             const devName = resRole.data.name || resRole.data.nama || email || 'Developer';
-                            activateDevDashboard(devName, { user_id: uid, email });
+                            activateDevDashboard(devName, { auth_mode: 'supabase_auth', user_id: uid, email });
                             return;
                         }
 
+                        // Ketatkan fallback: hanya izinkan jika KEDUA tabel otorisasi memang tidak ada di skema DB
                         const detectedNonDevRole = String(
                             resProfById.data?.role ||
                             resRole.data?.role ||
                             ''
-                        ).toLowerCase();
+                        ).trim().toLowerCase();
 
-                        if (!detectedNonDevRole && (resProfById.error || resRole.error)) {
+                        if (
+                            !detectedNonDevRole &&
+                            isMissingTableError(resProfById.error) &&
+                            isMissingTableError(resRole.error)
+                        ) {
                             const devName = email || 'Developer';
-                            activateDevDashboard(devName, { user_id: uid, email });
+                            activateDevDashboard(devName, { auth_mode: 'supabase_auth', user_id: uid, email });
                             return;
                         }
                     }
@@ -2361,14 +2538,7 @@
                 console.warn('Pemeriksaan sesi dev:', err);
             }
 
-            showToast('Sesi Developer tidak ditemukan. Mengarahkan ke halaman login...');
-            setTimeout(() => {
-                if (window.AppAuth && typeof window.AppAuth.navigateTo === 'function') {
-                    window.AppAuth.navigateTo('index.html');
-                } else {
-                    window.location.href = 'index.html';
-                }
-            }, 650);
+            redirectToLoginPage('Sesi Developer tidak ditemukan. Mengarahkan ke halaman login...');
         }
 
         /* ==================== 7. FETCH DATA & ENGINE TABEL SEKOLAH ==================== */
@@ -2416,6 +2586,12 @@
             if (!resSchools.error && resSchools.data) {
                 allSchools = resSchools.data;
 
+                // Sinkronkan selectedIds agar ID sekolah yang sudah terhapus tidak tertinggal
+                const validIds = new Set(allSchools.map(s => s.id));
+                selectedIds.forEach(id => {
+                    if (!validIds.has(id)) selectedIds.delete(id);
+                });
+
                 // Petakan tahun ajaran aktif & jadwal pengumuman per school_id
                 activePeriodeBySchool = {};
                 if (!resYears.error && resYears.data) {
@@ -2424,6 +2600,8 @@
                         activePeriodeBySchool[y.school_id].yearId = y.id;
                         activePeriodeBySchool[y.school_id].yearName = y.name;
                     });
+                } else if (resYears.error) {
+                    showToast('Gagal memuat sebagian data tahun ajaran: ' + resYears.error.message);
                 }
                 if (!resSettings.error && resSettings.data) {
                     resSettings.data.forEach(st => {
@@ -2434,6 +2612,8 @@
                             pInfo.zona_waktu = st.zona_waktu;
                         }
                     });
+                } else if (resSettings.error) {
+                    showToast('Gagal memuat sebagian jadwal pengumuman: ' + resSettings.error.message);
                 }
 
                 hitungRekap(resSchools.data);
@@ -2448,7 +2628,7 @@
                 }
                 triggerSearch();
             } else {
-                tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; padding: 20px; color: var(--danger);">Gagal memuat data: ${resSchools.error?.message || 'Unknown error'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; padding: 20px; color: var(--danger);">Gagal memuat data: ${escapeHtml(resSchools.error?.message || 'Unknown error')}</td></tr>`;
             }
         }
 
@@ -2541,27 +2721,32 @@
                 tbody.innerHTML = paginated.map((s, index) => {
                     const isChecked = selectedIds.has(s.id);
                     const rowClass = isChecked ? 'selected-row' : '';
+                    const safeIdAttr = escapeHtml(s.id);
+                    const safeIdJs = escapeJsSingleQuoted(s.id);
+                    const safeName = escapeHtml(s.name || '-');
+                    const safeTingkat = escapeHtml(s.tingkat || '-');
+                    const safeCode = escapeHtml(s.access_code || '-');
                     const tokenDisplay = s.admin_token
-                        ? `<span class="badge-token">${s.admin_token}</span>`
+                        ? `<span class="badge-token">${escapeHtml(s.admin_token)}</span>`
                         : `<span style="color:var(--text-muted);">-</span>`;
 
                     const pInfo = activePeriodeBySchool[s.id];
                     const periodeDisplay = (pInfo && pInfo.yearName)
-                        ? `<span class="badge-periode-table">${pInfo.yearName}</span>`
+                        ? `<span class="badge-periode-table">${escapeHtml(pInfo.yearName)}</span>`
                         : `<span style="color:var(--danger); font-size:0.8rem; font-weight:700;">Belum diatur</span>`;
 
                     const statusInfo = getSchoolAnnouncementStatusInfo(s.id);
 
                     return `
                     <tr class="${rowClass}">
-                        <td style="text-align:center;"><input type="checkbox" value="${s.id}" ${isChecked ? 'checked' : ''} onchange="toggleRowSelect(this, '${s.id}')"></td>
+                        <td style="text-align:center;"><input type="checkbox" value="${safeIdAttr}" ${isChecked ? 'checked' : ''} onchange="toggleRowSelect(this, '${safeIdJs}')"></td>
                         <td style="text-align:center; color: var(--text-muted);">${startIdx + index + 1}</td>
-                        <td><strong style="color: var(--text-dark);">${s.name}</strong></td>
-                        <td style="text-align:center;">${s.tingkat || '-'}</td>
+                        <td><strong style="color: var(--text-dark);">${safeName}</strong></td>
+                        <td style="text-align:center;">${safeTingkat}</td>
                         <td style="text-align:center;">
                             <div class="access-code-cell">
-                                <span class="badge-code">${s.access_code || '-'}</span>
-                                <button type="button" class="btn-copy-school" onclick="copySchoolAccountInfo('${s.id}', this)" title="Salin Informasi Akun Sekolah" aria-label="Salin Informasi Akun Sekolah">
+                                <span class="badge-code">${safeCode}</span>
+                                <button type="button" class="btn-copy-school" onclick="copySchoolAccountInfo('${safeIdJs}', this)" title="Salin Informasi Akun Sekolah" aria-label="Salin Informasi Akun Sekolah">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -2571,13 +2756,13 @@
                         </td>
                         <td style="text-align:center;">${tokenDisplay}</td>
                         <td style="text-align:center;">${s.is_free ? '<span class="badge badge-free">Free</span>' : '<span class="badge badge-premium">Premium</span>'}</td>
-                        <td style="text-align:center; font-weight:bold;">${s.max_rombel ?? 1}</td>
+                        <td style="text-align:center; font-weight:bold;">${escapeHtml(s.max_rombel ?? 1)}</td>
                         <td style="text-align:center;">${periodeDisplay}</td>
                         <td style="text-align:center;">${statusInfo.badgeHtml}</td>
                         <td style="text-align:center;">
                             <div style="display:inline-flex; gap:6px; align-items:center;">
-                                <button type="button" class="btn-periode btn-sm" onclick="openPeriodeModal('${s.id}')" style="padding: 0 10px; height: 30px; border-radius:7px;" title="Kelola Tahun Ajaran & Jadwal Pengumuman">📅 Periode</button>
-                                <button type="button" class="btn-outline btn-sm" onclick="editSekolah('${s.id}')" style="padding: 0 10px; height: 30px; border-radius:7px;">Edit</button>
+                                <button type="button" class="btn-periode btn-sm" onclick="openPeriodeModal('${safeIdJs}')" style="padding: 0 10px; height: 30px; border-radius:7px;" title="Kelola Tahun Ajaran & Jadwal Pengumuman">📅 Periode</button>
+                                <button type="button" class="btn-outline btn-sm" onclick="editSekolah('${safeIdJs}')" style="padding: 0 10px; height: 30px; border-radius:7px;">Edit</button>
                             </div>
                         </td>
                     </tr>`;
@@ -2601,7 +2786,7 @@
                 return;
             }
 
-            const appUrl = window.location.href.replace(/dev-dashboard[^/]*\.html.*$/i, 'index.html');
+            const appUrl = new URL('index.html', window.location.href).href;
             const formattedText = [
                 `Informasi Akun Aplikasi Pengumuman Kelulusan`,
                 `Link = ${appUrl}`,
@@ -2713,19 +2898,22 @@
                     ? '<span class="badge badge-active">● Aktif</span>'
                     : '<span class="badge badge-archive">Arsip</span>';
 
-                const safeYearName = String(y.name || '').replace(/'/g, "\\'");
+                const safeYearIdAttr = escapeHtml(y.id);
+                const safeYearIdJs = escapeJsSingleQuoted(y.id);
+                const safeYearNameHtml = escapeHtml(y.name || '-');
+                const safeYearNameJs = escapeJsSingleQuoted(y.name || '');
 
                 const activateBtn = y.is_active
                     ? '<button type="button" class="btn-outline btn-sm" disabled style="height: 30px; font-size: 0.78rem; padding: 0 10px;">Sedang Aktif</button>'
-                    : `<button type="button" class="btn-periode btn-sm" onclick="aktifkanTahunAjaran('${y.id}', '${safeYearName}')" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">Aktifkan</button>`;
+                    : `<button type="button" class="btn-periode btn-sm" onclick="aktifkanTahunAjaran('${safeYearIdJs}', '${safeYearNameJs}')" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">Aktifkan</button>`;
 
                 const editBtn = isEditing
                     ? ''
-                    : `<button type="button" class="btn-outline btn-sm" onclick="startEditTahunAjaran('${y.id}')" title="Edit Tahun Ajaran & Jadwal Pengumuman" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">✏️ Edit</button>`;
+                    : `<button type="button" class="btn-outline btn-sm" onclick="startEditTahunAjaran('${safeYearIdJs}')" title="Edit Tahun Ajaran & Jadwal Pengumuman" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">✏️ Edit</button>`;
 
                 const deleteBtn = y.is_active
                     ? '<button type="button" class="btn-danger btn-sm" disabled title="Tahun ajaran yang sedang aktif tidak dapat dihapus" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">🗑️ Hapus</button>'
-                    : `<button type="button" class="btn-danger btn-sm" id="btnDelYear-${y.id}" onclick="triggerHapusTahunAjaran('${y.id}', '${safeYearName}')" title="Hapus tahun ajaran arsip ini secara permanen" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">🗑️ Hapus</button>`;
+                    : `<button type="button" class="btn-danger btn-sm" id="btnDelYear-${safeYearIdAttr}" onclick="triggerHapusTahunAjaran('${safeYearIdJs}', '${safeYearNameJs}')" title="Hapus tahun ajaran arsip ini secara permanen" style="height: 30px; font-size: 0.78rem; padding: 0 10px;">🗑️ Hapus</button>`;
 
                 const editFormHtml = isEditing
                     ? `
@@ -2733,7 +2921,7 @@
                             <div class="year-edit-grid">
                                 <div class="year-edit-field">
                                     <label for="editYearInput-${y.id}">Tahun Ajaran<span class="hide-mobile"> (YYYY/YYYY)</span>:</label>
-                                    <input type="text" id="editYearInput-${y.id}" maxlength="9" value="${y.name}" placeholder="YYYY/YYYY" style="font-weight: 700; letter-spacing: 1px; text-align: center;" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); simpanEditTahunAjaran('${y.id}'); }">
+                                    <input type="text" id="editYearInput-${y.id}" maxlength="9" value="${safeYearNameHtml}" placeholder="YYYY/YYYY" style="font-weight: 700; letter-spacing: 1px; text-align: center;" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); simpanEditTahunAjaran('${y.id}'); }">
                                 </div>
                                 <div class="year-edit-field">
                                     <label for="editZonaInput-${y.id}">Zona Waktu<span class="hide-mobile"> Sekolah</span>:</label>
@@ -2764,7 +2952,7 @@
                     <div class="year-card ${y.is_active ? 'is-active-year' : ''}">
                         <div class="year-card-header">
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <strong style="font-size: 1rem; color: var(--text-dark);">Tahun Ajaran ${y.name}</strong>
+                                <strong style="font-size: 1rem; color: var(--text-dark);">Tahun Ajaran ${safeYearNameHtml}</strong>
                                 ${yearBadge}
                             </div>
                             <div class="year-card-actions">
@@ -2803,7 +2991,7 @@
             ]);
 
             if (resYears.error) {
-                container.innerHTML = `<div style="text-align: center; padding: 20px; color: var(--danger);">Gagal memuat tahun ajaran: ${resYears.error.message}</div>`;
+                container.innerHTML = `<div style="text-align: center; padding: 20px; color: var(--danger);">Gagal memuat tahun ajaran: ${escapeHtml(resYears.error.message)}</div>`;
                 return;
             }
 
@@ -3299,7 +3487,7 @@
             const toDelete = allSchools.filter(s => selectedIds.has(s.id));
             const hasPremium = toDelete.some(s => !s.is_free);
 
-            const listHtml = toDelete.map(s => `• <b style="color:var(--text-dark);">${s.name}</b> <span style="color:var(--text-muted);">(${s.is_free ? 'Free' : 'Premium'})</span>`).join('<br>');
+            const listHtml = toDelete.map(s => `• <b style="color:var(--text-dark);">${escapeHtml(s.name)}</b> <span style="color:var(--text-muted);">(${s.is_free ? 'Free' : 'Premium'})</span>`).join('<br>');
 
             let msg = `Anda yakin ingin menghapus permanen <b>${selectedIds.size} sekolah</b> berikut?<br>
                        <div class="delete-list">${listHtml}</div>
@@ -3311,21 +3499,46 @@
             openConfirmModal("Hapus Massal", msg, true, executeBulkDelete);
         }
 
-        async function executeBulkDelete() {
-            const idsArray = Array.from(selectedIds);
-            document.getElementById('confirmActionBtn').innerHTML = "Hapus... ⏳";
-            document.getElementById('confirmActionBtn').disabled = true;
+        async function safeDeleteBySchools(tableName, idsArray) {
+            const res = await supabaseClient
+                .from(tableName)
+                .delete()
+                .in('school_id', idsArray);
+            if (res.error && !isMissingTableError(res.error)) {
+                throw new Error(`Gagal menghapus relasi ${tableName}: ${res.error.message}`);
+            }
+        }
 
-            const { error } = await supabaseClient.from('schools').delete().in('id', idsArray);
-            if (error) {
-                showToast("Gagal menghapus: " + error.message);
-                document.getElementById('confirmActionBtn').innerHTML = "Hapus Permanen";
-                document.getElementById('confirmActionBtn').disabled = false;
-            } else {
+        async function executeBulkDelete() {
+            supabaseClient = resolveSupabaseClient();
+            if (!supabaseClient) {
+                showToast("Koneksi Supabase belum aktif!");
+                return;
+            }
+            const idsArray = Array.from(selectedIds);
+            const btn = document.getElementById('confirmActionBtn');
+            btn.innerHTML = "Hapus... ⏳";
+            btn.disabled = true;
+
+            try {
+                // Bersihkan tabel relasi terlebih dahulu agar aman meski FK tanpa ON DELETE CASCADE
+                await safeDeleteBySchools('students', idsArray);
+                await safeDeleteBySchools('rombels', idsArray);
+                await safeDeleteBySchools('announcement_settings', idsArray);
+                await safeDeleteBySchools('semesters', idsArray);
+                await safeDeleteBySchools('academic_years', idsArray);
+
+                const { error } = await supabaseClient.from('schools').delete().in('id', idsArray);
+                if (error) throw new Error(error.message);
+
                 selectedIds.clear();
-                loadDataSekolah();
                 closeConfirmModal();
+                await loadDataSekolah();
                 showToast("✅ Sekolah terpilih berhasil dihapus permanen!", true);
+            } catch (err) {
+                showToast("Gagal menghapus: " + (err.message || err));
+                btn.innerHTML = "Hapus Permanen";
+                btn.disabled = false;
             }
         }
 
@@ -3460,11 +3673,11 @@
             const msg = `Apakah Anda yakin ingin ${actionTxt}:<br><br>
                          <div style="background:var(--input-bg); padding:10px; border-radius:10px; border:1px solid var(--border-color); text-align:left;">
                             <table style="width:100%; border:none; background:transparent;">
-                                <tr><td style="padding:3px; border:none; width:38%;"><b>Nama:</b></td><td style="padding:3px; border:none;">${nama}</td></tr>
-                                <tr><td style="padding:3px; border:none;"><b>Jenjang:</b></td><td style="padding:3px; border:none;">${tingkat}</td></tr>
+                                <tr><td style="padding:3px; border:none; width:38%;"><b>Nama:</b></td><td style="padding:3px; border:none;">${escapeHtml(nama)}</td></tr>
+                                <tr><td style="padding:3px; border:none;"><b>Jenjang:</b></td><td style="padding:3px; border:none;">${escapeHtml(tingkat)}</td></tr>
                                 ${periodeRowHtml}
                                 ${jadwalDefaultRowHtml}
-                                <tr><td style="padding:3px; border:none;"><b>Kode / Token:</b></td><td style="padding:3px; border:none;"><span class="badge-code">${accessCode}</span> / <span class="badge-token">${adminToken}</span></td></tr>
+                                <tr><td style="padding:3px; border:none;"><b>Kode / Token:</b></td><td style="padding:3px; border:none;"><span class="badge-code">${escapeHtml(accessCode)}</span> / <span class="badge-token">${escapeHtml(adminToken)}</span></td></tr>
                                 <tr><td style="padding:3px; border:none;"><b>Tipe:</b></td><td style="padding:3px; border:none;">${isFree ? `<span class="badge badge-free">Free (${maxRombel} Rombel)</span>` : `<span class="badge badge-premium">Premium (${maxRombel} Rombel)</span>`}</td></tr>
                             </table>
                          </div>`;
@@ -3556,6 +3769,12 @@
         }
 
         async function executeSimpanSekolah() {
+            supabaseClient = resolveSupabaseClient();
+            if (!supabaseClient) {
+                closeConfirmModal();
+                showAutoMessage('formStatus', "Koneksi Supabase belum aktif!", true);
+                return;
+            }
             const btn = document.getElementById('confirmActionBtn');
             btn.innerHTML = "Simpan... ⏳";
             btn.disabled = true;
@@ -3713,6 +3932,7 @@
             document.getElementById('codeDuplicateHint').classList.add('hidden');
             document.getElementById('btnSaveSchool').disabled = false;
 
+            document.getElementById('schoolTingkat').value = 'SMP/MTs';
             document.getElementById('initialYearGroup').classList.remove('hidden');
             document.getElementById('initialAcademicYear').value = '2026/2027';
             document.getElementById('isFree').value = 'true';
@@ -3815,6 +4035,8 @@
             let parsedSchoolName = '';
             let parsedTingkat = '';
             let parsedRombel = '';
+            let parsedPlan = '';
+            let parsedYear = '';
 
             const lines = rawText.split(/\r?\n/);
             lines.forEach(line => {
@@ -3837,10 +4059,22 @@
                             parsedRombel = String(rombelInt);
                         }
                     }
+                } else if (key.includes('langganan') || key.includes('tipe') || key.includes('paket')) {
+                    const lowVal = val.toLowerCase();
+                    if (lowVal.includes('premium') || lowVal.includes('pro') || lowVal.includes('berbayar')) {
+                        parsedPlan = 'false';
+                    } else if (lowVal.includes('free') || lowVal.includes('gratis')) {
+                        parsedPlan = 'true';
+                    }
+                } else if (key.includes('tahun ajaran') || key.includes('periode')) {
+                    const yearMatch = val.match(/\d{4}\/\d{4}/);
+                    if (yearMatch && isValidAcademicYearFormat(yearMatch[0])) {
+                        parsedYear = yearMatch[0];
+                    }
                 }
             });
 
-            if (!parsedSchoolName && !parsedTingkat && !parsedRombel) {
+            if (!parsedSchoolName && !parsedTingkat && !parsedRombel && !parsedPlan && !parsedYear) {
                 showAutoMessage('pasteModalStatus', 'Format teks tidak dikenali! Pastikan memuat Nama Sekolah, Tingkat, atau Jumlah Rombel.', true);
                 if (textarea) textarea.focus();
                 return;
@@ -3854,6 +4088,8 @@
             const schoolNameInput = document.getElementById('schoolName');
             const tingkatSelect = document.getElementById('schoolTingkat');
             const rombelInput = document.getElementById('maxRombel');
+            const planSelect = document.getElementById('isFree');
+            const yearInput = document.getElementById('initialAcademicYear');
 
             if (parsedSchoolName && schoolNameInput) {
                 schoolNameInput.value = parsedSchoolName;
@@ -3861,6 +4097,12 @@
             }
             if (parsedTingkat && tingkatSelect) {
                 tingkatSelect.value = parsedTingkat;
+            }
+            if (parsedPlan && planSelect) {
+                planSelect.value = parsedPlan;
+            }
+            if (parsedYear && yearInput) {
+                yearInput.value = parsedYear;
             }
             if (parsedRombel && rombelInput) {
                 toggleRombelLock();

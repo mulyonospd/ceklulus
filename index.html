@@ -2346,7 +2346,7 @@
             <div class="form-group">
               <label class="form-label" for="admin-token">Token Admin Sekolah</label>
               <div class="input-password-wrap">
-                <input id="admin-token" class="input" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="Masukkan token admin" autocomplete="current-password" required>
+                <input id="admin-token" class="input" type="password" maxlength="12" placeholder="Masukkan token admin sekolah" autocomplete="current-password" required>
                 <button type="button" class="toggle-pass-btn" data-toggle-pass="admin-token" aria-label="Tampilkan token admin">👁</button>
               </div>
             </div>
@@ -2371,8 +2371,8 @@
 
           <form id="form-login-dev">
             <div class="form-group">
-              <label class="form-label" for="dev-username">Username Developer</label>
-              <input id="dev-username" class="input" type="text" placeholder="Masukkan username developer" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+              <label class="form-label" for="dev-username">Username atau Email Developer</label>
+              <input id="dev-username" class="input" type="text" placeholder="Masukkan username atau email developer" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
             </div>
             <div class="form-group">
               <label class="form-label" for="dev-password">Password</label>
@@ -2514,6 +2514,11 @@
 
   <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    if (!window.supabase) {
+      document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
+    }
+  </script>
   <script src="js/config.js"></script>
   <script src="js/net-queue.js"></script>
   <script src="js/auth.js"></script>
