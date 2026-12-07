@@ -8,6 +8,7 @@
   const SUPABASE_URL = "https://kllmcaylawujrpvkbvwt.supabase.co";
   const SUPABASE_ANON_KEY =
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtsbG1jYXlsYXd1anJwdmtidnd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDEwNDMsImV4cCI6MjExMTcxNzA0M30.6irIeO11wakG7Y14c0NY8DLPGAMNJ9oWNjfLPD9VsLY";
+  const LOCAL_DB_KEY = "pk_local_fallback_db_v1";
 
   global.SUPABASE_URL = SUPABASE_URL;
   global.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
@@ -25,8 +26,8 @@
     if (global.supabase && typeof global.supabase.createClient === "function") {
       global.supabaseClient = global.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: {
-          persistSession: false,
-          autoRefreshToken: false,
+          persistSession: true,
+          autoRefreshToken: true,
           detectSessionInUrl: false,
         },
       });
@@ -38,6 +39,42 @@
 
   // Inisialisasi langsung jika SDK @supabase/supabase-js sudah dimuat
   getSupabaseClient();
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem(LOCAL_DB_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (_) {}
+    return {
+      schools: [],
+      academic_years: [],
+      announcement_settings: [],
+      rombels: [],
+      students: [],
+    };
+  }
+
+  function saveDB(db) {
+    try {
+      localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(db || {}));
+    } catch (_) {}
+  }
+
+  function getPengaturan(db, schoolId, taId) {
+    const list = (db && (db.announcement_settings || db.pengaturan_pengumuman)) || [];
+    return (
+      list.find(
+        (item) =>
+          String(item.school_id || item.sekolah_id || "") === String(schoolId) &&
+          (!taId || String(item.academic_year_id || item.tahun_ajaran_id || "") === String(taId))
+      ) ||
+      list.find((item) => String(item.school_id || item.sekolah_id || "") === String(schoolId)) ||
+      null
+    );
+  }
 
   // SVG Data URI ringan (< 2KB) sebagai fallback aset grafis standar
   const SVG_LOGO_SEKOLAH =
@@ -109,6 +146,7 @@
 
   function formatDateID(isoString, tz) {
     const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return "-";
     const tzMap = { WIB: "Asia/Jakarta", WITA: "Asia/Makassar", WIT: "Asia/Jayapura" };
     const timeZone = tzMap[tz] || "Asia/Jakarta";
     const formatter = new Intl.DateTimeFormat("id-ID", {
@@ -129,6 +167,9 @@
     SUPABASE_URL,
     SUPABASE_ANON_KEY,
     getSupabaseClient,
+    loadDB,
+    saveDB,
+    getPengaturan,
     SVG_LOGO_SEKOLAH,
     SVG_LOGO_DAERAH,
     SVG_STEMPEL,

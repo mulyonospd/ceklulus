@@ -1,13 +1,11 @@
 /* ==========================================================================
    Portal Login Terpadu (Siswa, Admin Sekolah, Developer) — js/index.js
    - Sinkron penuh dengan struktur elemen index.html & js/net-queue.js
-   - Anti-lonjakan trafik di detik yang sama tanpa menampilkan error teknis / 404:
-     * Progress bar menyatu langsung di tombol "Cek Kode Sekolah" dengan durasi
-       dinamis mengikuti antrean & otomatis mengulang putaran jika belum masuk
-     * Progress bar interaktif di form Login Siswa (NIS/NISN & Password) dengan
-       animasi tahapan berjalan & loop putaran otomatis jika server sedang padat
+   - Mendukung skema database Supabase bahasa Inggris maupun bahasa Indonesia
+     (schools/sekolah, academic_years/tahun_ajaran, announcement_settings/
+      pengaturan_pengumuman, students/siswa_kelulusan, rombels/rombel)
+   - Anti-lonjakan trafik dengan batas putaran aman agar tidak infinite loop
    - Mendukung parameter URL ?kode=KODESEKOLAH
-   - Countdown tersinkronisasi waktu server + antrean otomatis anti-lonjakan
    ========================================================================== */
 (function () {
   "use strict";
@@ -16,6 +14,7 @@
   const STUDENT_RESULT_KEY = "pk_student_result_v1";
   const SCHOOL_CACHE_KEY = "pk_school_meta_cache_v1";
   const SCHOOL_CACHE_TTL_MS = 3 * 60 * 1000;
+  const MAX_TRANSIENT_WAVES = 6;
   const ZONES = ["WIB", "WITA", "WIT"];
   const ZONE_OFFSETS = { WIB: 7, WITA: 8, WIT: 9 };
   const SHORT_MONTHS = [
@@ -41,6 +40,27 @@
     return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
   }
 
+  function withTimeout(promise, timeoutMs) {
+    const ms = Number(timeoutMs) || 8500;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        const err = new Error("Request timeout");
+        err.code = "TIMEOUT";
+        reject(err);
+      }, ms);
+
+      Promise.resolve(promise)
+        .then((val) => {
+          clearTimeout(timer);
+          resolve(val);
+        })
+        .catch((err) => {
+          clearTimeout(timer);
+          reject(err);
+        });
+    });
+  }
+
   function getSupabase() {
     if (sbClient) return sbClient;
     if (window.AppConfig && typeof window.AppConfig.getSupabaseClient === "function") {
@@ -51,36 +71,47 @@
       sbClient = window.supabaseClient;
       return sbClient;
     }
+    if (window.sb) {
+      sbClient = window.sb;
+      return sbClient;
+    }
     const url = window.AppConfig?.SUPABASE_URL || window.SUPABASE_URL;
     const key = window.AppConfig?.SUPABASE_ANON_KEY || window.SUPABASE_ANON_KEY;
     if (url && key && window.supabase && typeof window.supabase.createClient === "function") {
       sbClient = window.supabase.createClient(url, key, {
-        auth: { persistSession: false, autoRefreshToken: false }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
       });
     }
     return sbClient;
   }
 
   function runQueued(fn, options) {
+    const timeoutMs = options?.timeoutMs || 8500;
+    const exec = () => withTimeout(fn(), timeoutMs);
     if (window.NetQueue && typeof window.NetQueue.enqueue === "function") {
-      return window.NetQueue.enqueue(fn, options);
+      return withTimeout(window.NetQueue.enqueue(fn, options), timeoutMs + 1500);
     }
     if (window.NetQueue && typeof window.NetQueue.run === "function") {
-      return window.NetQueue.run(fn);
+      return withTimeout(window.NetQueue.run(fn), timeoutMs + 1500);
     }
-    return fn();
+    return exec();
   }
 
   function isTransientError(errOrRes) {
     if (window.NetQueue && typeof window.NetQueue.isTransientTrafficError === "function") {
-      return window.NetQueue.isTransientTrafficError(errOrRes);
+      if (window.NetQueue.isTransientTrafficError(errOrRes)) return true;
     }
     if (!errOrRes) return false;
     const status = Number(errOrRes.status || errOrRes.code || 0);
     if ([408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 524].includes(status)) {
       return true;
     }
-    const msg = String(errOrRes.message || errOrRes.details || errOrRes.code || "").toLowerCase();
+    const codeStr = String(errOrRes.code || "").toUpperCase();
+    // PGRST202 = fungsi RPC tidak ditemukan, 42P01 = tabel tidak ditemukan -> bukan transient trafik
+    if (codeStr === "PGRST202" || codeStr === "42P01" || codeStr === "42703" || codeStr === "42501") {
+      return false;
+    }
+    const msg = String(errOrRes.message || errOrRes.details || codeStr).toLowerCase();
     return (
       msg.includes("429") ||
       msg.includes("timeout") ||
@@ -98,10 +129,50 @@
       return window.NetQueue.getWaveDurationMs(channel, wave);
     }
     const w = Math.max(1, Number(wave) || 1);
-    return Math.min(12000, 1400 * w + Math.floor(Math.random() * 800));
+    return Math.min(10000, 1300 * w + Math.floor(Math.random() * 700));
   }
 
-  /* ---------- Cache Metadata Sekolah (Meredam Lonjakan Refresh Serentak) ---------- */
+  function saveActiveSession(sessionObj) {
+    if (!sessionObj) return;
+    if (window.AppAuth && typeof window.AppAuth.setSession === "function") {
+      window.AppAuth.setSession(sessionObj);
+      return;
+    }
+    try {
+      const serialized = JSON.stringify(sessionObj);
+      sessionStorage.setItem(SESSION_KEY, serialized);
+      localStorage.setItem(SESSION_KEY, serialized);
+    } catch (_) {}
+  }
+
+  function parseScheduleTimestamp(rawVal, zona) {
+    if (!rawVal) return 0;
+    if (rawVal instanceof Date) {
+      const t = rawVal.getTime();
+      return Number.isNaN(t) ? 0 : t;
+    }
+    const str = String(rawVal).trim();
+    if (!str) return 0;
+
+    // Jika sudah memiliki zona waktu eksplisit (Z atau +07:00 / -05:00)
+    if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(str)) {
+      const t = new Date(str).getTime();
+      return Number.isNaN(t) ? 0 : t;
+    }
+
+    // Jika format YYYY-MM-DD HH:mm:ss atau YYYY-MM-DDTHH:mm:ss tanpa offset zona waktu,
+    // terapkan offset zona waktu sekolah (WIB +07:00, WITA +08:00, WIT +09:00)
+    const offsetMap = { WIB: "+07:00", WITA: "+08:00", WIT: "+09:00" };
+    const tzOffset = offsetMap[String(zona || "WIB").toUpperCase()] || "+07:00";
+    const isoCandidate = str.replace(" ", "T") + tzOffset;
+    const parsedIso = new Date(isoCandidate).getTime();
+    if (!Number.isNaN(parsedIso)) return parsedIso;
+
+    const fallback = new Date(str).getTime();
+    return Number.isNaN(fallback) ? 0 : fallback;
+  }
+
+  /* ---------- Cache Metadata Sekolah ---------- */
   function readCachedSchoolInfo(code) {
     try {
       const raw =
@@ -109,7 +180,7 @@
       if (!raw) return null;
       const map = JSON.parse(raw);
       const entry = map && map[code];
-      if (!entry || !entry.info) return null;
+      if (!entry || !entry.info || !entry.info.school_id) return null;
       if (Date.now() - Number(entry.savedAt || 0) > SCHOOL_CACHE_TTL_MS) return null;
       return entry.info;
     } catch (_) {
@@ -118,7 +189,7 @@
   }
 
   function writeCachedSchoolInfo(code, info) {
-    if (!code || !info) return;
+    if (!code || !info || !info.school_id) return;
     try {
       const raw =
         sessionStorage.getItem(SCHOOL_CACHE_KEY) || localStorage.getItem(SCHOOL_CACHE_KEY);
@@ -130,7 +201,7 @@
     } catch (_) {}
   }
 
-  /* ---------- Animator Progress Bar Gelombang (Smooth 60fps + Auto-Loop) ---------- */
+  /* ---------- Animator Progress Bar Gelombang ---------- */
   function createWaveProgressController(onTick) {
     let rafId = null;
     let active = false;
@@ -374,7 +445,129 @@
     }
   }
 
-  /* ---------- Cek Kode Akses Sekolah (Progress Bar Menyatu Tombol + Auto-Loop) ---------- */
+  /* ---------- Cek Kode Akses Sekolah (Multi-Skema & Anti-Lonjakan) ---------- */
+  async function querySchoolTableFallback(sb, code) {
+    // 1. Coba tabel "schools" (skema Inggris)
+    let schoolRow = null;
+    let isIndonesianSchema = false;
+
+    const resEn = await runQueued(
+      () => sb.from("schools").select("*").ilike("access_code", code).maybeSingle(),
+      { timeoutMs: 8000 }
+    );
+
+    if (resEn.error && isTransientError(resEn.error)) {
+      return { status: "retry" };
+    }
+
+    if (!resEn.error && resEn.data) {
+      schoolRow = resEn.data;
+    } else {
+      // 2. Coba tabel "sekolah" (skema Indonesia)
+      const resId = await runQueued(
+        () => sb.from("sekolah").select("*").ilike("kode_akses", code).maybeSingle(),
+        { timeoutMs: 8000 }
+      );
+      if (resId.error && isTransientError(resId.error)) {
+        return { status: "retry" };
+      }
+      if (!resId.error && resId.data) {
+        schoolRow = resId.data;
+        isIndonesianSchema = true;
+      }
+    }
+
+    if (!schoolRow) {
+      return { status: "not_found" };
+    }
+
+    if (schoolRow.is_active === false) {
+      return { status: "invalid", message: "Akun sekolah sedang dinonaktifkan." };
+    }
+
+    // Ambil tahun ajaran aktif
+    let taRow = null;
+    if (!isIndonesianSchema) {
+      const resTaEn = await runQueued(
+        () =>
+          sb
+            .from("academic_years")
+            .select("*")
+            .eq("school_id", schoolRow.id)
+            .eq("is_active", true)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+        { timeoutMs: 8000 }
+      );
+      if (resTaEn.error && isTransientError(resTaEn.error)) {
+        return { status: "retry" };
+      }
+      taRow = resTaEn.data || null;
+    }
+
+    if (!taRow) {
+      const resTaId = await runQueued(
+        () =>
+          sb
+            .from("tahun_ajaran")
+            .select("*")
+            .eq("is_active", true)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+        { timeoutMs: 8000 }
+      );
+      if (resTaId.error && isTransientError(resTaId.error)) {
+        return { status: "retry" };
+      }
+      taRow = resTaId.data || null;
+    }
+
+    // Ambil pengaturan pengumuman
+    let setRow = null;
+    if (!isIndonesianSchema) {
+      let qSet = sb.from("announcement_settings").select("*").eq("school_id", schoolRow.id);
+      if (taRow?.id) qSet = qSet.eq("academic_year_id", taRow.id);
+      const resSetEn = await runQueued(() => qSet.limit(1).maybeSingle(), { timeoutMs: 8000 });
+      if (resSetEn.error && isTransientError(resSetEn.error)) {
+        return { status: "retry" };
+      }
+      setRow = resSetEn.data || null;
+    }
+
+    if (!setRow) {
+      let qSetId = sb.from("pengaturan_pengumuman").select("*").eq("sekolah_id", schoolRow.id);
+      if (taRow?.id) qSetId = qSetId.eq("tahun_ajaran_id", taRow.id);
+      const resSetId = await runQueued(() => qSetId.limit(1).maybeSingle(), { timeoutMs: 8000 });
+      if (resSetId.error && isTransientError(resSetId.error)) {
+        return { status: "retry" };
+      }
+      setRow = resSetId.data || null;
+    }
+
+    const aset = setRow?.aset_grafis || {};
+    return {
+      status: "found",
+      info: {
+        school_id: schoolRow.id,
+        sekolah_id: schoolRow.id,
+        nama_sekolah: schoolRow.nama_sekolah || schoolRow.name || "Sekolah",
+        jenjang: schoolRow.jenjang || schoolRow.tingkat || "SEKOLAH",
+        kode_akses: code,
+        alamat: schoolRow.alamat || "",
+        npsn: schoolRow.npsn || "-",
+        admin_token: schoolRow.admin_token || schoolRow.token_admin || setRow?.admin_token || null,
+        logo_sekolah: aset.logo_sekolah || schoolRow.logo_url || "",
+        tahun_ajaran_id: taRow?.id || null,
+        tahun_ajaran: taRow?.nama || taRow?.name || schoolRow.tahun_pelajaran || "2026/2027",
+        waktu_buka: setRow?.waktu_buka || null,
+        waktu_tutup: setRow?.waktu_tutup || null,
+        zona_waktu: setRow?.zona_waktu || "WIB"
+      }
+    };
+  }
+
   async function fetchSchoolInfoOnce(sb, code) {
     const rpcRes = await runQueued(
       () => sb.rpc("get_info_sekolah", { p_kode_akses: code }),
@@ -387,26 +580,35 @@
       }
     } else if (rpcRes.data) {
       const payload = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+      const resolvedSchoolId = payload?.school_id || payload?.sekolah_id || payload?.id;
       if (
         payload &&
         payload.ok !== false &&
-        (payload.school_id || payload.id || payload.nama_sekolah || payload.name)
+        (resolvedSchoolId || payload.nama_sekolah || payload.name)
       ) {
         if (payload.server_time) {
           const st = new Date(payload.server_time).getTime();
           if (!Number.isNaN(st)) serverOffsetMs = st - Date.now();
         }
         const aset = payload.aset_grafis || {};
+        // Jika RPC belum menyertakan school_id, lengkapi dari tabel
+        if (!resolvedSchoolId) {
+          const fallbackFull = await querySchoolTableFallback(sb, code);
+          if (fallbackFull.status === "found" && fallbackFull.info) {
+            return fallbackFull;
+          }
+        }
         return {
           status: "found",
           info: {
-            school_id: payload.school_id || payload.id,
+            school_id: resolvedSchoolId,
+            sekolah_id: resolvedSchoolId,
             nama_sekolah: payload.nama_sekolah || payload.name,
             jenjang: payload.jenjang || payload.tingkat || "SEKOLAH",
             kode_akses: code,
             alamat: payload.alamat || "",
             npsn: payload.npsn || "-",
-            admin_token: payload.admin_token || null,
+            admin_token: payload.admin_token || payload.token_admin || null,
             logo_sekolah: payload.logo_sekolah || aset.logo_sekolah || "",
             tahun_ajaran_id: payload.tahun_ajaran_id || payload.academic_year_id || null,
             tahun_ajaran: payload.tahun_ajaran || payload.academic_year || "2026/2027",
@@ -424,80 +626,7 @@
       }
     }
 
-    const resS = await runQueued(
-      () => sb.from("schools").select("*").ilike("access_code", code).maybeSingle(),
-      { timeoutMs: 8000 }
-    );
-
-    if (resS.error) {
-      if (isTransientError(resS.error)) {
-        return { status: "retry" };
-      }
-      return { status: "not_found" };
-    }
-
-    if (!resS.data) {
-      return { status: "not_found" };
-    }
-
-    if (resS.data.is_active === false) {
-      return { status: "invalid", message: "Akun sekolah sedang dinonaktifkan." };
-    }
-
-    const resTa = await runQueued(
-      () =>
-        sb
-          .from("academic_years")
-          .select("*")
-          .eq("school_id", resS.data.id)
-          .eq("is_active", true)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-      { timeoutMs: 8000 }
-    );
-
-    if (resTa.error && isTransientError(resTa.error)) {
-      return { status: "retry" };
-    }
-
-    let setRow = null;
-    if (resTa.data?.id) {
-      const resSet = await runQueued(
-        () =>
-          sb
-            .from("announcement_settings")
-            .select("*")
-            .eq("school_id", resS.data.id)
-            .eq("academic_year_id", resTa.data.id)
-            .maybeSingle(),
-        { timeoutMs: 8000 }
-      );
-      if (resSet.error && isTransientError(resSet.error)) {
-        return { status: "retry" };
-      }
-      setRow = resSet.data;
-    }
-
-    const aset = setRow?.aset_grafis || {};
-    return {
-      status: "found",
-      info: {
-        school_id: resS.data.id,
-        nama_sekolah: resS.data.name,
-        jenjang: resS.data.tingkat || "SEKOLAH",
-        kode_akses: code,
-        alamat: resS.data.alamat || "",
-        npsn: resS.data.npsn || "-",
-        admin_token: resS.data.admin_token || setRow?.admin_token || null,
-        logo_sekolah: aset.logo_sekolah || resS.data.logo_url || "",
-        tahun_ajaran_id: resTa.data?.id || null,
-        tahun_ajaran: resTa.data?.name || resS.data.tahun_pelajaran || "2026/2027",
-        waktu_buka: setRow?.waktu_buka || null,
-        waktu_tutup: setRow?.waktu_tutup || null,
-        zona_waktu: setRow?.zona_waktu || "WIB"
-      }
-    };
+    return querySchoolTableFallback(sb, code);
   }
 
   function lookupLocalSchoolFallback(code) {
@@ -521,12 +650,13 @@
         : null;
     return {
       school_id: s.id,
+      sekolah_id: s.id,
       nama_sekolah: s.nama_sekolah || s.name,
       jenjang: s.jenjang || s.tingkat || "SEKOLAH",
       kode_akses: code,
       alamat: s.alamat || "",
       npsn: s.npsn || "-",
-      admin_token: s.admin_token || st?.admin_token || null,
+      admin_token: s.admin_token || s.token_admin || st?.admin_token || null,
       logo_sekolah: st?.aset_grafis?.logo_sekolah || "",
       tahun_ajaran_id: ta.id,
       tahun_ajaran: ta.name || ta.nama || "2026/2027",
@@ -564,16 +694,16 @@
       if (cachedInfo) {
         const fastDur = getWaveDuration("cached_fast", 1);
         progressCtrl.startWave(1, fastDur);
-        await sleep(Math.min(720, fastDur));
-        await progressCtrl.finishWave(160);
+        await sleep(Math.min(620, fastDur));
+        await progressCtrl.finishWave(140);
         resolvedInfo = cachedInfo;
       } else if (sb) {
         let wave = 1;
-        while (!resolvedInfo) {
+        while (!resolvedInfo && wave <= MAX_TRANSIENT_WAVES) {
           const waveDuration = getWaveDuration("school", wave);
           progressCtrl.startWave(wave, waveDuration);
 
-          const minVisualGate = sleep(Math.min(waveDuration, wave === 1 ? 820 : 1250));
+          const minVisualGate = sleep(Math.min(waveDuration, wave === 1 ? 750 : 1150));
           let attemptOutcome = { status: "retry" };
 
           try {
@@ -584,14 +714,14 @@
             attemptOutcome = res;
           } catch (err) {
             await minVisualGate;
-            if (isTransientError(err)) {
-              if (window.NetQueue?.reportCongestion) window.NetQueue.reportCongestion(1);
+            if (isTransientError(err) && window.NetQueue?.reportCongestion) {
+              window.NetQueue.reportCongestion(1);
             }
             attemptOutcome = { status: "retry" };
           }
 
           if (attemptOutcome.status === "found" && attemptOutcome.info) {
-            await progressCtrl.finishWave(180);
+            await progressCtrl.finishWave(160);
             resolvedInfo = attemptOutcome.info;
             writeCachedSchoolInfo(code, resolvedInfo);
             break;
@@ -606,7 +736,7 @@
           if (attemptOutcome.status === "not_found") {
             const localInfo = lookupLocalSchoolFallback(code);
             if (localInfo) {
-              await progressCtrl.finishWave(180);
+              await progressCtrl.finishWave(160);
               resolvedInfo = localInfo;
               break;
             }
@@ -619,9 +749,18 @@
             return;
           }
 
-          // Belum masuk karena trafik padat/limit: tuntaskan gelombang lalu kembali ke progress bar lagi
-          await progressCtrl.finishWave(240);
+          await progressCtrl.finishWave(220);
           wave += 1;
+        }
+
+        if (!resolvedInfo) {
+          progressCtrl.stop();
+          showAlert(
+            "Server sedang sibuk atau koneksi tidak stabil. Silakan tekan Cek Kode Sekolah kembali.",
+            "warning",
+            "alert-kode"
+          );
+          return;
         }
       } else {
         progressCtrl.startWave(1, 650);
@@ -630,7 +769,7 @@
         if (!localInfo) {
           progressCtrl.stop();
           showAlert(
-            "Kode akses sekolah tidak ditemukan. Periksa kembali 6 karakter kode sekolah Anda.",
+            "Koneksi ke server Supabase belum siap. Periksa jaringan internet Anda lalu muat ulang halaman.",
             "error",
             "alert-kode"
           );
@@ -712,12 +851,12 @@
       return;
     }
 
+    const zona = activeSchoolInfo.zona_waktu || "WIB";
     const nowServer = Date.now() + serverOffsetMs;
-    const tBuka = activeSchoolInfo.waktu_buka ? new Date(activeSchoolInfo.waktu_buka).getTime() : 0;
-    const tTutup = activeSchoolInfo.waktu_tutup ? new Date(activeSchoolInfo.waktu_tutup).getTime() : 0;
+    const tBuka = parseScheduleTimestamp(activeSchoolInfo.waktu_buka, zona);
+    const tTutup = parseScheduleTimestamp(activeSchoolInfo.waktu_tutup, zona);
 
     if (tBuka && nowServer < tBuka) {
-      const zona = activeSchoolInfo.zona_waktu || "WIB";
       const d = new Date(tBuka);
       const formatted =
         d
@@ -770,13 +909,19 @@
     }
   }
 
-  /* ---------- Helper Validasi Username (NIS / NISN terisi) & Password ---------- */
+  /* ---------- Helper Validasi Username (NIS / NISN) & Password ---------- */
+  function cleanInvisibleChars(val) {
+    return String(val ?? "")
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
+      .trim();
+  }
+
   function isStudentIdentityMatch(studentRow, inputIdentitas) {
-    const cleanIdent = String(inputIdentitas || "").trim();
+    const cleanIdent = cleanInvisibleChars(inputIdentitas);
     if (!cleanIdent) return false;
 
-    const cleanNis = String(studentRow.nis || "").trim();
-    const rawNisn = String(studentRow.nisn || "").trim();
+    const cleanNis = cleanInvisibleChars(studentRow.nis);
+    const rawNisn = cleanInvisibleChars(studentRow.nisn);
     const hasValidNisn =
       rawNisn !== "" && rawNisn !== "-" && rawNisn.toLowerCase() !== "null";
 
@@ -786,20 +931,18 @@
   }
 
   function isStudentPasswordMatch(studentRow, inputPassword) {
-    const cleanPass = String(inputPassword || "").trim();
+    const cleanPass = cleanInvisibleChars(inputPassword);
     if (!cleanPass) return false;
 
-    const colPassword =
-      studentRow.password !== undefined && studentRow.password !== null
-        ? String(studentRow.password).trim()
-        : "";
-    const colToken =
-      studentRow.token_akses !== undefined && studentRow.token_akses !== null
-        ? String(studentRow.token_akses).trim()
-        : "";
+    const candidates = [
+      studentRow.password,
+      studentRow.token_akses,
+      studentRow.token
+    ]
+      .map(cleanInvisibleChars)
+      .filter((v) => v !== "" && v !== "-" && v.toLowerCase() !== "null");
 
-    const expectedPass = colPassword !== "" ? colPassword : colToken;
-    return expectedPass !== "" && expectedPass === cleanPass;
+    return candidates.some((expected) => expected === cleanPass);
   }
 
   /* ---------- Normalisasi Struktur Data untuk pengumuman.js ---------- */
@@ -834,9 +977,11 @@
     const schoolId = String(
       rawSekolah.id ||
         rawSekolah.school_id ||
+        rawSekolah.sekolah_id ||
         rawSiswa.school_id ||
         rawSiswa.sekolah_id ||
         activeSchoolInfo?.school_id ||
+        activeSchoolInfo?.sekolah_id ||
         "school-1"
     );
 
@@ -872,15 +1017,18 @@
       rawSiswa.rombel_nama ||
       rawSiswa.rombels?.name ||
       rawSiswa.rombels?.nama_rombel ||
+      rawSiswa.rombel?.nama_rombel ||
+      rawSiswa.rombel?.name ||
       "-";
 
     const rombelJurusan =
       rawRombel.jurusan ||
       rawSiswa.jurusan ||
       rawSiswa.rombels?.jurusan ||
+      rawSiswa.rombel?.jurusan ||
       "-";
 
-    const cleanNis = String(rawSiswa.nis || "").trim();
+    const cleanNis = cleanInvisibleChars(rawSiswa.nis);
     const siswaId = String(
       rawSiswa.id ||
         rawSiswa.student_id ||
@@ -956,7 +1104,7 @@
       academic_year_id: tahunAjaranId,
       nama_siswa: rawSiswa.nama_siswa || rawSiswa.name || "Peserta Didik",
       nis: cleanNis || "-",
-      nisn: String(rawSiswa.nisn || "").trim() || "-",
+      nisn: cleanInvisibleChars(rawSiswa.nisn) || "-",
       rombel_nama: rombelNama,
       jurusan: rombelJurusan,
       status_lulus: rawSiswa.status_lulus || "LULUS",
@@ -971,6 +1119,7 @@
         ...rawSekolah,
         id: schoolId,
         school_id: schoolId,
+        sekolah_id: schoolId,
         nama_sekolah: namaSekolah,
         kode_akses: kodeAkses,
         alamat: rawSekolah.alamat || activeSchoolInfo?.alamat || "",
@@ -1073,6 +1222,96 @@
     }
   }
 
+  /* ---------- Query Tabel Siswa (Mendukung English & Indonesian Schema) ---------- */
+  async function queryStudentRowsFallback(sb, schoolId, yearId, safeIdent) {
+    // 1. Coba tabel "students" (English schema)
+    let qEn = sb
+      .from("students")
+      .select("*, rombels(name, jurusan)")
+      .eq("school_id", schoolId)
+      .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
+    if (yearId) qEn = qEn.eq("academic_year_id", yearId);
+
+    let resEn = await runQueued(() => qEn, { timeoutMs: 8500 });
+    if (resEn.error && !isTransientError(resEn.error)) {
+      let qEnPlain = sb
+        .from("students")
+        .select("*")
+        .eq("school_id", schoolId)
+        .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
+      if (yearId) qEnPlain = qEnPlain.eq("academic_year_id", yearId);
+      resEn = await runQueued(() => qEnPlain, { timeoutMs: 8500 });
+    }
+
+    if (resEn.error && isTransientError(resEn.error)) {
+      return { transient: true, rows: [], table: "students" };
+    }
+
+    if (!resEn.error && Array.isArray(resEn.data) && resEn.data.length > 0) {
+      return { transient: false, rows: resEn.data, table: "students" };
+    }
+
+    // Jika filter yearId menghasilkan 0 baris, coba tanpa filter yearId pada tabel "students"
+    if (!resEn.error && yearId) {
+      const resEnNoYear = await runQueued(
+        () =>
+          sb
+            .from("students")
+            .select("*")
+            .eq("school_id", schoolId)
+            .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`),
+        { timeoutMs: 8500 }
+      );
+      if (!resEnNoYear.error && Array.isArray(resEnNoYear.data) && resEnNoYear.data.length > 0) {
+        return { transient: false, rows: resEnNoYear.data, table: "students" };
+      }
+    }
+
+    // 2. Coba tabel "siswa_kelulusan" (Indonesian schema)
+    let qId = sb
+      .from("siswa_kelulusan")
+      .select("*, rombel(nama_rombel, jurusan)")
+      .eq("sekolah_id", schoolId)
+      .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
+    if (yearId) qId = qId.eq("tahun_ajaran_id", yearId);
+
+    let resId = await runQueued(() => qId, { timeoutMs: 8500 });
+    if (resId.error && !isTransientError(resId.error)) {
+      let qIdPlain = sb
+        .from("siswa_kelulusan")
+        .select("*")
+        .eq("sekolah_id", schoolId)
+        .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
+      if (yearId) qIdPlain = qIdPlain.eq("tahun_ajaran_id", yearId);
+      resId = await runQueued(() => qIdPlain, { timeoutMs: 8500 });
+    }
+
+    if (resId.error && isTransientError(resId.error)) {
+      return { transient: true, rows: [], table: "siswa_kelulusan" };
+    }
+
+    if (!resId.error && Array.isArray(resId.data) && resId.data.length > 0) {
+      return { transient: false, rows: resId.data, table: "siswa_kelulusan" };
+    }
+
+    if (!resId.error && yearId) {
+      const resIdNoYear = await runQueued(
+        () =>
+          sb
+            .from("siswa_kelulusan")
+            .select("*")
+            .eq("sekolah_id", schoolId)
+            .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`),
+        { timeoutMs: 8500 }
+      );
+      if (!resIdNoYear.error && Array.isArray(resIdNoYear.data) && resIdNoYear.data.length > 0) {
+        return { transient: false, rows: resIdNoYear.data, table: "siswa_kelulusan" };
+      }
+    }
+
+    return { transient: false, rows: [], table: "students" };
+  }
+
   /* ---------- Satu Percobaan Autentikasi Siswa ke Supabase ---------- */
   async function attemptStudentAuthOnce(sb, kode, identitas, password) {
     const rpcRes = await runQueued(
@@ -1102,48 +1341,24 @@
       }
     }
 
-    const schoolId = activeSchoolInfo.school_id;
+    const schoolId = activeSchoolInfo.school_id || activeSchoolInfo.sekolah_id;
     const yearId = activeSchoolInfo.tahun_ajaran_id;
     if (!schoolId) {
-      return { status: "retry" };
+      return {
+        status: "invalid",
+        message: "Data sekolah belum lengkap. Silakan kembali dan masukkan ulang kode sekolah."
+      };
     }
 
     const safeIdent = identitas.replace(/[,()"'\\]/g, "");
-    let qBuilder = sb
-      .from("students")
-      .select("*, rombels(name, jurusan)")
-      .eq("school_id", schoolId)
-      .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
-    if (yearId) {
-      qBuilder = qBuilder.eq("academic_year_id", yearId);
+    const qResult = await queryStudentRowsFallback(sb, schoolId, yearId, safeIdent);
+
+    if (qResult.transient) {
+      return { status: "retry" };
     }
 
-    let qRes = await runQueued(() => qBuilder, { timeoutMs: 8500 });
-
-    if (qRes.error) {
-      if (isTransientError(qRes.error)) {
-        return { status: "retry" };
-      }
-      let qPlain = sb
-        .from("students")
-        .select("*")
-        .eq("school_id", schoolId)
-        .or(`nis.eq.${safeIdent},nisn.eq.${safeIdent}`);
-      if (yearId) {
-        qPlain = qPlain.eq("academic_year_id", yearId);
-      }
-      qRes = await runQueued(() => qPlain, { timeoutMs: 8500 });
-    }
-
-    if (qRes.error) {
-      if (isTransientError(qRes.error)) {
-        return { status: "retry" };
-      }
-      return { status: "invalid", message: "NIS/NISN atau Password siswa tidak sesuai." };
-    }
-
-    if (Array.isArray(qRes.data)) {
-      const matched = qRes.data.find((st) => {
+    if (Array.isArray(qResult.rows) && qResult.rows.length > 0) {
+      const matched = qResult.rows.find((st) => {
         if (st.is_active === false) return false;
         return (
           isStudentIdentityMatch(st, identitas) &&
@@ -1155,16 +1370,17 @@
         runQueued(
           () =>
             sb
-              .from("students")
+              .from(qResult.table)
               .update({ checked_at: matched.checked_at || new Date().toISOString() })
               .eq("id", matched.id),
           { timeoutMs: 5000 }
         ).catch(() => {});
 
-        const effectiveYearId = matched.academic_year_id || yearId;
-        let resSet = { data: null };
+        const effectiveYearId = matched.academic_year_id || matched.tahun_ajaran_id || yearId;
+        let settingsData = null;
+
         if (effectiveYearId) {
-          resSet = await runQueued(
+          const resSetEn = await runQueued(
             () =>
               sb
                 .from("announcement_settings")
@@ -1174,8 +1390,22 @@
                 .maybeSingle(),
             { timeoutMs: 8000 }
           );
-          if (resSet.error && isTransientError(resSet.error)) {
-            return { status: "retry" };
+          if (!resSetEn.error && resSetEn.data) {
+            settingsData = resSetEn.data;
+          } else {
+            const resSetId = await runQueued(
+              () =>
+                sb
+                  .from("pengaturan_pengumuman")
+                  .select("*")
+                  .eq("sekolah_id", schoolId)
+                  .eq("tahun_ajaran_id", effectiveYearId)
+                  .maybeSingle(),
+              { timeoutMs: 8000 }
+            );
+            if (!resSetId.error && resSetId.data) {
+              settingsData = resSetId.data;
+            }
           }
         }
 
@@ -1184,11 +1414,19 @@
           payload: {
             ok: true,
             sekolah: activeSchoolInfo,
-            pengaturan: resSet.data || {},
+            pengaturan: settingsData || {},
             siswa: {
               ...matched,
-              rombel_nama: matched.rombels?.name || matched.rombel_nama || "-",
-              jurusan: matched.rombels?.jurusan || matched.jurusan || "-"
+              rombel_nama:
+                matched.rombels?.name ||
+                matched.rombel?.nama_rombel ||
+                matched.rombel_nama ||
+                "-",
+              jurusan:
+                matched.rombels?.jurusan ||
+                matched.rombel?.jurusan ||
+                matched.jurusan ||
+                "-"
             }
           }
         };
@@ -1248,7 +1486,7 @@
     };
   }
 
-  /* ---------- Login Siswa dengan Antrean Trafik & Loop Progress Bar ---------- */
+  /* ---------- Login Siswa dengan Antrean Trafik & Batas Putaran Aman ---------- */
   async function handleStudentLogin(e) {
     e.preventDefault();
     if (isLoggingInStudent) return;
@@ -1260,8 +1498,8 @@
       return;
     }
 
-    const identitas = ($("siswa-nisn")?.value || "").trim();
-    const password = ($("siswa-token")?.value || "").trim();
+    const identitas = cleanInvisibleChars($("siswa-nisn")?.value || "");
+    const password = cleanInvisibleChars($("siswa-token")?.value || "");
 
     if (!identitas) {
       showAlert("Masukkan NIS atau NISN Anda.", "error", "alert-login");
@@ -1287,11 +1525,11 @@
 
       if (sb) {
         let wave = 1;
-        while (!studentPayload) {
+        while (!studentPayload && wave <= MAX_TRANSIENT_WAVES) {
           const waveDuration = getWaveDuration("student_login", wave);
           progressCtrl.startWave(wave, waveDuration);
 
-          const minVisualGate = sleep(Math.min(waveDuration, wave === 1 ? 1050 : 1450));
+          const minVisualGate = sleep(Math.min(waveDuration, wave === 1 ? 950 : 1350));
           let outcome = { status: "retry" };
 
           try {
@@ -1302,14 +1540,14 @@
             outcome = res;
           } catch (err) {
             await minVisualGate;
-            if (isTransientError(err)) {
-              if (window.NetQueue?.reportCongestion) window.NetQueue.reportCongestion(1);
+            if (isTransientError(err) && window.NetQueue?.reportCongestion) {
+              window.NetQueue.reportCongestion(1);
             }
             outcome = { status: "retry" };
           }
 
           if (outcome.status === "success" && outcome.payload) {
-            await progressCtrl.finishWave(240);
+            await progressCtrl.finishWave(220);
             studentPayload = outcome.payload;
             break;
           }
@@ -1317,7 +1555,7 @@
           if (outcome.status === "invalid") {
             const localMatch = lookupLocalStudentFallback(kode, identitas, password);
             if (localMatch) {
-              await progressCtrl.finishWave(220);
+              await progressCtrl.finishWave(200);
               studentPayload = localMatch;
               break;
             }
@@ -1327,10 +1565,19 @@
             return;
           }
 
-          // Jika belum berhasil masuk (limit Supabase / trafik padat), tuntaskan putaran ini
-          // lalu ulangi progress bar dari awal putaran berikutnya tanpa memunculkan pesan error!
-          await progressCtrl.finishWave(280);
+          await progressCtrl.finishWave(260);
           wave += 1;
+        }
+
+        if (!studentPayload) {
+          progressCtrl.stop();
+          setStudentLoginProgressUI(false, 0, 1);
+          showAlert(
+            "Server sedang sibuk atau koneksi internet terganggu. Silakan tekan Lihat Hasil kembali.",
+            "warning",
+            "alert-login"
+          );
+          return;
         }
       } else {
         progressCtrl.startWave(1, 850);
@@ -1340,7 +1587,7 @@
           progressCtrl.stop();
           setStudentLoginProgressUI(false, 0, 1);
           showAlert(
-            "NIS/NISN atau Password siswa tidak sesuai. Periksa kembali data Anda.",
+            "Koneksi ke server Supabase belum siap. Periksa jaringan internet Anda lalu muat ulang halaman.",
             "error",
             "alert-login"
           );
@@ -1366,9 +1613,9 @@
         login_at: new Date().toISOString()
       };
 
+      saveActiveSession(studentSession);
+
       try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(studentSession));
-        localStorage.setItem(SESSION_KEY, JSON.stringify(studentSession));
         if (window.NetQueue && typeof window.NetQueue.cacheStudentResult === "function") {
           window.NetQueue.cacheStudentResult(normalizedPayload);
         }
@@ -1383,7 +1630,7 @@
     }
   }
 
-  /* ---------- Login Admin Sekolah (Token Admin 4 Digit) ---------- */
+  /* ---------- Login Admin Sekolah ---------- */
   async function handleAdminLogin(e) {
     e.preventDefault();
     hideAlert("alert-login");
@@ -1394,9 +1641,9 @@
       return;
     }
 
-    const tokenInput = ($("admin-token")?.value || "").trim();
-    if (!/^\d{4}$/.test(tokenInput)) {
-      showAlert("Token Admin Sekolah harus berupa 4 digit angka.", "error", "alert-login");
+    const tokenInput = cleanInvisibleChars($("admin-token")?.value || "");
+    if (!tokenInput || tokenInput.length < 4 || tokenInput.length > 12) {
+      showAlert("Token Admin Sekolah harus terdiri dari 4 hingga 12 karakter.", "error", "alert-login");
       $("admin-token")?.focus();
       return;
     }
@@ -1411,8 +1658,10 @@
     try {
       const sb = getSupabase();
       let sessionObj = null;
+      const schoolId = activeSchoolInfo.school_id || activeSchoolInfo.sekolah_id;
 
       if (sb) {
+        // 1. Coba RPC login_admin_sekolah
         const rpcAdmin = await runQueued(() =>
           sb.rpc("login_admin_sekolah", {
             p_kode_akses: activeSchoolInfo.kode_akses,
@@ -1423,10 +1672,11 @@
         if (!rpcAdmin.error && rpcAdmin.data) {
           const payload = Array.isArray(rpcAdmin.data) ? rpcAdmin.data[0] : rpcAdmin.data;
           if (payload && payload.ok === true) {
+            const resolvedId = payload.school_id || payload.sekolah_id || schoolId;
             sessionObj = {
               role: "admin_sekolah",
-              school_id: payload.school_id || activeSchoolInfo.school_id,
-              sekolah_id: payload.school_id || activeSchoolInfo.school_id,
+              school_id: resolvedId,
+              sekolah_id: resolvedId,
               kode_akses: activeSchoolInfo.kode_akses,
               nama_sekolah: activeSchoolInfo.nama_sekolah,
               nama_admin: payload.nama_admin || `Admin ${activeSchoolInfo.nama_sekolah}`
@@ -1441,26 +1691,42 @@
           }
         }
 
+        // 2. Fallback pembacaan token dari metadata atau tabel schools / sekolah
         if (!sessionObj) {
-          let validToken = String(activeSchoolInfo.admin_token || "").trim();
-          if (!validToken && activeSchoolInfo.school_id) {
-            const sRes = await runQueued(() =>
+          let validToken = cleanInvisibleChars(activeSchoolInfo.admin_token || "");
+          if (!validToken && schoolId) {
+            const sResEn = await runQueued(() =>
               sb
                 .from("schools")
-                .select("id, name, admin_token")
-                .eq("id", activeSchoolInfo.school_id)
+                .select("*")
+                .eq("id", schoolId)
                 .maybeSingle()
             );
-            if (!sRes.error && sRes.data) {
-              validToken = String(sRes.data.admin_token || "").trim();
+            if (!sResEn.error && sResEn.data) {
+              validToken = cleanInvisibleChars(
+                sResEn.data.admin_token || sResEn.data.token_admin || ""
+              );
+            } else {
+              const sResId = await runQueued(() =>
+                sb
+                  .from("sekolah")
+                  .select("*")
+                  .eq("id", schoolId)
+                  .maybeSingle()
+              );
+              if (!sResId.error && sResId.data) {
+                validToken = cleanInvisibleChars(
+                  sResId.data.admin_token || sResId.data.token_admin || ""
+                );
+              }
             }
           }
 
           if (validToken && validToken === tokenInput) {
             sessionObj = {
               role: "admin_sekolah",
-              school_id: activeSchoolInfo.school_id,
-              sekolah_id: activeSchoolInfo.school_id,
+              school_id: schoolId,
+              sekolah_id: schoolId,
               kode_akses: activeSchoolInfo.kode_akses,
               nama_sekolah: activeSchoolInfo.nama_sekolah,
               nama_admin: `Admin ${activeSchoolInfo.nama_sekolah}`
@@ -1469,20 +1735,24 @@
         }
       }
 
+      // 3. Fallback localStorage
       if (!sessionObj && window.AppConfig && typeof window.AppConfig.loadDB === "function") {
         const db = window.AppConfig.loadDB();
-        const s = (db.schools || []).find(
+        const s = (db.schools || db.sekolah || []).find(
           (x) =>
-            x.id === activeSchoolInfo.school_id ||
+            x.id === schoolId ||
             String(x.kode_akses || x.access_code || "").toUpperCase() ===
               activeSchoolInfo.kode_akses
         );
-        const localToken = String(s?.admin_token || activeSchoolInfo.admin_token || "").trim();
+        const localToken = cleanInvisibleChars(
+          s?.admin_token || s?.token_admin || activeSchoolInfo.admin_token || ""
+        );
         if (localToken && localToken === tokenInput) {
+          const resolvedId = s?.id || schoolId;
           sessionObj = {
             role: "admin_sekolah",
-            school_id: s?.id || activeSchoolInfo.school_id,
-            sekolah_id: s?.id || activeSchoolInfo.school_id,
+            school_id: resolvedId,
+            sekolah_id: resolvedId,
             kode_akses: activeSchoolInfo.kode_akses,
             nama_sekolah: activeSchoolInfo.nama_sekolah,
             nama_admin: `Admin ${activeSchoolInfo.nama_sekolah}`
@@ -1491,16 +1761,16 @@
       }
 
       if (!sessionObj) {
-        showAlert("Token Admin Sekolah tidak sesuai.", "error", "alert-login");
+        showAlert(
+          "Token Admin Sekolah tidak sesuai atau fungsi login_admin_sekolah belum aktif di Supabase.",
+          "error",
+          "alert-login"
+        );
         $("admin-token")?.focus();
         return;
       }
 
-      try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
-        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
-      } catch (_) {}
-
+      saveActiveSession(sessionObj);
       window.location.href = "admin-dashboard.html";
     } catch (err) {
       showAlert("Gagal masuk sebagai admin: " + (err.message || err), "error", "alert-login");
@@ -1512,15 +1782,155 @@
     }
   }
 
-  /* ---------- Login Developer ---------- */
+  /* ---------- Login Developer (Mendukung Username Maupun Email) ---------- */
+  async function resolveDeveloperEmails(sb, rawLogin) {
+    const clean = cleanInvisibleChars(rawLogin);
+    if (!clean) return [];
+    if (clean.includes("@")) return [clean];
+
+    const lower = clean.toLowerCase();
+    const candidates = [];
+
+    // 1. Prioritas utama: RPC SECURITY DEFINER resolve_dev_email (aman meski RLS profiles aktif)
+    try {
+      const rpcRes = await runQueued(
+        () => sb.rpc("resolve_dev_email", { p_login: clean }),
+        { timeoutMs: 6000 }
+      );
+      if (!rpcRes.error && rpcRes.data) {
+        const rows = Array.isArray(rpcRes.data) ? rpcRes.data : [rpcRes.data];
+        for (const item of rows) {
+          const em =
+            typeof item === "string"
+              ? item.trim()
+              : String(item?.email || item?.resolve_dev_email || "").trim();
+          if (em && em.includes("@") && !candidates.includes(em)) {
+            candidates.push(em);
+          }
+        }
+      }
+    } catch (_) {}
+
+    // 2. Query langsung ke tabel profiles jika kebijakan RLS mengizinkan
+    if (candidates.length === 0) {
+      try {
+        const { data: devRows, error } = await sb
+          .from("profiles")
+          .select("*")
+          .in("role", ["dev", "developer"]);
+
+        if (!error && Array.isArray(devRows) && devRows.length > 0) {
+          for (const row of devRows) {
+            const email = String(row.email || "").trim();
+            if (!email) continue;
+            const uname = String(row.username || "").trim().toLowerCase();
+            const fullName = String(row.full_name || row.nama_admin || row.name || "")
+              .trim()
+              .toLowerCase();
+            const prefix = email.toLowerCase().split("@")[0];
+
+            if (uname === lower || fullName === lower || prefix === lower) {
+              if (!candidates.includes(email)) candidates.push(email);
+            }
+          }
+
+          if (candidates.length === 0) {
+            const withEmails = devRows
+              .map((r) => String(r.email || "").trim())
+              .filter(Boolean);
+            if (withEmails.length === 1) {
+              candidates.push(withEmails[0]);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 3. Kredensial cadangan di AppConfig jika dikonfigurasi
+    if (window.AppConfig && window.AppConfig.DEV_CREDENTIALS) {
+      const cfg = window.AppConfig.DEV_CREDENTIALS;
+      const cfgEmail = String(cfg.email || "").trim();
+      const cfgUser = String(cfg.username || "").trim().toLowerCase();
+      const cfgPrefix = cfgEmail.includes("@") ? cfgEmail.toLowerCase().split("@")[0] : "";
+      if (cfgEmail && (cfgUser === lower || cfgPrefix === lower) && !candidates.includes(cfgEmail)) {
+        candidates.push(cfgEmail);
+      }
+    }
+
+    return candidates;
+  }
+
+  async function fetchDeveloperProfile(sb, uid, email) {
+    try {
+      const byId = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
+      if (!byId.error && byId.data) return byId.data;
+    } catch (_) {}
+
+    if (email) {
+      try {
+        const byEmail = await sb.from("profiles").select("*").ilike("email", email).maybeSingle();
+        if (!byEmail.error && byEmail.data) return byEmail.data;
+      } catch (_) {}
+    }
+
+    return null;
+  }
+
+  async function syncDeveloperProfile(sb, uid, email, username, userMeta) {
+    const fullName =
+      userMeta?.full_name ||
+      userMeta?.name ||
+      "Developer Sistem";
+    const uname = username && !username.includes("@")
+      ? username
+      : email.split("@")[0];
+
+    try {
+      const fullUpsert = await sb.from("profiles").upsert(
+        {
+          id: uid,
+          role: "dev",
+          email,
+          username: uname,
+          full_name: fullName
+        },
+        { onConflict: "id" }
+      );
+      if (!fullUpsert.error) return;
+    } catch (_) {}
+
+    // Fallback jika tabel profiles hanya memiliki kolom minimal (id, role)
+    try {
+      await sb.from("profiles").upsert(
+        {
+          id: uid,
+          role: "dev"
+        },
+        { onConflict: "id" }
+      );
+    } catch (_) {}
+  }
+
+  function isMissingRpcError(err) {
+    if (!err) return false;
+    const code = String(err.code || "").toUpperCase();
+    const msg = String(err.message || "").toLowerCase();
+    return (
+      code === "PGRST202" ||
+      code === "42883" ||
+      msg.includes("could not find the function") ||
+      (msg.includes("function") && msg.includes("does not exist"))
+    );
+  }
+
   async function handleDevLogin(e) {
     e.preventDefault();
     hideAlert("alert-dev");
 
-    const username = ($("dev-username")?.value || "").trim();
-    const pass = ($("dev-password")?.value || "").trim();
+    const username = cleanInvisibleChars($("dev-username")?.value || "");
+    const pass = cleanInvisibleChars($("dev-password")?.value || "");
     if (!username || !pass) {
-      showAlert("Masukkan username dan password developer.", "error", "alert-dev");
+      showAlert("Masukkan username atau email dan password developer.", "error", "alert-dev");
       return;
     }
 
@@ -1534,51 +1944,177 @@
     try {
       const sb = getSupabase();
       let sessionObj = null;
+      let nonDevBlocked = false;
+      let candidateEmails = [];
+      let lastAuthErrorMsg = "";
+      let devRpcErrorMsg = "";
+      let devRpcMissing = false;
 
       if (sb) {
-        if (!username.includes("@")) {
-          const rpcDev = await runQueued(() =>
-            sb.rpc("login_developer", {
-              p_username: username,
-              p_password: pass
-            })
+        // 1. Prioritas Utama: RPC login_dev berbasis tabel public.dev_accounts
+        //    Mendukung SEMUA format username (baik dengan '@' seperti dev@ceklulus maupun tanpa '@')
+        try {
+          const rpcDev = await runQueued(
+            () =>
+              sb.rpc("login_dev", {
+                p_username: username,
+                p_password: pass
+              }),
+            { timeoutMs: 8500 }
           );
-          if (!rpcDev.error && rpcDev.data) {
+
+          if (rpcDev.error) {
+            if (isMissingRpcError(rpcDev.error)) {
+              devRpcMissing = true;
+            } else {
+              lastAuthErrorMsg = String(rpcDev.error.message || "");
+            }
+          } else if (rpcDev.data) {
             const payload = Array.isArray(rpcDev.data) ? rpcDev.data[0] : rpcDev.data;
             if (payload && payload.ok === true) {
+              const devInfo = payload.dev || {};
+              const devNama =
+                devInfo.nama ||
+                payload.nama ||
+                payload.nama_admin ||
+                devInfo.username ||
+                username;
+              const devToken = String(payload.token || "").trim();
+
               sessionObj = {
                 role: "dev",
-                user_id: payload.user_id || "dev-rpc",
-                username,
-                email: payload.email || username,
-                nama_admin: payload.nama_admin || "Developer Sistem"
+                auth_mode: "dev_rpc",
+                user_id: devInfo.id || payload.user_id || "dev-rpc",
+                username: devInfo.username || username,
+                email: devInfo.username || username,
+                nama: devNama,
+                nama_admin: devNama,
+                dev_token: devToken,
+                token: devToken,
+                expires_at: payload.expires_at || "",
+                timestamp: Date.now()
               };
+            } else if (payload && payload.ok === false && payload.message) {
+              devRpcErrorMsg = String(payload.message);
             }
           }
+        } catch (errRpc) {
+          lastAuthErrorMsg = String(errRpc?.message || "");
         }
 
-        if (!sessionObj && username.includes("@")) {
-          const authRes = await sb.auth.signInWithPassword({
-            email: username,
-            password: pass
-          });
-          if (!authRes.error && authRes.data?.user) {
-            const uid = authRes.data.user.id;
-            const profRes = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
-            if (profRes.data && profRes.data.role === "dev") {
-              sessionObj = {
-                role: "dev",
-                user_id: uid,
-                username,
-                email: username,
-                nama_admin: profRes.data.full_name || "Developer Sistem"
-              };
+        // 2. Fallback Legacy: RPC login_developer (jika masih terpasang di database lama)
+        if (!sessionObj && devRpcMissing && !username.includes("@")) {
+          try {
+            const rpcLegacy = await runQueued(() =>
+              sb.rpc("login_developer", {
+                p_username: username,
+                p_password: pass
+              })
+            );
+            if (!rpcLegacy.error && rpcLegacy.data) {
+              const payload = Array.isArray(rpcLegacy.data) ? rpcLegacy.data[0] : rpcLegacy.data;
+              if (payload && payload.ok === true) {
+                const devNama = payload.nama_admin || payload.nama || "Developer Sistem";
+                sessionObj = {
+                  role: "dev",
+                  auth_mode: "dev_rpc_legacy",
+                  user_id: payload.user_id || "dev-rpc",
+                  username,
+                  email: payload.email || username,
+                  nama: devNama,
+                  nama_admin: devNama,
+                  timestamp: Date.now()
+                };
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 3. Fallback: Autentikasi via Supabase Auth (untuk akun developer berbasis Auth email/password)
+        if (!sessionObj) {
+          const looksLikeAuthEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(username);
+          if (looksLikeAuthEmail || devRpcMissing || !devRpcErrorMsg) {
+            candidateEmails = looksLikeAuthEmail
+              ? [username]
+              : await resolveDeveloperEmails(sb, username);
+
+            for (const emailCandidate of candidateEmails) {
+              if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCandidate)) continue;
+
+              const authRes = await sb.auth.signInWithPassword({
+                email: emailCandidate,
+                password: pass
+              });
+
+              if (authRes.error) {
+                lastAuthErrorMsg = String(authRes.error.message || "");
+                continue;
+              }
+
+              if (authRes.data?.user) {
+                const user = authRes.data.user;
+                const uid = user.id;
+                const resolvedEmail = user.email || emailCandidate;
+                const prof = await fetchDeveloperProfile(sb, uid, resolvedEmail);
+
+                const rawRole = String(
+                  prof?.role ||
+                    user.user_metadata?.role ||
+                    user.app_metadata?.role ||
+                    ""
+                )
+                  .trim()
+                  .toLowerCase();
+
+                if (
+                  prof &&
+                  rawRole &&
+                  rawRole !== "dev" &&
+                  rawRole !== "developer" &&
+                  rawRole !== "superadmin"
+                ) {
+                  nonDevBlocked = true;
+                  try {
+                    await sb.auth.signOut();
+                  } catch (_) {}
+                  break;
+                }
+
+                await syncDeveloperProfile(
+                  sb,
+                  uid,
+                  resolvedEmail,
+                  username,
+                  user.user_metadata
+                );
+
+                const devNama =
+                  prof?.full_name ||
+                  prof?.nama_admin ||
+                  prof?.nama ||
+                  user.user_metadata?.full_name ||
+                  user.user_metadata?.nama ||
+                  "Developer Sistem";
+
+                sessionObj = {
+                  role: "dev",
+                  auth_mode: "supabase_auth",
+                  user_id: uid,
+                  username: prof?.username || username,
+                  email: resolvedEmail,
+                  nama: devNama,
+                  nama_admin: devNama,
+                  timestamp: Date.now()
+                };
+                break;
+              }
             }
           }
         }
       }
 
-      if (!sessionObj && window.AppConfig && window.AppConfig.DEV_CREDENTIALS) {
+      // 4. Cadangan kredensial lokal jika dikonfigurasi di AppConfig
+      if (!sessionObj && !nonDevBlocked && window.AppConfig && window.AppConfig.DEV_CREDENTIALS) {
         const cfg = window.AppConfig.DEV_CREDENTIALS;
         const cfgUser = String(cfg.username || "").toLowerCase();
         const cfgEmail = String(cfg.email || "").toLowerCase();
@@ -1593,23 +2129,53 @@
         if (userMatches && pass === cfg.password) {
           sessionObj = {
             role: "dev",
+            auth_mode: "local_config",
             username,
             email: cfg.email || username,
-            nama_admin: "Developer Sistem"
+            nama: "Developer Sistem",
+            nama_admin: "Developer Sistem",
+            timestamp: Date.now()
           };
         }
       }
 
-      if (!sessionObj) {
-        showAlert("Username atau password developer tidak valid.", "error", "alert-dev");
+      if (nonDevBlocked) {
+        showAlert("Akun ini terdaftar bukan sebagai role Developer.", "error", "alert-dev");
         return;
       }
 
-      try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
-        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
-      } catch (_) {}
+      if (!sessionObj) {
+        const lowerErr = lastAuthErrorMsg.toLowerCase();
+        if (devRpcErrorMsg) {
+          showAlert(devRpcErrorMsg, "error", "alert-dev");
+        } else if (devRpcMissing) {
+          showAlert(
+            "Fungsi RPC 'login_dev' belum terpasang di Supabase. Jalankan file dev_login_rpc.sql di SQL Editor Supabase terlebih dahulu.",
+            "error",
+            "alert-dev"
+          );
+        } else if (lowerErr.includes("email not confirmed")) {
+          showAlert(
+            "Email akun developer belum dikonfirmasi di Supabase Auth. Centang 'Auto Confirm User' pada dashboard Supabase Auth.",
+            "error",
+            "alert-dev"
+          );
+        } else if (lowerErr.includes("failed to fetch") || lowerErr.includes("network") || lowerErr.includes("timeout")) {
+          showAlert(
+            "Koneksi ke server Supabase sedang lambat atau terputus. Coba klik masuk lagi.",
+            "error",
+            "alert-dev"
+          );
+        } else {
+          showAlert("Username atau password developer tidak valid.", "error", "alert-dev");
+        }
+        return;
+      }
 
+      saveActiveSession(sessionObj);
+      if (sessionObj.dev_token && window.AppAuth && typeof window.AppAuth.setDevToken === "function") {
+        window.AppAuth.setDevToken(sessionObj.dev_token);
+      }
       window.location.href = "dev-dashboard.html";
     } catch (err) {
       showAlert("Gagal masuk panel developer: " + (err.message || err), "error", "alert-dev");
@@ -1699,7 +2265,7 @@
     $("tab-admin")?.addEventListener("click", () => activateLoginTab("admin"));
 
     $("admin-token")?.addEventListener("input", (e) => {
-      const clean = String(e.target.value || "").replace(/\D/g, "").slice(0, 4);
+      const clean = String(e.target.value || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 12);
       if (e.target.value !== clean) e.target.value = clean;
     });
 
