@@ -6,7 +6,8 @@
  *   Logika terpadu Panel Admin Sekolah (admin-dashboard.html):
  *   1. Validasi sesi & isolasi data sekolah (role: admin_sekolah & mode dev).
  *   2. Dashboard Ringkasan: jam realtime WIB/WITA/WIT, hitung mundur jadwal,
- *      diagram Pie 3D statistik cek lulus, 4 kartu ringkasan, dan log realtime.
+ *      diagram Pie 3D statistik cek lulus, 4 kartu ringkasan, dan log realtime
+ *      (lengkap dengan pencarian, paginasi, & sinkronisasi otomatis berkala).
  *   3. Manajemen Kode Akses Sekolah (6 karakter) di desktop & mobile + cooldown.
  *   4. Setting Jadwal buka/tutup (presisi zona waktu WIB/WITA/WIT ke UTC).
  *   5. Editor Redaksi lengkap (Kartu Pengumuman, SKL, Transkrip Nilai) &
@@ -29,6 +30,7 @@
 
   const THEME_STORAGE_KEY = 'pk_admin_theme';
   const CODE_COOLDOWN_MS = 5 * 60 * 1000; // Jeda keamanan 5 menit antar perubahan kode akses
+  const DASHBOARD_AUTO_REFRESH_MS = 20 * 1000; // Sinkronisasi log realtime setiap 20 detik
 
   const TZ_OFFSETS = {
     WIB: '+07:00',
@@ -210,6 +212,21 @@
 
   function createDefaultDocConfig() {
     return {
+      komponen_pengumuman: {
+        pengumuman_kelulusan: true,
+        download_skl: true,
+        download_transkrip: true
+      },
+      drive_links: {
+        skl: {},
+        transkrip: {},
+        skl_file_name: '',
+        skl_updated_at: '',
+        transkrip_file_name: '',
+        transkrip_updated_at: '',
+        file_name: '',
+        updated_at: ''
+      },
       ann: {
         orientasi: 'portrait',
         tema: 'blue-teal',
@@ -277,11 +294,18 @@
       gradesCol: 'grades'
     },
     lastLoadDiagnostic: '',
+    driveValidationReport: null,
     isSaving: false,
+    isRefreshingCheckLog: false,
     lastFocusedEditorEl: null,
     clockTimerId: null,
     codeCooldownTimerId: null,
+    autoRefreshTimerId: null,
     activeTab: 'tab-dashboard',
+    // State tabel log realtime cek kelulusan
+    checkLogSearchQuery: '',
+    checkLogPageSize: 10,
+    checkLogCurrentPage: 1,
     // State tabel siswa
     siswaFilterRombel: '',
     siswaSearchQuery: '',
@@ -514,10 +538,6 @@
     }
   }
 
-  /**
-   * Mengonversi tanggal (YYYY-MM-DD), jam (HH:MM), dan zona Indonesia (WIB/WITA/WIT)
-   * menjadi string ISO-8601 UTC yang akurat.
-   */
   function buildIsoFromDateTimeZone(dateStr, timeStr, tz) {
     if (!dateStr || !timeStr) return null;
     const offset = TZ_OFFSETS[tz] || '+07:00';
@@ -527,10 +547,6 @@
     return d.toISOString();
   }
 
-  /**
-   * Memecah ISO timestamptz menjadi { date: 'YYYY-MM-DD', time: 'HH:MM' }
-   * sesuai zona waktu Indonesia yang dipilih (WIB/WITA/WIT).
-   */
   function splitIsoToDateTimeZone(isoStr, tz) {
     if (!isoStr) return { date: '', time: '' };
     const d = new Date(isoStr);
@@ -659,7 +675,6 @@
     const sb = getSb();
     let sess = readLocalSession();
 
-    // Cek juga Supabase Auth session bila login via email/password Supabase Auth
     if (!sess) {
       try {
         const { data } = await sb.auth.getSession();
@@ -688,7 +703,6 @@
 
     state.session = sess;
 
-    // Tentukan school_id (mendukung parameter URL ?school_id=... saat mode dev)
     const params = new URLSearchParams(window.location.search);
     const paramSchoolId = params.get('school_id') || params.get('sekolah_id');
     const targetSchoolId =
@@ -713,7 +727,6 @@
       }
     }
 
-    // Muat data sekolah dari tabel 'schools' (fallback 'sekolah')
     let schoolRow = null;
     let schoolErr = null;
     for (const tbl of ['schools', 'sekolah']) {
@@ -739,7 +752,6 @@
 
     state.school = schoolRow;
 
-    // Muat tahun ajaran aktif dari tabel 'academic_years' (fallback 'tahun_ajaran')
     let taRow = null;
     const paramTaId = params.get('ta') || params.get('academic_year_id') || params.get('tahun_ajaran_id');
     let taList = [];
@@ -817,12 +829,10 @@
     setText('mob-ta-badge', `TA ${taName} • Kode ${code}`);
     setText('sidebar-code-display', code);
 
-    // Info modal developer
     setText('modal-dev-school', npsn ? `${schoolName} (NPSN: ${npsn})` : schoolName);
     setText('modal-dev-ta', `TA ${taName}`);
     setText('modal-dev-code', code);
 
-    // Profil Admin di footer sidebar
     const adminName =
       state.session?.name ||
       state.session?.admin_name ||
@@ -845,7 +855,6 @@
         : 'Administrator'
     );
 
-    // Tautan langsung portal siswa
     updatePortalDirectUrl();
     renderShellLogos();
     updateCodeCooldownUI();
@@ -910,7 +919,6 @@
     const cdBox = $('sidebar-code-cooldown');
     if (!editBtn || !cdBox) return;
 
-    // Developer bebas tanpa jeda waktu
     if (state.session?.role === 'dev') {
       editBtn.disabled = false;
       cdBox.classList.add('hidden');
@@ -963,7 +971,6 @@
     if (saveBtn) saveBtn.disabled = true;
 
     try {
-      // Pastikan kode belum dipakai sekolah lain
       const colName = Object.prototype.hasOwnProperty.call(state.school, 'access_code')
         ? 'access_code'
         : 'kode_akses';
@@ -1044,7 +1051,6 @@
 
     for (const tbl of tableCandidates) {
       for (const sCol of schoolCols) {
-        // 1. Coba query dengan filter tahun ajaran jika taId tersedia
         if (taId) {
           for (const tCol of taCols) {
             const res = await runQueued(
@@ -1063,7 +1069,6 @@
                   usedYearFallback: false
                 };
               }
-              // Jika query berhasil namun 0 baris, cek apakah ada data sekolah tanpa filter tahun ajaran
               const resAllYear = await runQueued(
                 () => sb.from(tbl).select('*').eq(sCol, schoolId),
                 label
@@ -1089,7 +1094,6 @@
             }
             lastError = res.error;
             if (!isSchemaMismatchError(res.error)) {
-              // Error non-skema (misal RLS / jaringan)
               return {
                 table: tbl,
                 schoolCol: sCol,
@@ -1102,7 +1106,6 @@
           }
         }
 
-        // 2. Query hanya berdasarkan schoolCol (jika taId kosong atau kolom ta tidak cocok)
         const resSchoolOnly = await runQueued(
           () => sb.from(tbl).select('*').eq(sCol, schoolId),
           label
@@ -1146,6 +1149,49 @@
     };
   }
 
+  function extractCheckedAtTimestamp(row) {
+    if (!row || typeof row !== 'object') return null;
+    return (
+      row.checked_at ||
+      row.last_checked_at ||
+      row.waktu_cek ||
+      row.terakhir_cek ||
+      null
+    );
+  }
+
+  function normalizeStudentRecords(rawStudents, rombelMap) {
+    return rawStudents
+      .map((s) => {
+        const rb =
+          s.rombel_id !== null && s.rombel_id !== undefined
+            ? rombelMap.get(String(s.rombel_id))
+            : null;
+        const rombelName =
+          (rb && (rb.name || rb.nama_rombel)) || s.rombel_name || s.nama_rombel || s.rombel || '-';
+        const jurusanName = (rb && rb.jurusan) || s.jurusan || '-';
+        return {
+          ...s,
+          _rombel_name: rombelName,
+          _jurusan_name: jurusanName,
+          _nama: s.nama || s.nama_siswa || s.name || '',
+          _nis: String(s.nis || ''),
+          _nisn: String(s.nisn || ''),
+          _tempat_lahir: s.tempat_lahir || '',
+          _tanggal_lahir: formatBirthDateDisplay(s.tanggal_lahir),
+          _alamat: s.alamat || '',
+          _nama_ortu: s.nama_ortu || '',
+          _password: s.password || s.token_akses || '',
+          _status_lulus: normalizeGraduationStatus(s.status_lulus),
+          _keterangan: s.keterangan || '',
+          _is_active: s.is_active !== false,
+          _checked_at: extractCheckedAtTimestamp(s),
+          _grades: s.grades || s.data_nilai || {}
+        };
+      })
+      .sort((a, b) => a._nama.localeCompare(b._nama, 'id', { sensitivity: 'base' }));
+  }
+
   async function loadAllDashboardData(showFeedback = false) {
     const sb = getSb();
     const schoolId = state.school.id;
@@ -1177,14 +1223,12 @@
         )
       ]);
 
-      // Simpan metadata skema yang terdeteksi
       state.dbSchema.settingTable = setRes.table;
       state.dbSchema.rombelTable = rombelRes.table;
       state.dbSchema.studentTable = stuRes.table;
       state.dbSchema.schoolCol = stuRes.schoolCol || rombelRes.schoolCol || 'school_id';
       state.dbSchema.taCol = stuRes.taCol || rombelRes.taCol || 'academic_year_id';
 
-      // Proses Pengaturan Pengumuman
       if (!setRes.error && setRes.rows.length > 0) {
         state.settingRow = setRes.rows[0];
         hydrateSettingsFromRow(setRes.rows[0]);
@@ -1193,7 +1237,6 @@
         hydrateDefaultSettings();
       }
 
-      // Proses Rombel & urutkan di browser
       const rawRombels = Array.isArray(rombelRes.rows) ? rombelRes.rows : [];
       if (rawRombels.length > 0) {
         state.dbSchema.rombelNameCol = Object.prototype.hasOwnProperty.call(rawRombels[0], 'nama_rombel')
@@ -1214,10 +1257,8 @@
         rombelMap.set(String(r.id), r);
       });
 
-      // Proses Siswa & Normalisasi field
       let rawStudents = Array.isArray(stuRes.rows) ? stuRes.rows : [];
 
-      // Fallback ke data lokal bila offline/demo mode dan database kosong
       if (
         rawStudents.length === 0 &&
         !stuRes.error &&
@@ -1263,34 +1304,8 @@
         toast(state.lastLoadDiagnostic, 'error');
       }
 
-      state.students = rawStudents
-        .map((s) => {
-          const rb = s.rombel_id !== null && s.rombel_id !== undefined ? rombelMap.get(String(s.rombel_id)) : null;
-          const rombelName =
-            (rb && (rb.name || rb.nama_rombel)) || s.rombel_name || s.nama_rombel || s.rombel || '-';
-          const jurusanName = (rb && rb.jurusan) || s.jurusan || '-';
-          return {
-            ...s,
-            _rombel_name: rombelName,
-            _jurusan_name: jurusanName,
-            _nama: s.nama || s.nama_siswa || s.name || '',
-            _nis: String(s.nis || ''),
-            _nisn: String(s.nisn || ''),
-            _tempat_lahir: s.tempat_lahir || '',
-            _tanggal_lahir: formatBirthDateDisplay(s.tanggal_lahir),
-            _alamat: s.alamat || '',
-            _nama_ortu: s.nama_ortu || '',
-            _password: s.password || s.token_akses || '',
-            _status_lulus: normalizeGraduationStatus(s.status_lulus),
-            _keterangan: s.keterangan || '',
-            _is_active: s.is_active !== false,
-            _checked_at: s.checked_at || s.last_checked_at || null,
-            _grades: s.grades || s.data_nilai || {}
-          };
-        })
-        .sort((a, b) => a._nama.localeCompare(b._nama, 'id', { sensitivity: 'base' }));
+      state.students = normalizeStudentRecords(rawStudents, rombelMap);
 
-      // Sinkronkan UI seluruh tab
       populateAllSettingForms();
       renderShellLogos();
       renderAllAssetPreviews();
@@ -1307,6 +1322,65 @@
       state.lastLoadDiagnostic = err.message || 'Gagal memuat data dari database.';
       toast(`Gagal memuat data: ${err.message}`, 'error');
     }
+  }
+
+  /**
+   * Sinkronisasi ringan khusus status cek kelulusan siswa secara berkala di latar belakang
+   * tanpa mengganggu formulir pengaturan yang sedang diedit admin.
+   */
+  async function refreshStudentCheckStatusesSilently() {
+    if (state.isRefreshingCheckLog || state.isSaving || !state.school?.id) return;
+    state.isRefreshingCheckLog = true;
+
+    try {
+      const sb = getSb();
+      const schoolId = state.school.id;
+      const taId = state.academicYear?.id;
+      const stuRes = await queryAdaptiveTable(
+        sb,
+        [state.dbSchema.studentTable || 'students', 'students', 'siswa_kelulusan'],
+        schoolId,
+        taId,
+        'Sinkronisasi log cek kelulusan'
+      );
+
+      if (stuRes.error || !Array.isArray(stuRes.rows)) return;
+
+      const rombelMap = new Map();
+      state.rombels.forEach((r) => rombelMap.set(String(r.id), r));
+      const updatedList = normalizeStudentRecords(stuRes.rows, rombelMap);
+
+      // Hanya perbarui DOM jika ada perubahan pada jumlah siswa atau timestamp checked_at
+      const prevSig = state.students
+        .filter((s) => Boolean(s._checked_at))
+        .map((s) => `${s.id}:${s._checked_at}`)
+        .join('|');
+      const nextSig = updatedList
+        .filter((s) => Boolean(s._checked_at))
+        .map((s) => `${s.id}:${s._checked_at}`)
+        .join('|');
+
+      if (prevSig !== nextSig || state.students.length !== updatedList.length) {
+        state.students = updatedList;
+        renderDashboardSummary();
+        if (state.activeTab === 'tab-siswa') {
+          renderStudentsTable();
+        }
+      }
+    } catch (_) {
+      // Abaikan error jaringan latar belakang
+    } finally {
+      state.isRefreshingCheckLog = false;
+    }
+  }
+
+  function startDashboardAutoRefresh() {
+    if (state.autoRefreshTimerId) clearInterval(state.autoRefreshTimerId);
+    state.autoRefreshTimerId = setInterval(() => {
+      if (!document.hidden && state.activeTab === 'tab-dashboard') {
+        refreshStudentCheckStatusesSilently();
+      }
+    }, DASHBOARD_AUTO_REFRESH_MS);
   }
 
   function normalizeGraduationStatus(raw) {
@@ -1364,7 +1438,6 @@
     const rawDocCfg = row.print_config || row.config_cetak || {};
     state.docConfig = mergeDeep(createDefaultDocConfig(), rawDocCfg);
 
-    // Sinkronkan field top-level database ke docConfig.skl
     if (typeof row.show_grades === 'boolean') {
       state.docConfig.skl.tampil_nilai = row.show_grades;
     } else if (typeof row.tampilkan_nilai === 'boolean') {
@@ -1382,17 +1455,114 @@
     if (Array.isArray(row.extra_links)) {
       state.docConfig.skl.extra_links = row.extra_links;
     }
+
+    const rawKomp = rawDocCfg.komponen_pengumuman || row.komponen_pengumuman || {};
+    state.docConfig.komponen_pengumuman = {
+      pengumuman_kelulusan: true,
+      download_skl: rawKomp.download_skl !== false,
+      download_transkrip: rawKomp.download_transkrip !== false
+    };
+
+    const rawDriveLinks = rawDocCfg.drive_links || row.drive_links || {};
+    const loadedSklMap =
+      rawDriveLinks && typeof rawDriveLinks.skl === 'object' && !Array.isArray(rawDriveLinks.skl)
+        ? { ...rawDriveLinks.skl }
+        : {};
+    const loadedTrMap =
+      rawDriveLinks &&
+      typeof rawDriveLinks.transkrip === 'object' &&
+      !Array.isArray(rawDriveLinks.transkrip)
+        ? { ...rawDriveLinks.transkrip }
+        : {};
+    const legacyFileName = String(rawDriveLinks.file_name || '');
+    const legacyUpdatedAt = String(rawDriveLinks.updated_at || '');
+    state.docConfig.drive_links = {
+      skl: loadedSklMap,
+      transkrip: loadedTrMap,
+      skl_file_name: String(
+        rawDriveLinks.skl_file_name || (Object.keys(loadedSklMap).length > 0 ? legacyFileName : '')
+      ),
+      skl_updated_at: String(
+        rawDriveLinks.skl_updated_at || (Object.keys(loadedSklMap).length > 0 ? legacyUpdatedAt : '')
+      ),
+      transkrip_file_name: String(
+        rawDriveLinks.transkrip_file_name || (Object.keys(loadedTrMap).length > 0 ? legacyFileName : '')
+      ),
+      transkrip_updated_at: String(
+        rawDriveLinks.transkrip_updated_at || (Object.keys(loadedTrMap).length > 0 ? legacyUpdatedAt : '')
+      ),
+      file_name: legacyFileName,
+      updated_at: legacyUpdatedAt
+    };
+    state.driveValidationReport = {
+      skl: { sheetWarnings: [], rowIssues: [] },
+      transkrip: { sheetWarnings: [], rowIssues: [] }
+    };
+  }
+
+  function syncKomponenPengumumanUi() {
+    const komp = state.docConfig.komponen_pengumuman || {
+      pengumuman_kelulusan: true,
+      download_skl: true,
+      download_transkrip: true
+    };
+    komp.pengumuman_kelulusan = true;
+
+    const chkAnn = $('cfg-komp-pengumuman');
+    if (chkAnn) {
+      chkAnn.checked = true;
+      chkAnn.disabled = true;
+    }
+
+    const chkSkl = $('cfg-komp-skl');
+    const panelSkl = $('panel-komp-skl');
+    const statusSkl = $('status-komp-skl');
+    const isSklOn = komp.download_skl !== false;
+    if (chkSkl) chkSkl.checked = isSklOn;
+    if (panelSkl) {
+      panelSkl.classList.toggle('is-on', isSklOn);
+      panelSkl.classList.toggle('is-off', !isSklOn);
+    }
+    if (statusSkl) {
+      statusSkl.textContent = isSklOn ? 'ON — Aktif di Siswa' : 'OFF — Nonaktif di Siswa';
+    }
+
+    const chkTr = $('cfg-komp-transkrip');
+    const panelTr = $('panel-komp-transkrip');
+    const statusTr = $('status-komp-transkrip');
+    const isTrOn = komp.download_transkrip !== false;
+    if (chkTr) chkTr.checked = isTrOn;
+    if (panelTr) {
+      panelTr.classList.toggle('is-on', isTrOn);
+      panelTr.classList.toggle('is-off', !isTrOn);
+    }
+    if (statusTr) {
+      statusTr.textContent = isTrOn ? 'ON — Aktif di Siswa' : 'OFF — Nonaktif di Siswa';
+    }
+    if (typeof renderDriveLinksStatusUi === 'function') {
+      renderDriveLinksStatusUi();
+    }
+  }
+
+  function readKomponenPengumumanFromForm() {
+    const chkSkl = $('cfg-komp-skl');
+    const chkTr = $('cfg-komp-transkrip');
+    state.docConfig.komponen_pengumuman = {
+      pengumuman_kelulusan: true,
+      download_skl: chkSkl ? Boolean(chkSkl.checked) : true,
+      download_transkrip: chkTr ? Boolean(chkTr.checked) : true
+    };
+    syncKomponenPengumumanUi();
   }
 
   function populateAllSettingForms() {
-    // 1. Tab Jadwal
     setVal('cfg-tgl-buka', state.jadwal.tgl_buka);
     setVal('cfg-jam-buka', state.jadwal.jam_buka);
     setVal('cfg-zona', state.jadwal.zona);
     setVal('cfg-tgl-tutup', state.jadwal.tgl_tutup);
     setVal('cfg-jam-tutup', state.jadwal.jam_tutup);
+    syncKomponenPengumumanUi();
 
-    // 2. Tab Redaksi - Kartu Pengumuman
     const ann = state.redaksi.ann;
     setVal('red-ann-judul', ann.judul);
     setVal('red-ann-label-dinyatakan', ann.label_dinyatakan);
@@ -1423,7 +1593,6 @@
     setVal('red-ann-custom-btn-label', ann.custom_btn_label);
     setVal('red-ann-custom-btn-url', ann.custom_btn_url);
 
-    // 3. Tab Redaksi - SKL
     const skl = state.redaksi.skl;
     setVal('red-pakai-kop', skl.pakai_kop);
     setVal('red-judul', skl.judul);
@@ -1446,7 +1615,6 @@
     setVal('red-kota', skl.kota);
     setVal('red-tgl', skl.tgl);
 
-    // 4. Tab Redaksi - Transkrip Nilai
     const tr = state.redaksi.transkrip;
     setVal('red-tr-judul', tr.judul);
     setVal('red-tr-nomor', tr.nomor);
@@ -1462,13 +1630,11 @@
     setVal('red-tr-kota', tr.kota);
     setVal('red-tr-tgl', tr.tgl);
 
-    // 5. Tab Dokumen - Kartu Pengumuman
     const docAnn = state.docConfig.ann;
     setVal('doc-ann-orientasi', docAnn.orientasi);
     setVal('doc-ann-tema', docAnn.tema);
     setVal('doc-ann-format', docAnn.format);
 
-    // 6. Tab Dokumen - SKL & Link
     const docSkl = state.docConfig.skl;
     setVal('prt-kertas', docSkl.kertas);
     setVal('prt-font', docSkl.font);
@@ -1484,7 +1650,6 @@
     setVal('cfg-link-umum', docSkl.link_umum);
     renderExtraLinksEditor();
 
-    // 7. Tab Dokumen - Transkrip Nilai
     const docTr = state.docConfig.transkrip;
     setVal('doc-tr-kertas', docTr.kertas);
     setVal('doc-tr-font', docTr.font);
@@ -1609,7 +1774,6 @@
     const lulusCount = activeStudents.filter((s) => s._status_lulus === 'LULUS').length;
     const tidakCount = activeStudents.filter((s) => s._status_lulus !== 'LULUS').length;
 
-    // Hitung jumlah rombel unik (dari tabel rombels atau dari data siswa)
     const rombelNames = new Set(state.rombels.map((r) => (r.name || r.nama_rombel || '').trim()).filter(Boolean));
     state.students.forEach((s) => {
       if (s._rombel_name && s._rombel_name !== '-') rombelNames.add(s._rombel_name);
@@ -1620,7 +1784,6 @@
     setText('st-tidak', tidakCount.toLocaleString('id-ID'));
     setText('st-rombel', rombelNames.size.toLocaleString('id-ID'));
 
-    // Statistik Pie 3D Cek Lulus
     const checkedStudents = activeStudents.filter((s) => Boolean(s._checked_at));
     const checkedCount = checkedStudents.length;
     const uncheckedCount = Math.max(0, totalActive - checkedCount);
@@ -1669,7 +1832,6 @@
 
     const total = checkedVal + uncheckedVal;
 
-    // Bayangan lembut di bawah silinder pie 3D
     const shadowGrad = ctx.createRadialGradient(cx, cy + depth + 12, 12, cx, cy + depth + 12, rx + 14);
     shadowGrad.addColorStop(0, isDark ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.18)');
     shadowGrad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1679,7 +1841,6 @@
     ctx.fill();
 
     if (total === 0) {
-      // Silinder netral jika belum ada siswa
       for (let z = depth; z >= 1; z -= 1) {
         ctx.fillStyle = isDark ? '#25354d' : '#cbd5e1';
         ctx.beginPath();
@@ -1725,7 +1886,6 @@
       return item;
     });
 
-    // Gambar sisi ekstrusi 3D (dari bawah ke atas)
     for (let z = depth; z >= 1; z -= 1) {
       computedSlices.forEach((sl) => {
         ctx.fillStyle = sl.sideColor;
@@ -1737,7 +1897,6 @@
       });
     }
 
-    // Gambar permukaan atas setiap irisan
     computedSlices.forEach((sl) => {
       const grad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
       grad.addColorStop(0, sl.topHighlight);
@@ -1754,7 +1913,6 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Label persentase di tengah irisan bila irisan cukup besar (>= 8%)
       if (sl.value / total >= 0.08) {
         const midAngle = (sl.start + sl.end) / 2;
         const lx = cx + Math.cos(midAngle) * (rx * 0.56);
@@ -1774,31 +1932,83 @@
     ctx.restore();
   }
 
-  function renderCheckLogTable(checkedStudents) {
+  function updateCheckLogPagerUI(totalFiltered, totalPages) {
+    const pagerEl = document.querySelector('.log-rt-pager');
+    const indEl =
+      $('check-log-page-indicator') ||
+      (pagerEl && pagerEl.querySelector('.log-rt-page-ind'));
+    if (indEl) {
+      indEl.textContent = `${state.checkLogCurrentPage}/${totalPages}`;
+    }
+
+    if (pagerEl) {
+      const btns = pagerEl.querySelectorAll('button');
+      if (btns[0]) {
+        btns[0].disabled = state.checkLogCurrentPage <= 1 || totalFiltered === 0;
+      }
+      if (btns[1]) {
+        btns[1].disabled = state.checkLogCurrentPage >= totalPages || totalFiltered === 0;
+      }
+    }
+  }
+
+  function renderCheckLogTable(checkedStudentsInput) {
     const tbody = $('tbody-check-log');
     if (!tbody) return;
 
-    const sorted = checkedStudents
+    const baseChecked = Array.isArray(checkedStudentsInput)
+      ? checkedStudentsInput
+      : state.students.filter((s) => s._is_active && Boolean(s._checked_at));
+
+    const sortedAll = baseChecked
       .slice()
       .sort((a, b) => Date.parse(b._checked_at || 0) - Date.parse(a._checked_at || 0));
 
-    setText('check-log-count-badge', `${sorted.length} Tercatat`);
+    setText('check-log-count-badge', `${sortedAll.length} Tercatat`);
 
-    if (sorted.length === 0) {
+    const q = state.checkLogSearchQuery.trim().toLowerCase();
+    const filtered = q
+      ? sortedAll.filter(
+          (s) =>
+            s._nama.toLowerCase().includes(q) ||
+            s._rombel_name.toLowerCase().includes(q) ||
+            s._nis.toLowerCase().includes(q) ||
+            s._nisn.toLowerCase().includes(q) ||
+            s._status_lulus.toLowerCase().includes(q)
+        )
+      : sortedAll;
+
+    const totalFiltered = filtered.length;
+    const pageSize = Math.max(1, Number(state.checkLogPageSize) || 10);
+    const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+
+    if (state.checkLogCurrentPage > totalPages) state.checkLogCurrentPage = totalPages;
+    if (state.checkLogCurrentPage < 1) state.checkLogCurrentPage = 1;
+
+    updateCheckLogPagerUI(totalFiltered, totalPages);
+
+    if (totalFiltered === 0) {
       tbody.innerHTML = `
         <tr>
           <td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">
-            Belum ada siswa yang tercatat mengecek kelulusan.
+            ${
+              sortedAll.length === 0
+                ? 'Belum ada siswa yang tercatat mengecek kelulusan.'
+                : 'Tidak ada riwayat cek kelulusan yang cocok dengan kata kunci pencarian.'
+            }
           </td>
         </tr>
       `;
       return;
     }
 
+    const startIdx = (state.checkLogCurrentPage - 1) * pageSize;
+    const pageRows = filtered.slice(startIdx, startIdx + pageSize);
+
     // Catatan: admin-dashboard.html memiliki observer yang memetakan urutan awal
     // [Kelas, Nama Siswa, NIS, Status, Tanggal & Jam] menjadi [Nama (sticky kiri), Kelas, NIS, Status, Tanggal & Jam]
     const frag = document.createDocumentFragment();
-    sorted.forEach((s) => {
+    pageRows.forEach((s) => {
       const tr = document.createElement('tr');
       const statusBadge =
         s._status_lulus === 'LULUS'
@@ -1826,7 +2036,6 @@
   // ==========================================================================
 
   function collectRedaksiAndDocFromDOM() {
-    // Redaksi Kartu Pengumuman
     const annBio = Array.from(document.querySelectorAll('.ann-bio-chk:checked')).map((c) => c.value);
     state.redaksi.ann = {
       judul: getVal('red-ann-judul').trim() || 'PENGUMUMAN KELULUSAN',
@@ -1857,7 +2066,6 @@
       custom_btn_url: getVal('red-ann-custom-btn-url').trim()
     };
 
-    // Redaksi SKL
     const sklBio = Array.from(document.querySelectorAll('.bio-field-chk:checked')).map((c) => c.value);
     state.redaksi.skl = {
       pakai_kop: getVal('red-pakai-kop') || 'kop_teks_logo',
@@ -1879,7 +2087,6 @@
       tgl: getVal('red-tgl')
     };
 
-    // Redaksi Transkrip
     const trBio = Array.from(document.querySelectorAll('.tr-bio-chk:checked')).map((c) => c.value);
     state.redaksi.transkrip = {
       judul: getVal('red-tr-judul').trim() || 'TRANSKRIP NILAI KELULUSAN',
@@ -1895,14 +2102,12 @@
       tgl: getVal('red-tr-tgl')
     };
 
-    // Config Dokumen Kartu Pengumuman
     state.docConfig.ann = {
       orientasi: getVal('doc-ann-orientasi') || 'portrait',
       tema: getVal('doc-ann-tema') || 'blue-teal',
       format: getVal('doc-ann-format') || 'jpg'
     };
 
-    // Config Dokumen SKL
     const extraLinks = [];
     document.querySelectorAll('#ext-links-container .ext-link-row').forEach((rowEl) => {
       const label = rowEl.querySelector('.ext-link-label')?.value.trim() || '';
@@ -1929,7 +2134,6 @@
       extra_links: extraLinks
     };
 
-    // Config Dokumen Transkrip
     state.docConfig.transkrip = {
       kertas: getVal('doc-tr-kertas') || 'A4',
       font: parseFloat(getVal('doc-tr-font')) || 11,
@@ -1977,6 +2181,7 @@
     }
 
     state.jadwal = { tgl_buka: tglBuka, jam_buka: jamBuka, zona, tgl_tutup: tglTutup, jam_tutup: jamTutup };
+    readKomponenPengumumanFromForm();
 
     const sb = getSb();
     state.isSaving = true;
@@ -1990,7 +2195,6 @@
       const schoolId = state.school.id;
       const taId = state.academicYear?.id;
 
-      // Bangun payload yang adaptif terhadap skema kolom tabel announcement_settings
       const existingKeys = state.settingRow ? Object.keys(state.settingRow) : [];
       const useEnglishCols =
         existingKeys.length === 0 ||
@@ -2124,7 +2328,6 @@
 
     const originalKB = +(file.size / 1024).toFixed(1);
 
-    // Gunakan modul global window.ImageCompress jika tersedia
     if (window.ImageCompress && typeof window.ImageCompress.compress === 'function') {
       const res = await window.ImageCompress.compress(file, {
         maxWidth: preset.maxWidth,
@@ -2140,7 +2343,6 @@
       };
     }
 
-    // Fallback Canvas API
     const img = await new Promise((resolve, reject) => {
       const objUrl = URL.createObjectURL(file);
       const image = new Image();
@@ -2174,7 +2376,6 @@
     }
     ctx.drawImage(img, 0, 0, targetW, targetH);
 
-    // WebP mendukung alpha transparan sekaligus kompresi jauh lebih kecil dari PNG
     const outMime = 'image/webp';
     let quality = 0.86;
     let blob = await new Promise((r) => canvas.toBlob(r, outMime, quality));
@@ -2361,7 +2562,6 @@
     const jurusanSample =
       jenjang === 'SMK' ? 'Teknik Komputer dan Jaringan' : jenjang === 'SMA' ? 'MIPA' : '-';
 
-    // Gunakan data siswa nyata pertama jika sudah ada di database
     const firstStu = state.students.find((s) => s._is_active) || null;
     const skl = state.redaksi.skl;
 
@@ -2993,12 +3193,10 @@
   function getFilteredAndSortedStudents() {
     let list = state.students.slice();
 
-    // Filter Rombel
     if (state.siswaFilterRombel && state.siswaFilterRombel !== '__SEARCH__') {
       list = list.filter((s) => s._rombel_name === state.siswaFilterRombel);
     }
 
-    // Filter Pencarian
     const q = state.siswaSearchQuery.trim().toLowerCase();
     if (q) {
       list = list.filter(
@@ -3014,7 +3212,6 @@
       );
     }
 
-    // Sorting
     const col = state.siswaSortCol;
     const factor = state.siswaSortDir === 'asc' ? 1 : -1;
 
@@ -3051,7 +3248,6 @@
   }
 
   function renderStudentsTable() {
-    // Perbarui 5 kartu statistik Tab Siswa
     const totalAll = state.students.length;
     const activeList = state.students.filter((s) => s._is_active);
     const lulusAll = activeList.filter((s) => s._status_lulus === 'LULUS').length;
@@ -3071,7 +3267,6 @@
     setText('stu-stat-rombel', rombelSet.size.toLocaleString('id-ID'));
     setText('stu-stat-nonaktif', nonAktifAll.toLocaleString('id-ID'));
 
-    // Bersihkan ID terpilih yang sudah tidak ada
     const validIds = new Set(state.students.map((s) => String(s.id)));
     Array.from(state.selectedStudentIds).forEach((id) => {
       if (!validIds.has(id)) state.selectedStudentIds.delete(id);
@@ -3164,7 +3359,6 @@
       tbody.appendChild(frag);
     }
 
-    // Ringkasan & tombol paginasi
     const summaryEl = $('siswa-table-summary');
     if (summaryEl) {
       summaryEl.innerHTML = `<span class="lbl-desktop">Menampilkan </span>${pageRows.length} dari ${totalFiltered} Siswa`;
@@ -3234,6 +3428,7 @@
       stu._is_active = nextActive;
       renderDashboardSummary();
       renderStudentsTable();
+      renderDriveLinksStatusUi();
       toast(
         `Akun ${stu._nama} berhasil ${nextActive ? 'diaktifkan kembali' : 'dinonaktifkan'}.`,
         'success'
@@ -3278,6 +3473,7 @@
       renderDashboardSummary();
       renderRombelFilterOptions();
       renderStudentsTable();
+      renderDriveLinksStatusUi();
       toast(`${ids.length} data siswa berhasil dihapus.`, 'success');
     } catch (err) {
       toast(`Gagal menghapus siswa: ${err.message}`, 'error');
@@ -3423,7 +3619,6 @@
       return showModalErr('Password siswa harus 3–10 karakter huruf atau angka.');
     }
 
-    // Cek duplikasi NIS lokal
     const dupNis = state.students.find((s) => s._nis === nis && String(s.id) !== editId);
     if (dupNis) {
       return showModalErr(`NIS ${nis} sudah terdaftar atas nama ${dupNis._nama}.`);
@@ -3576,7 +3771,6 @@
       XLSX.writeFile(wb, `Template_Kelulusan_${jenjang}_${getSchoolCode()}.xlsx`);
       toast('Template Excel (.xlsx) berhasil diunduh.', 'success');
     } catch (_) {
-      // Fallback CSV jika offline / CDN SheetJS terblokir
       const csvLines = [headers, ...sampleRows]
         .map((row) => row.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
         .join('\r\n');
@@ -3679,7 +3873,6 @@
         return;
       }
 
-      // Pemetaan nama kolom fleksibel (case-insensitive)
       const pickCol = (row, candidates) => {
         const keys = Object.keys(row);
         for (const cand of candidates) {
@@ -3729,7 +3922,6 @@
             ? false
             : true;
 
-        // Ekstrak kolom nilai (awalan Nilai_ atau Mapel_)
         const grades = {};
         Object.keys(row).forEach((colKey) => {
           const cleanKey = colKey.trim();
@@ -3776,7 +3968,6 @@
 
       setUploadAlert(`Menyiapkan rombel dan mengunggah <strong>${validRows.length}</strong> data siswa...`, 'info');
 
-      // Pastikan seluruh rombel unik tersedia di database
       const uniqueRombelMap = new Map();
       validRows.forEach((r) => {
         const key = r.rombel.toLowerCase();
@@ -3791,7 +3982,6 @@
         rombelIdLookup.set(key, rbId);
       }
 
-      // Pemetaan NIS yang sudah ada di database agar bisa update vs insert dengan aman
       const existingByNis = new Map();
       state.students.forEach((s) => {
         if (s._nis) existingByNis.set(s._nis, s.id);
@@ -3886,6 +4076,659 @@
   }
 
   // ==========================================================================
+  // 15B. UPLOAD & VALIDASI LINK GOOGLE DRIVE SKL & TRANSKRIP (.XLSX TERPISAH)
+  //      Format Excel hasil Google Apps Script: No | Nama File ({NIS}.pdf) | Link Google Drive
+  // ==========================================================================
+
+  function ensureDriveLinksState() {
+    if (!state.docConfig) {
+      state.docConfig = createDefaultDocConfig();
+    }
+    if (!state.docConfig.drive_links || typeof state.docConfig.drive_links !== 'object') {
+      state.docConfig.drive_links = {
+        skl: {},
+        transkrip: {},
+        skl_file_name: '',
+        skl_updated_at: '',
+        transkrip_file_name: '',
+        transkrip_updated_at: '',
+        file_name: '',
+        updated_at: ''
+      };
+    }
+    if (!state.docConfig.drive_links.skl || typeof state.docConfig.drive_links.skl !== 'object') {
+      state.docConfig.drive_links.skl = {};
+    }
+    if (
+      !state.docConfig.drive_links.transkrip ||
+      typeof state.docConfig.drive_links.transkrip !== 'object'
+    ) {
+      state.docConfig.drive_links.transkrip = {};
+    }
+    return state.docConfig.drive_links;
+  }
+
+  function ensureDriveValidationReport() {
+    if (
+      !state.driveValidationReport ||
+      typeof state.driveValidationReport !== 'object' ||
+      !state.driveValidationReport.skl ||
+      !state.driveValidationReport.transkrip
+    ) {
+      state.driveValidationReport = {
+        skl: { sheetWarnings: [], rowIssues: [] },
+        transkrip: { sheetWarnings: [], rowIssues: [] }
+      };
+    }
+    return state.driveValidationReport;
+  }
+
+  function getActiveStudentsForDriveLinks() {
+    return (Array.isArray(state.students) ? state.students : [])
+      .filter((s) => s._is_active !== false && String(s._nis || '').trim() !== '')
+      .slice()
+      .sort((a, b) => {
+        const rbCmp = String(a._rombel_name || '').localeCompare(String(b._rombel_name || ''), 'id', {
+          numeric: true,
+          sensitivity: 'base'
+        });
+        if (rbCmp !== 0) return rbCmp;
+        return String(a._nama || '').localeCompare(String(b._nama || ''), 'id', {
+          sensitivity: 'base'
+        });
+      });
+  }
+
+  function evaluateDriveLinksCompleteness() {
+    const driveLinks = ensureDriveLinksState();
+    const activeStudents = getActiveStudentsForDriveLinks();
+    const komp = state.docConfig?.komponen_pengumuman || {
+      download_skl: true,
+      download_transkrip: true
+    };
+
+    const sklMissing = [];
+    const trMissing = [];
+    let sklValidCount = 0;
+    let trValidCount = 0;
+
+    activeStudents.forEach((stu) => {
+      const nis = String(stu._nis || '').trim();
+      const nama = String(stu._nama || '-').trim();
+      const rombel = String(stu._rombel_name || '-').trim();
+
+      const sklUrl = String(driveLinks.skl[nis] || '').trim();
+      if (sklUrl && isValidHttpUrl(sklUrl)) {
+        sklValidCount += 1;
+      } else {
+        sklMissing.push({
+          nis,
+          nama,
+          rombel,
+          expectedFile: `${nis}.pdf`,
+          reason: sklUrl ? 'Format URL tidak valid' : 'Link SKL belum tersedia'
+        });
+      }
+
+      const trUrl = String(driveLinks.transkrip[nis] || '').trim();
+      if (trUrl && isValidHttpUrl(trUrl)) {
+        trValidCount += 1;
+      } else {
+        trMissing.push({
+          nis,
+          nama,
+          rombel,
+          expectedFile: `${nis}.pdf`,
+          reason: trUrl ? 'Format URL tidak valid' : 'Link Transkrip belum tersedia'
+        });
+      }
+    });
+
+    return {
+      totalActive: activeStudents.length,
+      isSklEnabled: komp.download_skl !== false,
+      isTrEnabled: komp.download_transkrip !== false,
+      sklValidCount,
+      sklMissing,
+      trValidCount,
+      trMissing,
+      sklFileName: driveLinks.skl_file_name || '',
+      sklUpdatedAt: driveLinks.skl_updated_at || '',
+      trFileName: driveLinks.transkrip_file_name || '',
+      trUpdatedAt: driveLinks.transkrip_updated_at || ''
+    };
+  }
+
+  function renderDriveLinksStatusUi() {
+    const box = $('jadwal-drive-xlsx-box');
+    if (!box) return;
+
+    const stats = evaluateDriveLinksCompleteness();
+    const report = ensureDriveValidationReport();
+    const zona = getVal('cfg-zona') || state.jadwal?.zona || 'WIB';
+
+    // 1. Kartu SKL
+    const cardSkl = $('drive-stat-card-skl');
+    const badgeSkl = $('drive-badge-skl');
+    const metaSkl = $('drive-meta-skl');
+    const fileMetaSkl = $('drive-file-meta-skl');
+    const resetSklBtn = $('btn-reset-drive-skl');
+    const hasSklData =
+      stats.sklValidCount > 0 ||
+      Boolean(stats.sklFileName) ||
+      Boolean(stats.sklUpdatedAt);
+
+    if (resetSklBtn) {
+      resetSklBtn.classList.toggle('hidden', !hasSklData);
+    }
+
+    if (fileMetaSkl) {
+      if (stats.sklFileName || stats.sklUpdatedAt) {
+        const formattedTime = stats.sklUpdatedAt ? formatIndoTimestampLog(stats.sklUpdatedAt, zona) : '-';
+        fileMetaSkl.innerHTML = `File terakhir: <strong>${esc(stats.sklFileName || 'Link_SKL.xlsx')}</strong> &bull; Diperbarui: <strong>${esc(formattedTime)}</strong>`;
+      } else {
+        fileMetaSkl.innerHTML = 'Belum ada file <code>.xlsx</code> link SKL yang diunggah.';
+      }
+    }
+
+    if (cardSkl && badgeSkl && metaSkl) {
+      cardSkl.classList.toggle('is-disabled', !stats.isSklEnabled);
+      badgeSkl.textContent = `${stats.sklValidCount} / ${stats.totalActive} Terisi`;
+      badgeSkl.classList.remove('is-warn', 'is-off');
+      if (!stats.isSklEnabled) {
+        badgeSkl.classList.add('is-off');
+        metaSkl.textContent = `Toggle Download SKL sedang OFF (${stats.sklMissing.length} belum terisi).`;
+      } else if (stats.totalActive === 0) {
+        badgeSkl.classList.add('is-off');
+        metaSkl.textContent = 'Belum ada siswa aktif dengan NIS.';
+      } else if (stats.sklMissing.length === 0) {
+        metaSkl.textContent = 'Lengkap! Seluruh siswa aktif sudah memiliki link SKL.';
+      } else {
+        badgeSkl.classList.add('is-warn');
+        metaSkl.textContent = `${stats.sklMissing.length} dari ${stats.totalActive} siswa aktif belum memiliki link SKL.`;
+      }
+    }
+
+    // 2. Kartu Transkrip
+    const cardTr = $('drive-stat-card-transkrip');
+    const badgeTr = $('drive-badge-transkrip');
+    const metaTr = $('drive-meta-transkrip');
+    const fileMetaTr = $('drive-file-meta-transkrip');
+    const resetTrBtn = $('btn-reset-drive-transkrip');
+    const hasTrData =
+      stats.trValidCount > 0 ||
+      Boolean(stats.trFileName) ||
+      Boolean(stats.trUpdatedAt);
+
+    if (resetTrBtn) {
+      resetTrBtn.classList.toggle('hidden', !hasTrData);
+    }
+
+    if (fileMetaTr) {
+      if (stats.trFileName || stats.trUpdatedAt) {
+        const formattedTime = stats.trUpdatedAt ? formatIndoTimestampLog(stats.trUpdatedAt, zona) : '-';
+        fileMetaTr.innerHTML = `File terakhir: <strong>${esc(stats.trFileName || 'Link_Transkrip.xlsx')}</strong> &bull; Diperbarui: <strong>${esc(formattedTime)}</strong>`;
+      } else {
+        fileMetaTr.innerHTML = 'Belum ada file <code>.xlsx</code> link Transkrip yang diunggah.';
+      }
+    }
+
+    if (cardTr && badgeTr && metaTr) {
+      cardTr.classList.toggle('is-disabled', !stats.isTrEnabled);
+      badgeTr.textContent = `${stats.trValidCount} / ${stats.totalActive} Terisi`;
+      badgeTr.classList.remove('is-warn', 'is-off');
+      if (!stats.isTrEnabled) {
+        badgeTr.classList.add('is-off');
+        metaTr.textContent = `Toggle Download Transkrip sedang OFF (${stats.trMissing.length} belum terisi).`;
+      } else if (stats.totalActive === 0) {
+        badgeTr.classList.add('is-off');
+        metaTr.textContent = 'Belum ada siswa aktif dengan NIS.';
+      } else if (stats.trMissing.length === 0) {
+        metaTr.textContent = 'Lengkap! Seluruh siswa aktif sudah memiliki link Transkrip.';
+      } else {
+        badgeTr.classList.add('is-warn');
+        metaTr.textContent = `${stats.trMissing.length} dari ${stats.totalActive} siswa aktif belum memiliki link Transkrip.`;
+      }
+    }
+
+    // 3. Kotak Notifikasi Validasi & Daftar Siswa yang Belum Ada Link
+    const valBox = $('drive-xlsx-validation-box');
+    if (!valBox) return;
+
+    valBox.classList.remove('is-success', 'is-warning', 'is-error');
+
+    if (stats.totalActive === 0) {
+      valBox.innerHTML =
+        'Belum ada data siswa aktif dengan <strong>NIS</strong> pada tahun ajaran ini. Silakan unggah data siswa terlebih dahulu di menu <strong>Data Siswa</strong> sebelum mengunggah file Excel link.';
+      return;
+    }
+
+    const sheetWarnings = [
+      ...(report.skl?.sheetWarnings || []).map((w) => ({ sheet: 'SKL', message: w })),
+      ...(report.transkrip?.sheetWarnings || []).map((w) => ({ sheet: 'Transkrip', message: w }))
+    ];
+    const rowIssues = [
+      ...(report.skl?.rowIssues || []),
+      ...(report.transkrip?.rowIssues || [])
+    ];
+    const sklNeedAttention = stats.isSklEnabled ? stats.sklMissing : [];
+    const trNeedAttention = stats.isTrEnabled ? stats.trMissing : [];
+
+    const totalIssues =
+      rowIssues.length +
+      sheetWarnings.length +
+      sklNeedAttention.length +
+      trNeedAttention.length;
+
+    if (totalIssues === 0) {
+      valBox.classList.add('is-success');
+      valBox.innerHTML = `
+        <strong>Validasi Link Lengkap:</strong> Semua <strong>${stats.totalActive}</strong> siswa aktif telah memiliki tautan Google Drive yang valid sesuai format <code>{NIS}.pdf</code> pada komponen yang aktif.
+      `;
+      return;
+    }
+
+    valBox.classList.add(
+      sheetWarnings.length > 0 && stats.sklValidCount === 0 && stats.trValidCount === 0
+        ? 'is-error'
+        : 'is-warning'
+    );
+
+    const summaryParts = [];
+    if (stats.isSklEnabled && sklNeedAttention.length > 0) {
+      summaryParts.push(`<strong>${sklNeedAttention.length} siswa</strong> belum memiliki link <strong>SKL</strong>`);
+    }
+    if (stats.isTrEnabled && trNeedAttention.length > 0) {
+      summaryParts.push(`<strong>${trNeedAttention.length} siswa</strong> belum memiliki link <strong>Transkrip</strong>`);
+    }
+    if (rowIssues.length > 0) {
+      summaryParts.push(`<strong>${rowIssues.length} baris</strong> gagal validasi format <code>{NIS}.pdf</code> / URL`);
+    }
+    if (sheetWarnings.length > 0) {
+      summaryParts.push(sheetWarnings.map((w) => `[${esc(w.sheet)}] ${esc(w.message)}`).join('; '));
+    }
+
+    const detailItems = [];
+    sheetWarnings.forEach((w) => {
+      detailItems.push(`<li><strong>[${esc(w.sheet)} — Struktur]</strong> ${esc(w.message)}</li>`);
+    });
+    rowIssues.forEach((issue) => {
+      detailItems.push(`<li><strong>[${esc(issue.sheet)}]</strong> ${esc(issue.message)}</li>`);
+    });
+    sklNeedAttention.forEach((item) => {
+      detailItems.push(
+        `<li><strong>[SKL Kosong]</strong> NIS <code>${esc(item.nis)}</code> — ${esc(item.nama)} (${esc(item.rombel)}) &bull; File: <code>${esc(item.expectedFile)}</code></li>`
+      );
+    });
+    trNeedAttention.forEach((item) => {
+      detailItems.push(
+        `<li><strong>[Transkrip Kosong]</strong> NIS <code>${esc(item.nis)}</code> — ${esc(item.nama)} (${esc(item.rombel)}) &bull; File: <code>${esc(item.expectedFile)}</code></li>`
+      );
+    });
+
+    valBox.innerHTML = `
+      <div>
+        <strong>Peringatan Kelengkapan Link:</strong> ${summaryParts.join(' &bull; ')}.
+      </div>
+      <details class="jadwal-drive-missing-details">
+        <summary>Lihat rincian daftar siswa &amp; baris yang perlu dilengkapi (${detailItems.length} item)</summary>
+        <ul class="jadwal-drive-missing-list">
+          ${detailItems.join('')}
+        </ul>
+      </details>
+    `;
+  }
+
+  function findWorkbookSheetByName(wb, targetName) {
+    if (!wb || !Array.isArray(wb.SheetNames)) return null;
+    const normTarget = String(targetName || '').trim().toLowerCase();
+    const matchedName = wb.SheetNames.find(
+      (name) => String(name || '').trim().toLowerCase() === normTarget
+    );
+    return matchedName ? wb.Sheets[matchedName] : null;
+  }
+
+  function normalizeExcelHeaderKey(raw) {
+    return String(raw || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_-]+/g, '');
+  }
+
+  function extractNisFromDriveFileName(rawFileName) {
+    const cleanPath = String(rawFileName || '').trim();
+    const cleanFileName = cleanPath.split(/[\/]/).pop().trim();
+    const match = cleanFileName.match(/^(.+?)\.pdf$/i);
+    if (!match) {
+      return { validFormat: false, baseName: '', cleanFileName };
+    }
+    return {
+      validFormat: true,
+      baseName: String(match[1] || '').trim(),
+      cleanFileName
+    };
+  }
+
+  function parseDriveLinksWorksheetRows(XLSX, ws) {
+    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+    if (!Array.isArray(aoa) || aoa.length === 0) {
+      return { rows: [], headerFound: false };
+    }
+
+    const fileHeaderKeys = new Set([
+      'namafile',
+      'filename',
+      'file',
+      'namaberkas',
+      'berkas',
+      'judulfile'
+    ]);
+    const linkHeaderKeys = new Set([
+      'linkgoogledrive',
+      'linkdrive',
+      'googledrive',
+      'urlgoogledrive',
+      'urldrive',
+      'link',
+      'url',
+      'tautan',
+      'linkfile'
+    ]);
+    const nisHeaderKeys = new Set(['nis']);
+
+    let headerRowIdx = -1;
+    let fileColIdx = -1;
+    let linkColIdx = -1;
+    let nisColIdx = -1;
+
+    const scanLimit = Math.min(aoa.length, 8);
+    for (let r = 0; r < scanLimit; r += 1) {
+      const row = Array.isArray(aoa[r]) ? aoa[r] : [];
+      let fIdx = -1;
+      let lIdx = -1;
+      let nIdx = -1;
+
+      row.forEach((cell, cIdx) => {
+        const key = normalizeExcelHeaderKey(cell);
+        if (!key) return;
+        if (fIdx === -1 && fileHeaderKeys.has(key)) fIdx = cIdx;
+        if (lIdx === -1 && linkHeaderKeys.has(key)) lIdx = cIdx;
+        if (nIdx === -1 && nisHeaderKeys.has(key)) nIdx = cIdx;
+      });
+
+      if (lIdx !== -1 && (fIdx !== -1 || nIdx !== -1)) {
+        headerRowIdx = r;
+        fileColIdx = fIdx;
+        linkColIdx = lIdx;
+        nisColIdx = nIdx;
+        break;
+      }
+    }
+
+    const parsedRows = [];
+    if (headerRowIdx !== -1) {
+      for (let r = headerRowIdx + 1; r < aoa.length; r += 1) {
+        const row = Array.isArray(aoa[r]) ? aoa[r] : [];
+        const namaFile = fileColIdx !== -1 ? String(row[fileColIdx] || '').trim() : '';
+        const linkDrive = linkColIdx !== -1 ? String(row[linkColIdx] || '').trim() : '';
+        const nisCell = nisColIdx !== -1 ? String(row[nisColIdx] || '').trim() : '';
+        if (!namaFile && !linkDrive && !nisCell) continue;
+        parsedRows.push({
+          excelRowNum: r + 1,
+          namaFile,
+          linkDrive,
+          nisCell
+        });
+      }
+      return { rows: parsedRows, headerFound: true };
+    }
+
+    // Fallback posisi kolom standar Apps Script tanpa header: [No, Nama File, Link Google Drive] atau [Nama File, Link Google Drive]
+    for (let r = 0; r < aoa.length; r += 1) {
+      const row = Array.isArray(aoa[r]) ? aoa[r].map((c) => String(c || '').trim()) : [];
+      if (row.every((c) => !c)) continue;
+
+      const linkPos = row.findIndex((c) => /^https?:\/\//i.test(c));
+      const pdfPos = row.findIndex((c) => /\.pdf$/i.test(c));
+      if (linkPos === -1 && pdfPos === -1) continue;
+
+      parsedRows.push({
+        excelRowNum: r + 1,
+        namaFile: pdfPos !== -1 ? row[pdfPos] : (row[1] || row[0] || ''),
+        linkDrive: linkPos !== -1 ? row[linkPos] : (row[2] || ''),
+        nisCell: ''
+      });
+    }
+
+    return { rows: parsedRows, headerFound: parsedRows.length > 0 };
+  }
+
+  async function handleUploadSingleDriveXlsx(docType, file) {
+    if (!file) return;
+    const isSkl = docType === 'skl';
+    const docLabel = isSkl ? 'SKL' : 'Transkrip';
+
+    const lowerName = String(file.name || '').toLowerCase();
+    if (!lowerName.endsWith('.xlsx') && !lowerName.endsWith('.xls')) {
+      toast('Format file tidak didukung. Pilih file Excel (.xlsx atau .xls).', 'error');
+      return;
+    }
+
+    try {
+      const XLSX = await ensureSheetJS();
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+
+      if (!wb || !Array.isArray(wb.SheetNames) || wb.SheetNames.length === 0) {
+        toast(`File Excel ${docLabel} kosong atau tidak memiliki sheet.`, 'error');
+        return;
+      }
+
+      // Prioritaskan sheet yang namanya cocok (SKL/Transkrip), jika tidak ada pakai sheet pertama hasil ekspor Apps Script
+      const ws =
+        findWorkbookSheetByName(wb, docLabel) ||
+        wb.Sheets[wb.SheetNames[0]];
+
+      const parsed = parseDriveLinksWorksheetRows(XLSX, ws);
+      const report = ensureDriveValidationReport();
+
+      if (!parsed.headerFound && parsed.rows.length === 0) {
+        report[docType] = {
+          sheetWarnings: [
+            `Kolom "Nama File" dan "Link Google Drive" tidak ditemukan pada file "${file.name}". Pastikan urutan kolom: No, Nama File ({NIS}.pdf), Link Google Drive.`
+          ],
+          rowIssues: []
+        };
+        renderDriveLinksStatusUi();
+        toast(`Kolom Nama File / Link Google Drive tidak ditemukan di file ${docLabel}.`, 'error');
+        return;
+      }
+
+      const activeStudents = getActiveStudentsForDriveLinks();
+      const activeByNis = new Map();
+      const activeByTrimZero = new Map();
+      const trimZeroCounts = new Map();
+
+      activeStudents.forEach((stu) => {
+        const nis = String(stu._nis || '').trim();
+        if (!nis) return;
+        activeByNis.set(nis, stu);
+        const trimmed = nis.replace(/^0+/, '');
+        if (trimmed) {
+          trimZeroCounts.set(trimmed, (trimZeroCounts.get(trimmed) || 0) + 1);
+          activeByTrimZero.set(trimmed, stu);
+        }
+      });
+
+      const nextDocMap = {};
+      const sheetWarnings = [];
+      const rowIssues = [];
+
+      parsed.rows.forEach((item) => {
+        const { excelRowNum, namaFile, linkDrive, nisCell } = item;
+
+        let candidateNis = '';
+        let displayRef = namaFile || nisCell || '-';
+
+        if (namaFile) {
+          const fileInfo = extractNisFromDriveFileName(namaFile);
+          if (!fileInfo.validFormat || !fileInfo.baseName) {
+            rowIssues.push({
+              sheet: docLabel,
+              message: `Baris ${excelRowNum}: Nama File "${namaFile}" tidak berformat {NIS}.pdf.`
+            });
+            return;
+          }
+          candidateNis = fileInfo.baseName;
+          displayRef = fileInfo.cleanFileName;
+        } else if (nisCell) {
+          candidateNis = nisCell;
+          displayRef = `${nisCell}.pdf`;
+        } else {
+          rowIssues.push({
+            sheet: docLabel,
+            message: `Baris ${excelRowNum}: Kolom Nama File kosong.`
+          });
+          return;
+        }
+
+        // Cocokkan NIS persis terlebih dahulu, lalu fallback toleran nol di depan jika unik
+        let matchedStudent = activeByNis.get(candidateNis) || null;
+        if (!matchedStudent) {
+          const trimmedCand = candidateNis.replace(/^0+/, '');
+          if (trimmedCand && trimZeroCounts.get(trimmedCand) === 1) {
+            matchedStudent = activeByTrimZero.get(trimmedCand) || null;
+          }
+        }
+
+        if (!matchedStudent) {
+          rowIssues.push({
+            sheet: docLabel,
+            message: `Baris ${excelRowNum}: File "${displayRef}" (NIS "${candidateNis}") tidak cocok dengan NIS siswa aktif.`
+          });
+          return;
+        }
+
+        const canonicalNis = String(matchedStudent._nis || '').trim();
+
+        if (!linkDrive) {
+          rowIssues.push({
+            sheet: docLabel,
+            message: `Baris ${excelRowNum} (${displayRef} — ${matchedStudent._nama}): Kolom Link Google Drive kosong.`
+          });
+          return;
+        }
+
+        if (!isValidHttpUrl(linkDrive)) {
+          rowIssues.push({
+            sheet: docLabel,
+            message: `Baris ${excelRowNum} (${displayRef} — ${matchedStudent._nama}): Tautan "${linkDrive}" bukan URL http/https yang valid.`
+          });
+          return;
+        }
+
+        nextDocMap[canonicalNis] = linkDrive;
+      });
+
+      const currentDrive = ensureDriveLinksState();
+      const nowIso = new Date().toISOString();
+
+      if (isSkl) {
+        currentDrive.skl = nextDocMap;
+        currentDrive.skl_file_name = String(file.name || '');
+        currentDrive.skl_updated_at = nowIso;
+      } else {
+        currentDrive.transkrip = nextDocMap;
+        currentDrive.transkrip_file_name = String(file.name || '');
+        currentDrive.transkrip_updated_at = nowIso;
+      }
+
+      report[docType] = {
+        sheetWarnings,
+        rowIssues
+      };
+
+      renderDriveLinksStatusUi();
+
+      const stats = evaluateDriveLinksCompleteness();
+      const validCount = isSkl ? stats.sklValidCount : stats.trValidCount;
+      const missingCount = isSkl ? stats.sklMissing.length : stats.trMissing.length;
+
+      const tglBuka = getVal('cfg-tgl-buka');
+      const jamBuka = getVal('cfg-jam-buka');
+      const tglTutup = getVal('cfg-tgl-tutup');
+      const jamTutup = getVal('cfg-jam-tutup');
+      const scheduleHalfFilled =
+        (Boolean(tglBuka) !== Boolean(jamBuka)) || (Boolean(tglTutup) !== Boolean(jamTutup));
+
+      if (!scheduleHalfFilled && state.school && state.school.id) {
+        const msg =
+          missingCount > 0 || rowIssues.length > 0
+            ? `Excel ${docLabel} diproses & disimpan (${validCount} dari ${stats.totalActive} siswa aktif cocok; ${missingCount} belum terisi).`
+            : `Sukses! Seluruh ${validCount} link Google Drive ${docLabel} valid dan tersimpan.`;
+        await upsertAnnouncementSettings(null, msg);
+      } else {
+        toast(
+          `Excel ${docLabel} berhasil dibaca (${validCount} dari ${stats.totalActive} siswa aktif cocok). Klik Simpan Jadwal Pengumuman untuk menyimpan ke server.`,
+          missingCount > 0 ? 'warning' : 'success'
+        );
+      }
+    } catch (err) {
+      console.error(`[admin-dashboard] handleUploadSingleDriveXlsx(${docType}) error:`, err);
+      toast(`Gagal memproses file Excel ${docLabel}: ${err.message}`, 'error');
+    }
+  }
+
+  async function handleResetDriveLinksByType(docType) {
+    const isSkl = docType === 'skl';
+    const docLabel = isSkl ? 'SKL' : 'Transkrip';
+
+    if (
+      !window.confirm(
+        `Reset seluruh tautan Google Drive ${docLabel} yang telah diunggah? Anda dapat mengunggah ulang file .xlsx ${docLabel} kapan saja.`
+      )
+    ) {
+      return;
+    }
+
+    const currentDrive = ensureDriveLinksState();
+    const report = ensureDriveValidationReport();
+
+    if (isSkl) {
+      currentDrive.skl = {};
+      currentDrive.skl_file_name = '';
+      currentDrive.skl_updated_at = '';
+    } else {
+      currentDrive.transkrip = {};
+      currentDrive.transkrip_file_name = '';
+      currentDrive.transkrip_updated_at = '';
+    }
+    if (
+      Object.keys(currentDrive.skl).length === 0 &&
+      Object.keys(currentDrive.transkrip).length === 0
+    ) {
+      currentDrive.file_name = '';
+      currentDrive.updated_at = '';
+    }
+    report[docType] = { sheetWarnings: [], rowIssues: [] };
+
+    renderDriveLinksStatusUi();
+
+    const tglBuka = getVal('cfg-tgl-buka');
+    const jamBuka = getVal('cfg-jam-buka');
+    const tglTutup = getVal('cfg-tgl-tutup');
+    const jamTutup = getVal('cfg-jam-tutup');
+    const scheduleHalfFilled =
+      (Boolean(tglBuka) !== Boolean(jamBuka)) || (Boolean(tglTutup) !== Boolean(jamTutup));
+
+    if (!scheduleHalfFilled && state.school && state.school.id) {
+      await upsertAnnouncementSettings(null, `Daftar link Google Drive ${docLabel} berhasil direset.`);
+    } else {
+      toast(`Daftar link ${docLabel} direset. Klik Simpan Jadwal untuk memperbarui server.`, 'info');
+    }
+  }
+
+  // ==========================================================================
   // 16. NAVIGASI TAB, SUB-TAB, & EVENT BINDING
   // ==========================================================================
 
@@ -3909,17 +4752,54 @@
 
     if (targetTabId === 'tab-dashboard') {
       requestAnimationFrame(() => drawPie3D());
+      refreshStudentCheckStatusesSilently();
     } else if (targetTabId === 'tab-dokumen') {
       renderAllLivePreviews();
     }
   }
 
   function bindAllEvents() {
-    // Navigasi 5 Tab Utama (Sidebar Desktop + Bottom Bar Mobile)
     document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         switchMainTab(btn.getAttribute('data-nav-tab'));
       });
+    });
+
+    // Pencarian & Paginasi Log Realtime Siswa Terakhir Mengecek Kelulusan
+    const logSearchInput =
+      $('search-check-log') || document.querySelector('.log-rt-search-input');
+    if (logSearchInput) {
+      logSearchInput.addEventListener('input', () => {
+        state.checkLogSearchQuery = logSearchInput.value;
+        state.checkLogCurrentPage = 1;
+        renderCheckLogTable();
+      });
+    }
+
+    const logPager = document.querySelector('.log-rt-pager');
+    if (logPager) {
+      const pagerBtns = logPager.querySelectorAll('button');
+      if (pagerBtns[0]) {
+        pagerBtns[0].addEventListener('click', () => {
+          if (state.checkLogCurrentPage > 1) {
+            state.checkLogCurrentPage -= 1;
+            renderCheckLogTable();
+          }
+        });
+      }
+      if (pagerBtns[1]) {
+        pagerBtns[1].addEventListener('click', () => {
+          state.checkLogCurrentPage += 1;
+          renderCheckLogTable();
+        });
+      }
+    }
+
+    // Sinkronisasi otomatis saat tab browser kembali aktif
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.activeTab === 'tab-dashboard') {
+        refreshStudentCheckStatusesSilently();
+      }
     });
 
     // Modal Info Tahun Ajaran / Developer
@@ -3995,7 +4875,6 @@
       });
     }
 
-    // Logout (dipicu setelah modal konfirmasi logout pada admin-dashboard.html)
     const handleLogoutExec = async () => {
       try {
         if (window.AppAuth && typeof window.AppAuth.logout === 'function') {
@@ -4018,7 +4897,6 @@
     if (btnLogout) btnLogout.addEventListener('click', handleLogoutExec);
     if (btnMobLogout) btnMobLogout.addEventListener('click', handleLogoutExec);
 
-    // Refresh Dashboard
     const btnRefreshDash = $('btn-refresh-dashboard');
     if (btnRefreshDash) {
       btnRefreshDash.addEventListener('click', () => loadAllDashboardData(true));
@@ -4037,6 +4915,47 @@
           toast('Gagal menyalin otomatis. Silakan salin link secara manual.', 'warning');
         }
       });
+    }
+
+    ['cfg-komp-skl', 'cfg-komp-transkrip'].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener('change', () => {
+          readKomponenPengumumanFromForm();
+        });
+      }
+    });
+
+    const inputUploadDriveSkl = $('input-upload-drive-skl');
+    if (inputUploadDriveSkl) {
+      inputUploadDriveSkl.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          await handleUploadSingleDriveXlsx('skl', file);
+        }
+        e.target.value = '';
+      });
+    }
+
+    const inputUploadDriveTranskrip = $('input-upload-drive-transkrip');
+    if (inputUploadDriveTranskrip) {
+      inputUploadDriveTranskrip.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          await handleUploadSingleDriveXlsx('transkrip', file);
+        }
+        e.target.value = '';
+      });
+    }
+
+    const btnResetDriveSkl = $('btn-reset-drive-skl');
+    if (btnResetDriveSkl) {
+      btnResetDriveSkl.addEventListener('click', () => handleResetDriveLinksByType('skl'));
+    }
+
+    const btnResetDriveTranskrip = $('btn-reset-drive-transkrip');
+    if (btnResetDriveTranskrip) {
+      btnResetDriveTranskrip.addEventListener('click', () => handleResetDriveLinksByType('transkrip'));
     }
 
     const btnSaveJadwal = $('btn-save-jadwal');
@@ -4063,7 +4982,6 @@
       });
     });
 
-    // Catat elemen terakhir yang difokuskan pada editor redaksi untuk sisip variabel
     const tabRedaksi = $('tab-redaksi');
     if (tabRedaksi) {
       tabRedaksi.addEventListener('focusin', (e) => {
@@ -4072,12 +4990,10 @@
         }
       });
 
-      // Live update preview saat redaksi diubah
       tabRedaksi.addEventListener('input', renderAllLivePreviews);
       tabRedaksi.addEventListener('change', renderAllLivePreviews);
     }
 
-    // Sisip Variabel Dinamis
     document.querySelectorAll('[data-insert-var]').forEach((chip) => {
       chip.addEventListener('click', () => {
         const token = chip.getAttribute('data-insert-var') || '';
@@ -4092,7 +5008,6 @@
       });
     });
 
-    // Upload & Reset 5 Aset Gambar
     document.querySelectorAll('[data-asset-input]').forEach((inputEl) => {
       inputEl.addEventListener('change', (e) => {
         const key = inputEl.getAttribute('data-asset-input');
@@ -4213,7 +5128,6 @@
       btnDeleteSelected.addEventListener('click', deleteSelectedStudents);
     }
 
-    // Delegasi event pada tabel siswa (checkbox, edit, aktif/nonaktif, sort)
     const tableSiswa = $('table-siswa-master');
     if (tableSiswa) {
       tableSiswa.addEventListener('change', (e) => {
@@ -4266,7 +5180,6 @@
       });
     }
 
-    // Modal Siswa
     const btnCancelStudent = $('btn-cancel-student');
     const btnSaveStudent = $('btn-save-student');
     const stuModal = $('student-modal');
@@ -4377,6 +5290,7 @@
 
       startRealtimeClockAndCountdown();
       await loadAllDashboardData(false);
+      startDashboardAutoRefresh();
     } catch (err) {
       console.error('[admin-dashboard] init error:', err);
       toast(err.message || 'Gagal memuat dashboard admin sekolah.', 'error');
