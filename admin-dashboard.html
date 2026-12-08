@@ -2468,6 +2468,474 @@
         min-height: 34px;
       }
     }
+
+    /* ==========================================================================
+       PANEL SETTING KOMPONEN PENGUMUMAN (3 PANEL HORIZONTAL PROPORSIONAL)
+       ========================================================================== */
+    .jadwal-komponen-box {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .jadwal-komponen-head {
+      margin-bottom: 12px;
+    }
+
+    .jadwal-komponen-title {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .jadwal-komponen-sub {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .jadwal-komponen-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .jadwal-komp-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .jadwal-komp-panel.is-on {
+      border-color: rgba(15, 118, 110, 0.45);
+      background: linear-gradient(180deg, rgba(15, 118, 110, 0.06) 0%, var(--surface) 100%);
+    }
+
+    .jadwal-komp-panel.is-off {
+      border-color: var(--border);
+      background: var(--surface-alt);
+      opacity: 0.88;
+    }
+
+    .jadwal-komp-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .jadwal-komp-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .jadwal-komp-name {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .jadwal-komp-desc {
+      margin: 0;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .jadwal-komp-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .jadwal-komp-state {
+      color: #0f766e;
+    }
+
+    .jadwal-komp-panel.is-off .jadwal-komp-state {
+      color: var(--muted);
+    }
+
+    html[data-theme="dark"] .jadwal-komp-state {
+      color: #5eead4;
+    }
+
+    html[data-theme="dark"] .jadwal-komp-panel.is-off .jadwal-komp-state {
+      color: #94a3b8;
+    }
+
+    .jadwal-komp-lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(15, 118, 110, 0.14);
+      color: #0f766e;
+      white-space: nowrap;
+    }
+
+    html[data-theme="dark"] .jadwal-komp-lock-pill {
+      background: rgba(94, 234, 212, 0.16);
+      color: #5eead4;
+    }
+
+    /* Toggle Switch Pill Komponen */
+    .pk-komp-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      width: 48px;
+      height: 26px;
+      cursor: pointer;
+    }
+
+    .pk-komp-switch.is-locked {
+      cursor: not-allowed;
+    }
+
+    .pk-komp-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .pk-komp-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background-color: #cbd5e1;
+      transition: background-color 0.2s ease;
+    }
+
+    html[data-theme="dark"] .pk-komp-slider {
+      background-color: #334155;
+    }
+
+    .pk-komp-slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .pk-komp-switch input:checked + .pk-komp-slider {
+      background-color: #0f766e;
+    }
+
+    .pk-komp-switch input:checked + .pk-komp-slider::before {
+      transform: translateX(22px);
+    }
+
+    .pk-komp-switch.is-locked input:checked + .pk-komp-slider {
+      background-color: #0d9488;
+      opacity: 0.92;
+    }
+
+    @media (max-width: 768px) {
+      .jadwal-komponen-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       PANEL UPLOAD LINK GOOGLE DRIVE SKL & TRANSKRIP (.XLSX TERPISAH)
+       ========================================================================== */
+    .jadwal-drive-xlsx-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .jadwal-drive-xlsx-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .jadwal-drive-xlsx-title-wrap {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .jadwal-drive-xlsx-title {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .jadwal-drive-xlsx-sub {
+      margin: 0;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .jadwal-drive-format-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .jadwal-drive-xlsx-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .jadwal-drive-stat-card {
+      padding: 14px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: opacity 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .jadwal-drive-stat-card:hover {
+      border-color: rgba(15, 118, 110, 0.38);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .jadwal-drive-stat-card.is-disabled {
+      opacity: 0.65;
+    }
+
+    .jadwal-drive-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .jadwal-drive-stat-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .jadwal-drive-doc-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 118, 110, 0.12);
+      color: #0f766e;
+      flex-shrink: 0;
+    }
+
+    .jadwal-drive-doc-icon.is-transkrip {
+      background: rgba(37, 99, 235, 0.12);
+      color: #1d4ed8;
+    }
+
+    html[data-theme="dark"] .jadwal-drive-doc-icon {
+      background: rgba(94, 234, 212, 0.15);
+      color: #5eead4;
+    }
+
+    html[data-theme="dark"] .jadwal-drive-doc-icon.is-transkrip {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+
+    .jadwal-drive-stat-title {
+      font-size: 0.87rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .jadwal-drive-stat-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(15, 118, 110, 0.14);
+      color: #0f766e;
+      white-space: nowrap;
+    }
+
+    .jadwal-drive-stat-badge.is-warn {
+      background: rgba(217, 119, 6, 0.15);
+      color: #b45309;
+    }
+
+    .jadwal-drive-stat-badge.is-off {
+      background: rgba(100, 116, 139, 0.15);
+      color: var(--muted);
+    }
+
+    html[data-theme="dark"] .jadwal-drive-stat-badge {
+      background: rgba(94, 234, 212, 0.16);
+      color: #5eead4;
+    }
+
+    html[data-theme="dark"] .jadwal-drive-stat-badge.is-warn {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+    }
+
+    .jadwal-drive-stat-meta {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .jadwal-drive-card-file {
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      word-break: break-word;
+    }
+
+    .jadwal-drive-card-file strong {
+      color: var(--text);
+    }
+
+    .jadwal-drive-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+
+    .jadwal-drive-upload-btn {
+      cursor: pointer;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      flex: 1 1 auto;
+    }
+
+    .jadwal-drive-reset-btn {
+      color: #dc2626;
+      border-color: rgba(220, 38, 38, 0.38);
+      min-height: 38px;
+    }
+
+    .jadwal-drive-reset-btn:hover {
+      background: rgba(220, 38, 38, 0.08);
+    }
+
+    .jadwal-drive-alert {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.81rem;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .jadwal-drive-alert.is-success {
+      border-color: rgba(22, 163, 74, 0.42);
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    .jadwal-drive-alert.is-warning {
+      border-color: rgba(217, 119, 6, 0.48);
+      background: rgba(217, 119, 6, 0.09);
+    }
+
+    .jadwal-drive-alert.is-error {
+      border-color: rgba(220, 38, 38, 0.48);
+      background: rgba(220, 38, 38, 0.09);
+    }
+
+    .jadwal-drive-missing-details {
+      margin-top: 7px;
+    }
+
+    .jadwal-drive-missing-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.79rem;
+      color: var(--primary, #0f766e);
+      user-select: none;
+    }
+
+    .jadwal-drive-missing-list {
+      margin: 7px 0 0;
+      padding-left: 18px;
+      max-height: 175px;
+      overflow-y: auto;
+      font-size: 0.77rem;
+      line-height: 1.48;
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .jadwal-drive-xlsx-stats {
+        grid-template-columns: 1fr;
+      }
+      .jadwal-drive-card-actions {
+        width: 100%;
+      }
+      .jadwal-drive-card-actions .btn,
+      .jadwal-drive-card-actions label.btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -2857,6 +3325,154 @@
             </div>
           </div>
 
+
+          <div class="jadwal-komponen-box">
+            <div class="jadwal-komponen-head">
+              <h3 class="jadwal-komponen-title">Komponen Tombol Footer Halaman Pengumuman Siswa</h3>
+              <p class="jadwal-komponen-sub">Atur komponen unduhan yang diaktifkan pada bar navigasi bawah halaman siswa. Pengumuman Kelulusan wajib aktif.</p>
+            </div>
+
+            <div class="jadwal-komponen-grid">
+              <!-- Panel 1: Pengumuman Kelulusan (Wajib ON) -->
+              <div id="panel-komp-pengumuman" class="jadwal-komp-panel is-on">
+                <div class="jadwal-komp-top">
+                  <div class="jadwal-komp-info">
+                    <h4 class="jadwal-komp-name">1. Pengumuman Kelulusan</h4>
+                    <p class="jadwal-komp-desc">Kartu utama status kelulusan siswa. Komponen ini wajib aktif dan tidak dapat dimatikan.</p>
+                  </div>
+                  <label class="pk-komp-switch is-locked" title="Wajib Aktif (Tidak dapat dinonaktifkan)">
+                    <input id="cfg-komp-pengumuman" type="checkbox" checked disabled aria-label="Pengumuman Kelulusan Wajib Aktif">
+                    <span class="pk-komp-slider"></span>
+                  </label>
+                </div>
+                <div class="jadwal-komp-foot">
+                  <span id="status-komp-pengumuman" class="jadwal-komp-state">ON — Wajib Aktif</span>
+                  <span class="jadwal-komp-lock-pill">Terkunci ON</span>
+                </div>
+              </div>
+
+              <!-- Panel 2: Download SKL (ON / OFF) -->
+              <div id="panel-komp-skl" class="jadwal-komp-panel is-on">
+                <div class="jadwal-komp-top">
+                  <div class="jadwal-komp-info">
+                    <h4 class="jadwal-komp-name">2. Download SKL</h4>
+                    <p class="jadwal-komp-desc">Tombol unduh/cetak Surat Keterangan Kelulusan (SKL) pada footer halaman siswa.</p>
+                  </div>
+                  <label class="pk-komp-switch" for="cfg-komp-skl" title="Aktifkan atau nonaktifkan Download SKL">
+                    <input id="cfg-komp-skl" type="checkbox" checked aria-label="Aktifkan Download SKL">
+                    <span class="pk-komp-slider"></span>
+                  </label>
+                </div>
+                <div class="jadwal-komp-foot">
+                  <span id="status-komp-skl" class="jadwal-komp-state">ON — Aktif di Siswa</span>
+                </div>
+              </div>
+
+              <!-- Panel 3: Download Transkrip (ON / OFF) -->
+              <div id="panel-komp-transkrip" class="jadwal-komp-panel is-on">
+                <div class="jadwal-komp-top">
+                  <div class="jadwal-komp-info">
+                    <h4 class="jadwal-komp-name">3. Download Transkrip</h4>
+                    <p class="jadwal-komp-desc">Tombol unduh/cetak Transkrip Nilai kelulusan pada footer halaman siswa.</p>
+                  </div>
+                  <label class="pk-komp-switch" for="cfg-komp-transkrip" title="Aktifkan atau nonaktifkan Download Transkrip">
+                    <input id="cfg-komp-transkrip" type="checkbox" checked aria-label="Aktifkan Download Transkrip">
+                    <span class="pk-komp-slider"></span>
+                  </label>
+                </div>
+                <div class="jadwal-komp-foot">
+                  <span id="status-komp-transkrip" class="jadwal-komp-state">ON — Aktif di Siswa</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL UPLOAD LINK GOOGLE DRIVE SKL & TRANSKRIP (.XLSX TERPISAH) -->
+          <div id="jadwal-drive-xlsx-box" class="jadwal-drive-xlsx-box">
+            <div class="jadwal-drive-xlsx-head">
+              <div class="jadwal-drive-xlsx-title-wrap">
+                <h3 class="jadwal-drive-xlsx-title">Upload Link Google Drive SKL &amp; Transkrip (.xlsx)</h3>
+                <p class="jadwal-drive-xlsx-sub">
+                  Unggah masing-masing file Excel (<code>.xlsx</code>) hasil ekspor daftar file Google Drive (kolom <code>No</code>, <code>Nama File</code>, dan <code>Link Google Drive</code>). Nama file wajib berformat <code>{NIS}.pdf</code> agar otomatis terhubung ke masing-masing siswa.
+                </p>
+              </div>
+              <span class="jadwal-drive-format-pill">Kolom: No &bull; Nama File ({NIS}.pdf) &bull; Link Google Drive</span>
+            </div>
+
+            <div class="jadwal-drive-xlsx-stats">
+              <!-- Kartu 1: Upload Link SKL -->
+              <div id="drive-stat-card-skl" class="jadwal-drive-stat-card">
+                <div class="jadwal-drive-stat-top">
+                  <div class="jadwal-drive-stat-title-group">
+                    <span class="jadwal-drive-doc-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                      </svg>
+                    </span>
+                    <span class="jadwal-drive-stat-title">1. Link SKL (<code>{NIS}.pdf</code>)</span>
+                  </div>
+                  <span id="drive-badge-skl" class="jadwal-drive-stat-badge">0 / 0 Terisi</span>
+                </div>
+                <div id="drive-meta-skl" class="jadwal-drive-stat-meta">Memuat data siswa aktif...</div>
+                <div id="drive-file-meta-skl" class="jadwal-drive-card-file">
+                  Belum ada file <code>.xlsx</code> link SKL yang diunggah.
+                </div>
+                <div class="jadwal-drive-card-actions">
+                  <label for="input-upload-drive-skl" class="btn btn-secondary btn-sm jadwal-drive-upload-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span>Upload Excel SKL (.xlsx)</span>
+                  </label>
+                  <input id="input-upload-drive-skl" type="file" accept=".xlsx,.xls" class="hidden">
+                  <button type="button" id="btn-reset-drive-skl" class="btn btn-outline btn-sm jadwal-drive-reset-btn hidden">Reset SKL</button>
+                </div>
+              </div>
+
+              <!-- Kartu 2: Upload Link Transkrip -->
+              <div id="drive-stat-card-transkrip" class="jadwal-drive-stat-card">
+                <div class="jadwal-drive-stat-top">
+                  <div class="jadwal-drive-stat-title-group">
+                    <span class="jadwal-drive-doc-icon is-transkrip" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="16" y2="13"></line>
+                        <line x1="8" y1="17" x2="12" y2="17"></line>
+                      </svg>
+                    </span>
+                    <span class="jadwal-drive-stat-title">2. Link Transkrip (<code>{NIS}.pdf</code>)</span>
+                  </div>
+                  <span id="drive-badge-transkrip" class="jadwal-drive-stat-badge">0 / 0 Terisi</span>
+                </div>
+                <div id="drive-meta-transkrip" class="jadwal-drive-stat-meta">Memuat data siswa aktif...</div>
+                <div id="drive-file-meta-transkrip" class="jadwal-drive-card-file">
+                  Belum ada file <code>.xlsx</code> link Transkrip yang diunggah.
+                </div>
+                <div class="jadwal-drive-card-actions">
+                  <label for="input-upload-drive-transkrip" class="btn btn-secondary btn-sm jadwal-drive-upload-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span>Upload Excel Transkrip (.xlsx)</span>
+                  </label>
+                  <input id="input-upload-drive-transkrip" type="file" accept=".xlsx,.xls" class="hidden">
+                  <button type="button" id="btn-reset-drive-transkrip" class="btn btn-outline btn-sm jadwal-drive-reset-btn hidden">Reset Transkrip</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="drive-xlsx-validation-box" class="jadwal-drive-alert">
+              Memeriksa kelengkapan tautan SKL &amp; Transkrip siswa aktif...
+            </div>
+          </div>
           <div class="btn-row" style="justify-content:flex-end;margin-top:14px;">
             <button type="button" id="btn-save-jadwal" class="btn btn-primary">Simpan Jadwal Pengumuman</button>
           </div>

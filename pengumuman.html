@@ -2,15 +2,25 @@
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>Pengumuman Kelulusan Peserta Didik</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/print.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("pk_student_theme_v1") || localStorage.getItem("pk_theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <style>
     /* ======================================================================
-       Style Terpadu Halaman Pengumuman Siswa
-       Menjamin halaman langsung tampil (anti-blank) & responsif di HP/Laptop
+       Style Terpadu Halaman Pengumuman Siswa (3 Halaman: Pengumuman, SKL, Transkrip)
+       Tampil 1 per 1 | Default: Pengumuman | Tema Terang & Gelap | Anti-Blank
        ====================================================================== */
     :root {
       --ann-grad-start: #0f2d48;
@@ -18,10 +28,18 @@
       --ann-grad-end: #1c7274;
       --ann-accent: #154d79;
       --ann-surface: #ffffff;
+      --ann-surface-soft: #f8fafc;
+      --ann-surface-muted: #f1f5f9;
       --ann-bg: #eef3f8;
       --ann-text: #0f2238;
-      --ann-muted: #475569;
+      --ann-text-secondary: #334155;
+      --ann-muted: #64748b;
       --ann-border: #cbd5e1;
+      --ann-border-subtle: rgba(15, 34, 56, 0.1);
+      --ann-shadow: 0 18px 42px -14px rgba(15, 45, 72, 0.25);
+      --ann-topbar-bg: rgba(255, 255, 255, 0.96);
+      --ann-footer-bar-bg: rgba(255, 255, 255, 0.97);
+      --ann-footer-bar-shadow: 0 -8px 26px -8px rgba(15, 34, 56, 0.14);
       --ann-lulus-bg: #ecfdf5;
       --ann-lulus-text: #15803d;
       --ann-lulus-border: #86efac;
@@ -32,6 +50,22 @@
       --ann-tunda-text: #b45309;
       --ann-tunda-border: #fcd34d;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --ann-surface: #111c30;
+      --ann-surface-soft: #17253d;
+      --ann-surface-muted: #1e2f4d;
+      --ann-bg: #0b1120;
+      --ann-text: #f1f5f9;
+      --ann-text-secondary: #cbd5e1;
+      --ann-muted: #94a3b8;
+      --ann-border: #2c3e5a;
+      --ann-border-subtle: rgba(148, 163, 184, 0.18);
+      --ann-shadow: 0 20px 46px -14px rgba(2, 6, 23, 0.72);
+      --ann-topbar-bg: rgba(15, 23, 42, 0.95);
+      --ann-footer-bar-bg: rgba(15, 23, 42, 0.97);
+      --ann-footer-bar-shadow: 0 -10px 28px -8px rgba(2, 6, 23, 0.75);
     }
 
     *, *::before, *::after {
@@ -48,29 +82,35 @@
       opacity: 1 !important;
       transform: none !important;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* Topbar Navigasi Ringkas */
+    /* ======================================================================
+       TOPBAR NAVIGASI RINGKAS (KIRI: LOGO & IDENTITAS SEKOLAH | KANAN: TEMA & KELUAR)
+       ====================================================================== */
     .pk-topbar {
-      background: #ffffff;
-      border-bottom: 1px solid rgba(15, 34, 56, 0.1);
+      background: var(--ann-topbar-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--ann-border-subtle);
       position: sticky;
       top: 0;
       z-index: 40;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .pk-topbar-inner {
       max-width: 920px;
       margin: 0 auto;
-      padding: 10px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .pk-brand {
@@ -78,13 +118,28 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .pk-brand-logo-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--ann-border);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
     .pk-brand-logo {
-      width: 36px;
-      height: 36px;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
-      flex-shrink: 0;
+      display: block;
     }
 
     .pk-brand-text {
@@ -95,7 +150,7 @@
       margin: 0;
       font-size: 0.94rem;
       font-weight: 800;
-      color: #0f2238;
+      color: var(--ann-text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -104,7 +159,40 @@
     .pk-brand-sub {
       margin: 0;
       font-size: 0.76rem;
-      color: #64748b;
+      color: var(--ann-muted);
+    }
+
+    .pk-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pk-btn-theme {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--ann-border);
+      background: var(--ann-surface);
+      color: var(--ann-text);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .pk-btn-theme:hover {
+      background: var(--ann-surface-muted);
+    }
+
+    .pk-btn-theme:active {
+      transform: scale(0.97);
     }
 
     .pk-btn-logout {
@@ -115,35 +203,54 @@
       min-height: 40px;
       padding: 8px 14px;
       border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #334155;
+      border: 1px solid #b91c1c;
+      background: #dc2626;
+      color: #ffffff;
       font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.84rem;
+      font-weight: 800;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.15s ease;
+      box-shadow: 0 4px 12px -4px rgba(220, 38, 38, 0.55);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
 
     .pk-btn-logout:hover {
-      background: #f8fafc;
+      background: #b91c1c;
+      border-color: #991b1b;
     }
 
     .pk-btn-logout:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
-    /* Container Utama */
+    /* Container Utama dengan Ruang Aman Bawah untuk Footer Terkunci */
     .pk-main {
       max-width: 920px;
       margin: 0 auto;
-      padding: 18px 14px 42px;
+      padding: 18px 14px calc(104px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Animasi Transisi Ringan Antar-Halaman (Tampil 1 per 1) */
+    .pk-page-view {
+      animation: pk-page-fade 0.18s ease-out;
+    }
+
+    @keyframes pk-page-fade {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* Banner Mode Pratinjau Admin */
     .pk-preview-bar {
       background: #0f2d48;
       color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 14px;
@@ -158,38 +265,39 @@
     .pk-empty-card {
       max-width: 460px;
       margin: 44px auto;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: var(--ann-surface);
+      border: 1px solid var(--ann-border);
       border-radius: 16px;
       padding: 28px 22px;
       text-align: center;
-      box-shadow: 0 12px 30px -10px rgba(15, 45, 72, 0.15);
+      box-shadow: var(--ann-shadow);
     }
 
     .pk-empty-card h1 {
       margin: 0 0 8px;
       font-size: 1.18rem;
-      color: #0f2238;
+      color: var(--ann-text);
     }
 
     .pk-empty-card p {
       margin: 0 0 20px;
       font-size: 0.9rem;
-      color: #475569;
+      color: var(--ann-muted);
     }
 
     /* ======================================================================
-       KARTU PENGUMUMAN SINGKAT (SESUAI REFERENSI DESAIN GRADASI BIRU-TEAL)
+       HALAMAN 1: KARTU PENGUMUMAN SINGKAT
        ====================================================================== */
     .ann-card-shell {
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      background: #ffffff;
+      background: var(--ann-surface);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 18px 42px -14px rgba(15, 45, 72, 0.25);
-      border: 1px solid rgba(15, 45, 72, 0.12);
+      box-shadow: var(--ann-shadow);
+      border: 1px solid var(--ann-border);
+      scroll-margin-top: 72px;
     }
 
     .ann-card-shell.is-landscape {
@@ -235,12 +343,12 @@
     }
 
     .ann-logo-badge {
-      width: 68px;
-      height: 68px;
+      width: 74px;
+      height: 74px;
       margin: 0 auto 10px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.96);
-      padding: 6px;
+      background: rgba(255, 255, 255, 0.97);
+      padding: 7px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -251,6 +359,7 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+      display: block;
     }
 
     .ann-title {
@@ -280,11 +389,11 @@
       text-transform: uppercase;
     }
 
-    /* Badan Putih Kartu Pengumuman */
+    /* Badan Kartu Pengumuman */
     .ann-body {
       padding: 20px 22px 18px;
-      background: #ffffff;
-      color: #0f2238;
+      background: var(--ann-surface);
+      color: var(--ann-text);
     }
 
     .ann-card-shell.is-landscape .ann-body-grid {
@@ -298,14 +407,14 @@
       margin: 0 0 14px;
       font-size: 0.88rem;
       line-height: 1.55;
-      color: #334155;
+      color: var(--ann-text-secondary);
       text-align: justify;
     }
 
     /* Tabel Biodata Ringkas */
     .ann-bio-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--ann-surface-soft);
+      border: 1px solid var(--ann-border);
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 16px;
@@ -324,18 +433,18 @@
 
     .ann-bio-label {
       width: 38%;
-      color: #64748b;
+      color: var(--ann-muted);
       font-weight: 600;
     }
 
     .ann-bio-sep {
       width: 12px;
-      color: #64748b;
+      color: var(--ann-muted);
       text-align: center;
     }
 
     .ann-bio-val {
-      color: #0f172a;
+      color: var(--ann-text);
       font-weight: 700;
     }
 
@@ -349,7 +458,7 @@
       margin: 0 0 6px;
       font-size: 0.84rem;
       font-weight: 600;
-      color: #475569;
+      color: var(--ann-muted);
     }
 
     .ann-status-pill {
@@ -384,7 +493,7 @@
       margin: 10px 0 0;
       font-size: 0.86rem;
       line-height: 1.5;
-      color: #334155;
+      color: var(--ann-text-secondary);
     }
 
     /* Keterangan Tambahan */
@@ -392,18 +501,22 @@
       margin: 12px 0 0;
       padding: 10px 12px;
       border-radius: 10px;
-      background: #f1f5f9;
+      background: var(--ann-surface-muted);
       border-left: 3.5px solid var(--ann-accent);
       font-size: 0.82rem;
       line-height: 1.48;
-      color: #334155;
+      color: var(--ann-text-secondary);
+    }
+
+    html[data-theme="dark"] .ann-extra-note {
+      border-left-color: #38bdf8;
     }
 
     /* Blok Pengesahan & TTD KS pada Kartu Pengumuman */
     .ann-sign-wrap {
       margin-top: 16px;
       padding-top: 12px;
-      border-top: 1px dashed #cbd5e1;
+      border-top: 1px dashed var(--ann-border);
       display: flex;
       justify-content: flex-end;
     }
@@ -412,7 +525,7 @@
       width: 215px;
       text-align: left;
       font-size: 0.82rem;
-      color: #0f172a;
+      color: var(--ann-text);
       position: relative;
     }
 
@@ -427,6 +540,12 @@
       margin: 4px 0;
       display: flex;
       align-items: center;
+    }
+
+    html[data-theme="dark"] .ann-sign-media {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 8px;
+      padding: 2px 8px;
     }
 
     .ann-sign-ttd {
@@ -450,6 +569,10 @@
       pointer-events: none;
     }
 
+    html[data-theme="dark"] .ann-sign-stempel {
+      left: -8px;
+    }
+
     .ann-sign-name {
       margin: 0;
       font-weight: 800;
@@ -459,10 +582,10 @@
     .ann-sign-nip {
       margin: 1px 0 0;
       font-size: 0.78rem;
-      color: #475569;
+      color: var(--ann-muted);
     }
 
-    /* Footer Gradasi Kartu Pengumuman (Kiri: Tanggal & Jam Akses | Kanan: Nama Sekolah) */
+    /* Footer Gradasi Kartu Pengumuman */
     .ann-footer {
       background: linear-gradient(135deg, var(--ann-grad-start) 0%, var(--ann-grad-mid) 52%, var(--ann-grad-end) 100%);
       color: rgba(255, 255, 255, 0.94);
@@ -487,7 +610,7 @@
     }
 
     /* ======================================================================
-       PANEL TOMBOL SIMPAN PENGUMUMAN & 3 TOMBOL UNDUHAN DOKUMEN
+       PANEL TOMBOL SIMPAN PENGUMUMAN & LINK EKSTERNAL DI BAWAH KARTU
        ====================================================================== */
     .pk-actions-wrap {
       max-width: 480px;
@@ -538,32 +661,6 @@
       opacity: 0.95;
     }
 
-    .pk-doc-btn-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 8px;
-    }
-
-    .pk-btn-skl {
-      background: #ffffff;
-      color: #0f2d48;
-      border-color: #154d79;
-    }
-
-    .pk-btn-skl:hover {
-      background: #f0f7ff;
-    }
-
-    .pk-btn-transkrip {
-      background: #ffffff;
-      color: #0f766e;
-      border-color: #0f766e;
-    }
-
-    .pk-btn-transkrip:hover {
-      background: #f0fdfa;
-    }
-
     .pk-btn-custom {
       background: #fef8e7;
       color: #92400e;
@@ -574,26 +671,457 @@
       background: #fef3c7;
     }
 
-    .pk-status-info {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #e0f2fe;
-      color: #075985;
-      font-size: 0.83rem;
-      font-weight: 600;
-      text-align: center;
+    html[data-theme="dark"] .pk-btn-custom {
+      background: rgba(217, 119, 6, 0.16);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .pk-extra-links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     /* ======================================================================
-       PANEL PRATINJAU & CETAK DOKUMEN RESMI (SKL / TRANSKRIP)
+       PANEL DOKUMEN GOOGLE DRIVE PER SISWA (DARI UPLOAD 1 FILE XLSX 2 SHEET)
+       ====================================================================== */
+    .pk-drive-panel {
+      margin-bottom: 14px;
+    }
+
+    .pk-drive-card {
+      background: var(--ann-surface-soft);
+      border: 1px solid var(--ann-border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .pk-drive-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pk-drive-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(21, 77, 121, 0.12);
+      color: #154d79;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    html[data-theme="dark"] .pk-drive-badge {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    .pk-drive-file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--ann-lulus-bg);
+      border: 1px solid var(--ann-lulus-border);
+      color: var(--ann-lulus-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pk-drive-title {
+      margin: 0 0 4px;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--ann-text);
+    }
+
+    .pk-drive-meta {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      color: var(--ann-muted);
+    }
+
+    .pk-drive-cta-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pk-drive-cta-wrap .pk-btn {
+      flex: 1 1 220px;
+      min-height: 46px;
+      text-decoration: none;
+    }
+
+    .pk-btn-drive-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1.5px solid var(--ann-border);
+      background: var(--ann-surface);
+      color: var(--ann-text);
+      text-decoration: none;
+      min-height: 46px;
+      flex: 0 1 auto;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .pk-btn-drive-secondary:hover {
+      background: var(--ann-surface-soft);
+      border-color: var(--ann-primary, #154d79);
+      transform: translateY(-1px);
+    }
+
+    .pk-drive-preview-wrap {
+      margin-top: 16px;
+      border-top: 1px solid var(--ann-border);
+      padding-top: 14px;
+    }
+
+    .pk-drive-iframe {
+      width: 100%;
+      height: clamp(440px, 68vh, 760px);
+      border: 1px solid var(--ann-border);
+      border-radius: 12px;
+      background: #ffffff;
+      display: block;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (max-width: 640px) {
+      .pk-drive-card {
+        padding: 14px 12px;
+      }
+      .pk-drive-cta-wrap {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .pk-drive-cta-wrap .pk-btn,
+      .pk-btn-drive-secondary {
+        width: 100%;
+        flex: none;
+      }
+      .pk-drive-iframe {
+        height: clamp(380px, 62vh, 560px);
+      }
+    }
+
+    .pk-drive-hint {
+      margin: 8px 0 0;
+      font-size: 0.78rem;
+      color: var(--ann-muted);
+    }
+
+    .pk-drive-missing-card {
+      background: var(--ann-tunda-bg);
+      border: 1.5px solid var(--ann-tunda-border);
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+      color: var(--ann-tunda-text);
+    }
+
+    html[data-theme="dark"] .pk-drive-missing-card {
+      background: rgba(180, 83, 9, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .pk-drive-missing-title {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .pk-drive-missing-desc {
+      margin: 0 auto 14px;
+      max-width: 460px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--ann-text-secondary);
+    }
+
+    /* ======================================================================
+       TOAST NOTIFIKASI MELAYANG DI ATAS FOOTER TERKUNCI
+       ====================================================================== */
+    .pk-toast-floating {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(0);
+      z-index: 65;
+      width: min(92vw, 460px);
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: #0f2d48;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 30px -8px rgba(2, 6, 23, 0.45);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.4;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .pk-toast-floating.is-warning {
+      background: #7c2d12;
+      border-color: rgba(253, 186, 116, 0.45);
+      color: #ffedd5;
+    }
+
+    html[data-theme="dark"] .pk-toast-floating {
+      background: #1e293b;
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+
+    html[data-theme="dark"] .pk-toast-floating.is-warning {
+      background: #451a03;
+      border-color: #f59e0b;
+      color: #fef3c7;
+    }
+
+    /* ======================================================================
+       FOOTER BAWAH TERKUNCI (FIXED) — 3 PANEL TOMBOL HALAMAN (PENGUMUMAN, SKL, TRANSKRIP)
+       ====================================================================== */
+    .pk-fixed-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--ann-footer-bar-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--ann-border);
+      box-shadow: var(--ann-footer-bar-shadow);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pk-fixed-footer-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .pk-footer-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--ann-border);
+      background: var(--ann-surface-soft);
+      color: var(--ann-text);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .pk-footer-btn svg {
+      flex-shrink: 0;
+    }
+
+    .pk-footer-btn-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .pk-footer-btn:hover:not(:disabled):not(.is-disabled) {
+      background: var(--ann-surface-muted);
+      border-color: #154d79;
+    }
+
+    .pk-footer-btn:active:not(:disabled):not(.is-disabled) {
+      transform: scale(0.98);
+    }
+
+    .pk-footer-btn.is-active {
+      background: linear-gradient(135deg, #0f2d48 0%, #154d79 55%, #1c7274 100%);
+      color: #ffffff;
+      border-color: #154d79;
+      box-shadow: 0 4px 12px -4px rgba(21, 77, 121, 0.5);
+    }
+
+    .pk-footer-btn.is-skl:not(:disabled):not(.is-disabled):not(.is-active) {
+      border-color: rgba(21, 77, 121, 0.45);
+      color: #0f2d48;
+    }
+
+    .pk-footer-btn.is-transkrip:not(:disabled):not(.is-disabled):not(.is-active) {
+      border-color: rgba(15, 118, 110, 0.45);
+      color: #0f766e;
+    }
+
+    html[data-theme="dark"] .pk-footer-btn.is-skl:not(:disabled):not(.is-disabled):not(.is-active) {
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    html[data-theme="dark"] .pk-footer-btn.is-transkrip:not(:disabled):not(.is-disabled):not(.is-active) {
+      border-color: rgba(45, 212, 191, 0.4);
+      color: #5eead4;
+    }
+
+    /* Tombol Disabled (Nonaktif dari Admin): Benar-benar tidak bisa diklik */
+    .pk-footer-btn:disabled,
+    .pk-footer-btn.is-disabled {
+      opacity: 0.42;
+      background: var(--ann-surface-muted);
+      color: var(--ann-muted);
+      border-color: var(--ann-border);
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+      filter: grayscale(0.35);
+    }
+
+    /* ======================================================================
+       DIALOG KONFIRMASI KELUAR
+       ====================================================================== */
+    .pk-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .pk-modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--ann-surface);
+      color: var(--ann-text);
+      border: 1px solid var(--ann-border);
+      border-radius: 16px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.55);
+      text-align: center;
+    }
+
+    .pk-modal-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.12);
+      color: #dc2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    html[data-theme="dark"] .pk-modal-icon {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+    }
+
+    .pk-modal-title {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ann-text);
+    }
+
+    .pk-modal-desc {
+      margin: 0 0 18px;
+      font-size: 0.87rem;
+      color: var(--ann-muted);
+      line-height: 1.48;
+    }
+
+    .pk-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pk-modal-btn-cancel {
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--ann-border);
+      background: var(--ann-surface-soft);
+      color: var(--ann-text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pk-modal-btn-cancel:hover {
+      background: var(--ann-surface-muted);
+    }
+
+    .pk-modal-btn-confirm {
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #b91c1c;
+      background: #dc2626;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pk-modal-btn-confirm:hover {
+      background: #b91c1c;
+    }
+
+    /* ======================================================================
+       HALAMAN 2 & 3: PANEL PRATINJAU & CETAK DOKUMEN RESMI (SKL / TRANSKRIP)
        ====================================================================== */
     .pk-doc-viewer {
-      margin-top: 24px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: var(--ann-surface);
+      border: 1px solid var(--ann-border);
       border-radius: 16px;
       padding: 16px;
-      box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.14);
+      scroll-margin-top: 72px;
     }
 
     .pk-doc-toolbar {
@@ -604,34 +1132,21 @@
       gap: 10px;
       padding-bottom: 12px;
       margin-bottom: 14px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--ann-border);
     }
 
-    .pk-doc-tabs {
-      display: inline-flex;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 10px;
-      gap: 4px;
+    .pk-doc-heading-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .pk-doc-tab {
-      min-height: 36px;
-      padding: 6px 14px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: #475569;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .pk-doc-tab.active {
-      background: #ffffff;
-      color: #0f2d48;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    .pk-doc-page-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--ann-text);
     }
 
     .pk-doc-print-actions {
@@ -645,7 +1160,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 38px;
+      min-height: 40px;
       padding: 7px 14px;
       border-radius: 9px;
       border: 1px solid #154d79;
@@ -655,11 +1170,302 @@
       font-size: 0.83rem;
       font-weight: 700;
       cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .pk-btn-mini:hover {
+      opacity: 0.94;
+    }
+
+    .pk-btn-mini:active {
+      transform: scale(0.98);
     }
 
     .pk-btn-mini.secondary {
+      background: var(--ann-surface);
+      color: var(--ann-text);
+      border-color: var(--ann-border);
+    }
+
+    .pk-btn-mini.secondary:hover {
+      background: var(--ann-surface-muted);
+    }
+
+    /* Fallback Layout Lembar Dokumen Resmi (SKL & Transkrip) agar selalu rapi */
+    .skl-sheet-viewport {
+      width: 100%;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .skl-paper {
       background: #ffffff;
-      color: #154d79;
+      color: #0f172a;
+      max-width: 794px;
+      margin: 0 auto;
+      padding: 36px 42px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 11.5pt;
+      line-height: 1.48;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .skl-kop-image-wrap {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .skl-kop-image {
+      max-width: 100%;
+      max-height: 145px;
+      object-fit: contain;
+    }
+
+    .skl-kop-standard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .skl-logo-slot {
+      width: 76px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .skl-logo-img {
+      max-width: 72px;
+      max-height: 72px;
+      object-fit: contain;
+    }
+
+    .skl-kop-text {
+      flex: 1 1 auto;
+    }
+
+    .skl-kop-line1 {
+      margin: 0;
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: pre-line;
+    }
+
+    .skl-kop-school {
+      margin: 2px 0;
+      font-size: 15pt;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .skl-kop-address {
+      margin: 0;
+      font-size: 9.5pt;
+    }
+
+    .skl-kop-divider {
+      border-bottom: 3px double #0f172a;
+      margin: 10px 0 16px;
+    }
+
+    .skl-title-block {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .skl-doc-title {
+      margin: 0;
+      font-size: 13pt;
+      font-weight: 800;
+      text-decoration: underline;
+      text-transform: uppercase;
+    }
+
+    .skl-doc-number {
+      margin: 3px 0 0;
+      font-size: 10.5pt;
+    }
+
+    .skl-paragraph,
+    .skl-body-paragraphs {
+      margin: 10px 0;
+      text-align: justify;
+    }
+
+    .skl-identity-wrap {
+      margin: 10px 0 12px 24px;
+    }
+
+    .skl-identity-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .skl-identity-table td {
+      padding: 2.5px 4px;
+      vertical-align: top;
+    }
+
+    .skl-identity-table .col-label {
+      width: 190px;
+    }
+
+    .skl-identity-table .col-sep {
+      width: 14px;
+      text-align: center;
+    }
+
+    .skl-decision-block {
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    .skl-decision-intro {
+      margin: 0 0 6px;
+    }
+
+    .skl-decision-box {
+      display: inline-block;
+      padding: 6px 28px;
+      border: 2px solid #0f172a;
+      font-size: 14pt;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .skl-decision-box.is-tidak {
+      border-color: #991b1b;
+      color: #991b1b;
+    }
+
+    .skl-student-note {
+      margin: 8px 0 0;
+      font-style: italic;
+      font-size: 10.5pt;
+    }
+
+    .skl-grades-section {
+      margin: 12px 0;
+    }
+
+    .skl-grades-title {
+      margin: 0 0 6px;
+      font-size: 11pt;
+      font-weight: 700;
+    }
+
+    .skl-grades-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5pt;
+    }
+
+    .skl-grades-table th,
+    .skl-grades-table td {
+      border: 1px solid #0f172a;
+      padding: 5px 8px;
+    }
+
+    .skl-grades-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .skl-grades-table .col-no {
+      width: 44px;
+    }
+
+    .skl-grades-table .col-nilai {
+      width: 96px;
+    }
+
+    .skl-grades-table .col-predikat {
+      width: 90px;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .skl-special-note {
+      margin: 8px 0;
+      font-size: 10pt;
+      font-style: italic;
+    }
+
+    .skl-signature-row {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .skl-signature-row.align-left {
+      justify-content: flex-start;
+    }
+
+    .skl-signature-row.align-center {
+      justify-content: center;
+    }
+
+    .skl-ttd-box {
+      width: 245px;
+      position: relative;
+      text-align: left;
+    }
+
+    .skl-ttd-date,
+    .skl-ttd-role,
+    .skl-ttd-name,
+    .skl-ttd-nip {
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .skl-ttd-media {
+      position: relative;
+      height: 68px;
+      margin: 4px 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .skl-ttd-img {
+      max-height: 62px;
+      max-width: 165px;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+    }
+
+    .skl-stempel-img {
+      position: absolute;
+      left: -24px;
+      top: -6px;
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      z-index: 2;
+      opacity: 0.88;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    .skl-ttd-name {
+      font-weight: 700;
+      text-decoration: underline;
     }
 
     /* Konfeti Super Ringan (Maks 3 Detik) */
@@ -687,19 +1493,89 @@
 
     @media (prefers-reduced-motion: reduce) {
       .pk-confetti-layer { display: none !important; }
+      .pk-page-view { animation: none; }
     }
 
     @media (max-width: 639px) {
       .pk-brand-sub { display: none; }
+      .pk-btn-theme { padding: 8px 10px; font-size: 0.8rem; }
+      .pk-btn-logout { padding: 8px 12px; font-size: 0.82rem; }
       .ann-card-shell.is-landscape .ann-body-grid { grid-template-columns: 1fr; }
       .ann-body { padding: 16px 16px 14px; }
       .ann-sign-wrap { justify-content: flex-end; }
       .ann-sign-box { width: 195px; }
-      .pk-doc-btn-grid { grid-template-columns: 1fr; }
+      .pk-doc-viewer { padding: 12px; }
+      .pk-drive-iframe { height: 380px; }
+      .skl-paper { padding: 20px 18px; font-size: 10.5pt; }
+      .skl-identity-wrap { margin-left: 4px; }
+      .skl-identity-table .col-label { width: 135px; }
+      .pk-fixed-footer {
+        padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+      }
+      .pk-fixed-footer-inner {
+        gap: 6px;
+      }
+      .pk-footer-btn {
+        flex-direction: column;
+        gap: 4px;
+        min-height: 54px;
+        padding: 7px 6px;
+        font-size: 0.72rem;
+        border-radius: 10px;
+      }
+    }
+
+    @media print {
+      .pk-fixed-footer,
+      .pk-modal-backdrop,
+      .pk-toast-floating,
+      .pk-drive-panel,
+      .no-print {
+        display: none !important;
+      }
+
+      .pk-main {
+        padding: 0 !important;
+        max-width: none !important;
+      }
+
+      .pk-doc-viewer {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+
+      .skl-paper {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        max-width: none !important;
+      }
+
+      body[data-print-doc="skl"] #pagePengumuman,
+      body[data-print-doc="skl"] #pageTranskrip {
+        display: none !important;
+      }
+
+      body[data-print-doc="skl"] #pageSkl,
+      body[data-print-doc="skl"] #sklSheetViewport {
+        display: block !important;
+      }
+
+      body[data-print-doc="transkrip"] #pagePengumuman,
+      body[data-print-doc="transkrip"] #pageSkl {
+        display: none !important;
+      }
+
+      body[data-print-doc="transkrip"] #pageTranskrip,
+      body[data-print-doc="transkrip"] #transkripSheetViewport {
+        display: block !important;
+      }
     }
   </style>
 </head>
-<body class="page-ready" data-print-doc="skl">
+<body class="page-ready" data-print-doc="skl" data-active-page="pengumuman">
   <!-- Animasi Perayaan Ringan (Maks 3 Detik, khusus LULUS) -->
   <div id="confettiLayer" class="pk-confetti-layer hidden no-print" aria-hidden="true"></div>
 
@@ -707,15 +1583,43 @@
   <header id="topbar" class="pk-topbar no-print hidden">
     <div class="pk-topbar-inner">
       <div class="pk-brand">
-        <img id="topbarLogo" class="pk-brand-logo hidden" alt="Logo Sekolah" decoding="async">
+        <div id="topbarLogoWrap" class="pk-brand-logo-wrap hidden">
+          <img id="topbarLogo" class="pk-brand-logo" alt="Logo Sekolah" decoding="async">
+        </div>
         <div class="pk-brand-text">
           <p id="topbarSchool" class="pk-brand-title">Pengumuman Kelulusan</p>
           <p id="topbarYear" class="pk-brand-sub">Tahun Ajaran</p>
         </div>
       </div>
-      <button type="button" id="btnLogout" class="pk-btn-logout">
-        Keluar
-      </button>
+
+      <div class="pk-topbar-actions">
+        <button type="button" id="btnToggleTheme" class="pk-btn-theme" aria-label="Ganti Tema Terang atau Gelap" title="Ganti Tema">
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="themeIconSun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <span id="themeToggleLabel">Gelap</span>
+        </button>
+
+        <button type="button" id="btnLogout" class="pk-btn-logout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Keluar</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -731,134 +1635,171 @@
       </a>
     </section>
 
-    <!-- Konten Utama Siswa -->
+    <!-- Konten Utama Siswa (3 Halaman Tampil 1 per 1) -->
     <div id="mainContent" class="hidden">
       <!-- Banner Pratinjau Admin -->
       <div id="previewBanner" class="pk-preview-bar no-print hidden">
         <span><strong>Mode Pratinjau Admin:</strong> Menampilkan simulasi halaman kelulusan siswa.</span>
-        <button type="button" id="btnClosePreview" class="pk-btn-logout" style="min-height:34px;padding:4px 12px;">
+        <button type="button" id="btnClosePreview" class="pk-btn-theme" style="min-height:34px;padding:4px 12px;">
           Tutup
         </button>
       </div>
 
       <!-- ====================================================================
-           1. KARTU PENGUMUMAN SINGKAT (GRADASI BIRU-TEAL)
+           HALAMAN 1 (DEFAULT): PENGUMUMAN KELULUSAN
            ==================================================================== -->
-      <section id="annCardShell" class="ann-card-shell no-print" data-ann-theme="blue-teal" aria-label="Kartu Pengumuman Kelulusan">
-        <!-- Header Gradasi -->
-        <div class="ann-header">
-          <div id="annLogoWrap" class="ann-logo-badge">
-            <img id="annLogoImg" alt="Logo Sekolah" decoding="async">
-          </div>
-          <h1 id="annJudul" class="ann-title">PENGUMUMAN KELULUSAN</h1>
-          <p id="annTahunAjaran" class="ann-year">TAHUN AJARAN 2025/2026</p>
-          <p id="annNamaSekolah" class="ann-school">NAMA SEKOLAH</p>
-        </div>
-
-        <!-- Isi Kartu Putih Bersih -->
-        <div class="ann-body">
-          <div class="ann-body-grid">
-            <div class="ann-col-main">
-              <p id="annParagrafAwal" class="ann-intro-text"></p>
-
-              <!-- Data Siswa -->
-              <div id="annBioBox" class="ann-bio-box">
-                <table class="ann-bio-table">
-                  <tbody id="annBioBody"></tbody>
-                </table>
-              </div>
+      <section id="pagePengumuman" class="pk-page-view" data-page="pengumuman" aria-label="Halaman Pengumuman Kelulusan">
+        <article id="annCardShell" class="ann-card-shell no-print" data-ann-theme="blue-teal">
+          <!-- Header Gradasi -->
+          <div class="ann-header">
+            <div id="annLogoWrap" class="ann-logo-badge hidden">
+              <img id="annLogoImg" alt="Logo Sekolah" decoding="async">
             </div>
+            <h1 id="annJudul" class="ann-title">PENGUMUMAN KELULUSAN</h1>
+            <p id="annTahunAjaran" class="ann-year">TAHUN AJARAN 2025/2026</p>
+            <p id="annNamaSekolah" class="ann-school">NAMA SEKOLAH</p>
+          </div>
 
-            <div class="ann-col-side">
-              <!-- Pernyataan Lulus / Tidak Lulus -->
-              <div class="ann-status-section">
-                <p id="annStatusLabel" class="ann-status-label">Dinyatakan:</p>
-                <div id="annStatusPill" class="ann-status-pill">LULUS</div>
-                <p id="annStatusMsg" class="ann-status-msg"></p>
+          <!-- Isi Kartu -->
+          <div class="ann-body">
+            <div class="ann-body-grid">
+              <div class="ann-col-main">
+                <p id="annParagrafAwal" class="ann-intro-text"></p>
+
+                <!-- Data Siswa -->
+                <div id="annBioBox" class="ann-bio-box">
+                  <table class="ann-bio-table">
+                    <tbody id="annBioBody"></tbody>
+                  </table>
+                </div>
               </div>
 
-              <!-- Keterangan Tambahan -->
-              <div id="annExtraNote" class="ann-extra-note hidden"></div>
+              <div class="ann-col-side">
+                <!-- Pernyataan Lulus / Tidak Lulus -->
+                <div class="ann-status-section">
+                  <p id="annStatusLabel" class="ann-status-label">Dinyatakan:</p>
+                  <div id="annStatusPill" class="ann-status-pill">LULUS</div>
+                  <p id="annStatusMsg" class="ann-status-msg"></p>
+                </div>
 
-              <!-- Blok Pengesahan (Kota, Tanggal, Jabatan, Nama KS, NIP, Stempel, TTD) -->
-              <div id="annSignWrap" class="ann-sign-wrap">
-                <div class="ann-sign-box">
-                  <p id="annSignKotaTgl" class="ann-sign-line"></p>
-                  <p id="annSignJabatan" class="ann-sign-line">Kepala Sekolah,</p>
-                  <div id="annSignMedia" class="ann-sign-media">
-                    <img id="annSignStempel" class="ann-sign-stempel hidden" alt="Stempel Sekolah" decoding="async">
-                    <img id="annSignTtd" class="ann-sign-ttd hidden" alt="Tanda Tangan Kepala Sekolah" decoding="async">
+                <!-- Keterangan Tambahan -->
+                <div id="annExtraNote" class="ann-extra-note hidden"></div>
+
+                <!-- Blok Pengesahan (Kota, Tanggal, Jabatan, Nama KS, NIP, Stempel, TTD) -->
+                <div id="annSignWrap" class="ann-sign-wrap">
+                  <div class="ann-sign-box">
+                    <p id="annSignKotaTgl" class="ann-sign-line"></p>
+                    <p id="annSignJabatan" class="ann-sign-line">Kepala Sekolah,</p>
+                    <div id="annSignMedia" class="ann-sign-media">
+                      <img id="annSignStempel" class="ann-sign-stempel hidden" alt="Stempel Sekolah" decoding="async">
+                      <img id="annSignTtd" class="ann-sign-ttd hidden" alt="Tanda Tangan Kepala Sekolah" decoding="async">
+                    </div>
+                    <p id="annSignNamaKs" class="ann-sign-name"></p>
+                    <p id="annSignNipKs" class="ann-sign-nip"></p>
                   </div>
-                  <p id="annSignNamaKs" class="ann-sign-name"></p>
-                  <p id="annSignNipKs" class="ann-sign-nip"></p>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Footer Gradasi (Kiri: Tanggal & Jam Akses | Kanan: Nama Sekolah) -->
-        <div class="ann-footer">
-          <span id="annFooterLeft" class="ann-footer-left">-</span>
-          <span id="annFooterRight" class="ann-footer-right">-</span>
-        </div>
-      </section>
+          <!-- Footer Gradasi (Kiri: Tanggal & Jam Akses | Kanan: Nama Sekolah) -->
+          <div class="ann-footer">
+            <span id="annFooterLeft" class="ann-footer-left">-</span>
+            <span id="annFooterRight" class="ann-footer-right">-</span>
+          </div>
+        </article>
 
-      <!-- ====================================================================
-           2. TOMBOL SIMPAN PENGUMUMAN & 3 TOMBOL UNDUHAN DI BAWAH KARTU
-           ==================================================================== -->
-      <section class="pk-actions-wrap no-print" aria-label="Unduh Dokumen Kelulusan">
-        <button type="button" id="btnSaveAnnouncement" class="pk-btn pk-btn-save-card">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span id="btnSaveAnnouncementLabel">Simpan Pengumuman</span>
-        </button>
-
-        <div id="docButtonsGrid" class="pk-doc-btn-grid">
-          <button type="button" id="btnDownloadSkl" class="pk-btn pk-btn-skl">
-            <span>Download SKL</span>
-          </button>
-
-          <button type="button" id="btnDownloadTranskrip" class="pk-btn pk-btn-transkrip">
-            <span>Download Transkrip</span>
+        <!-- Tombol Simpan Kartu Pengumuman & Link Eksternal Opsional -->
+        <div class="pk-actions-wrap no-print" aria-label="Simpan Kartu Pengumuman">
+          <button type="button" id="btnSaveAnnouncement" class="pk-btn pk-btn-save-card">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="btnSaveAnnouncementLabel">Simpan Pengumuman</span>
           </button>
 
           <a id="btnDownloadCustom" href="#" target="_blank" rel="noopener noreferrer" class="pk-btn pk-btn-custom hidden">
             <span id="btnDownloadCustomLabel">Download File</span>
           </a>
-        </div>
 
-        <div id="actionStatusToast" class="pk-status-info hidden" role="status" aria-live="polite"></div>
+          <div id="extraLinksWrap" class="pk-extra-links-list hidden"></div>
+        </div>
       </section>
 
       <!-- ====================================================================
-           3. PRATINJAU & AREA CETAK DOKUMEN RESMI (SKL & TRANSKRIP)
+           HALAMAN 2: SURAT KETERANGAN KELULUSAN (SKL) — MUNCUL SAAT AKTIF & DIKLIK
            ==================================================================== -->
-      <section id="docViewerSection" class="pk-doc-viewer">
+      <section id="pageSkl" class="pk-page-view pk-doc-viewer hidden" data-page="skl" aria-label="Halaman Surat Keterangan Kelulusan">
         <div class="pk-doc-toolbar no-print">
-          <div class="pk-doc-tabs" role="tablist">
-            <button type="button" id="tabDocSkl" class="pk-doc-tab active" role="tab" aria-selected="true">
-              Surat Keterangan Kelulusan (SKL)
+          <div class="pk-doc-heading-group">
+            <button type="button" id="btnBackFromSkl" class="pk-btn-mini secondary" title="Kembali ke Pengumuman">
+              &larr; Pengumuman
             </button>
-            <button type="button" id="tabDocTranskrip" class="pk-doc-tab" role="tab" aria-selected="false">
-              Transkrip Nilai
+            <h2 class="pk-doc-page-title">Surat Keterangan Kelulusan (SKL)</h2>
+          </div>
+
+          <div id="sklPrintActions" class="pk-doc-print-actions">
+            <button type="button" id="btnPrintSkl" class="pk-btn-mini">
+              Cetak / Simpan PDF
+            </button>
+            <button type="button" id="btnDownloadSklPdf" class="pk-btn-mini secondary">
+              Unduh PDF Langsung
             </button>
           </div>
 
-          <div class="pk-doc-print-actions">
-            <button type="button" id="btnPrintActiveDoc" class="pk-btn-mini">
-              Cetak / Simpan PDF
-            </button>
-            <button type="button" id="btnDownloadActivePdf" class="pk-btn-mini secondary">
-              Unduh PDF Langsung
+          <div id="sklDriveToolbarActions" class="pk-doc-print-actions hidden">
+            <a id="btnToolbarDownloadDriveSkl" href="#" target="_blank" rel="noopener noreferrer" class="pk-btn-mini" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+              Download PDF SKL
+            </a>
+          </div>
+        </div>
+
+        <!-- Panel File SKL PDF Google Drive Per Siswa -->
+        <div id="sklDriveViewer" class="pk-drive-panel no-print hidden">
+          <div id="sklDriveReadyBox" class="pk-drive-card hidden">
+            <div class="pk-drive-badge-row">
+              <span class="pk-drive-badge">Dokumen PDF Resmi</span>
+              <span id="sklDriveFileName" class="pk-drive-file-pill">NIS.pdf</span>
+            </div>
+            <h3 class="pk-drive-title">Surat Keterangan Kelulusan (SKL)</h3>
+            <p id="sklDriveStudentMeta" class="pk-drive-meta">-</p>
+            <div class="pk-drive-cta-wrap">
+              <a id="btnOpenDriveSkl" href="#" target="_blank" rel="noopener noreferrer" class="pk-btn pk-btn-save-card">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="btnOpenDriveSklLabel">Download PDF SKL</span>
+              </a>
+              <a id="btnViewDriveSkl" href="#" target="_blank" rel="noopener noreferrer" class="pk-btn-drive-secondary">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                <span>Buka di Google Drive</span>
+              </a>
+            </div>
+            <div id="sklDrivePreviewWrap" class="pk-drive-preview-wrap hidden">
+              <iframe id="sklDrivePreviewFrame" class="pk-drive-iframe" title="Pratinjau Dokumen PDF SKL" loading="lazy" allow="autoplay"></iframe>
+              <p class="pk-drive-hint">Jika pratinjau PDF tidak tampil pada browser Anda, gunakan tombol <strong>Download PDF SKL</strong> atau <strong>Buka di Google Drive</strong> di atas.</p>
+            </div>
+          </div>
+
+          <div id="sklDriveMissingBox" class="pk-drive-missing-card hidden">
+            <h3 class="pk-drive-missing-title">Tautan File SKL (<span id="sklDriveMissingFile">NIS.pdf</span>) Belum Tersedia</h3>
+            <p class="pk-drive-missing-desc">
+              Link berkas SKL untuk NIS Anda belum tercantum pada daftar distribusi sekolah. Silakan hubungi panitia kelulusan atau wali kelas Anda.
+            </p>
+            <button type="button" id="btnBackFromSklDriveMissing" class="pk-btn-mini secondary">
+              Kembali ke Pengumuman
             </button>
           </div>
         </div>
 
-        <!-- LEMBAR 1: SURAT KETERANGAN KELULUSAN (SKL) -->
         <div id="sklSheetViewport" class="skl-sheet-viewport">
           <article id="sklPaper" class="skl-paper paper-a4" aria-label="Surat Keterangan Kelulusan">
             <header id="sklKopWrap" class="skl-kop">
@@ -938,9 +1879,81 @@
             </footer>
           </article>
         </div>
+      </section>
 
-        <!-- LEMBAR 2: TRANSKRIP NILAI -->
-        <div id="transkripSheetViewport" class="skl-sheet-viewport hidden">
+      <!-- ====================================================================
+           HALAMAN 3: TRANSKRIP NILAI — MUNCUL SAAT AKTIF & DIKLIK
+           ==================================================================== -->
+      <section id="pageTranskrip" class="pk-page-view pk-doc-viewer hidden" data-page="transkrip" aria-label="Halaman Transkrip Nilai">
+        <div class="pk-doc-toolbar no-print">
+          <div class="pk-doc-heading-group">
+            <button type="button" id="btnBackFromTranskrip" class="pk-btn-mini secondary" title="Kembali ke Pengumuman">
+              &larr; Pengumuman
+            </button>
+            <h2 class="pk-doc-page-title">Transkrip Nilai Kelulusan</h2>
+          </div>
+
+          <div id="transkripPrintActions" class="pk-doc-print-actions">
+            <button type="button" id="btnPrintTranskrip" class="pk-btn-mini">
+              Cetak / Simpan PDF
+            </button>
+            <button type="button" id="btnDownloadTranskripPdf" class="pk-btn-mini secondary">
+              Unduh PDF Langsung
+            </button>
+          </div>
+
+          <div id="transkripDriveToolbarActions" class="pk-doc-print-actions hidden">
+            <a id="btnToolbarDownloadDriveTranskrip" href="#" target="_blank" rel="noopener noreferrer" class="pk-btn-mini" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+              Download PDF Transkrip
+            </a>
+          </div>
+        </div>
+
+        <!-- Panel File Transkrip PDF Google Drive Per Siswa -->
+        <div id="transkripDriveViewer" class="pk-drive-panel no-print hidden">
+          <div id="transkripDriveReadyBox" class="pk-drive-card hidden">
+            <div class="pk-drive-badge-row">
+              <span class="pk-drive-badge">Dokumen PDF Resmi</span>
+              <span id="transkripDriveFileName" class="pk-drive-file-pill">NIS.pdf</span>
+            </div>
+            <h3 class="pk-drive-title">Transkrip Nilai Kelulusan</h3>
+            <p id="transkripDriveStudentMeta" class="pk-drive-meta">-</p>
+            <div class="pk-drive-cta-wrap">
+              <a id="btnOpenDriveTranskrip" href="#" target="_blank" rel="noopener noreferrer" class="pk-btn pk-btn-save-card">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="btnOpenDriveTranskripLabel">Download PDF Transkrip</span>
+              </a>
+              <a id="btnViewDriveTranskrip" href="#" target="_blank" rel="noopener noreferrer" class="pk-btn-drive-secondary">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                <span>Buka di Google Drive</span>
+              </a>
+            </div>
+            <div id="transkripDrivePreviewWrap" class="pk-drive-preview-wrap hidden">
+              <iframe id="transkripDrivePreviewFrame" class="pk-drive-iframe" title="Pratinjau Dokumen PDF Transkrip" loading="lazy" allow="autoplay"></iframe>
+              <p class="pk-drive-hint">Jika pratinjau PDF tidak tampil pada browser Anda, gunakan tombol <strong>Download PDF Transkrip</strong> atau <strong>Buka di Google Drive</strong> di atas.</p>
+            </div>
+          </div>
+
+          <div id="transkripDriveMissingBox" class="pk-drive-missing-card hidden">
+            <h3 class="pk-drive-missing-title">Tautan File Transkrip (<span id="transkripDriveMissingFile">NIS.pdf</span>) Belum Tersedia</h3>
+            <p class="pk-drive-missing-desc">
+              Link berkas Transkrip Nilai untuk NIS Anda belum tercantum pada daftar distribusi sekolah. Silakan hubungi panitia kelulusan atau wali kelas Anda.
+            </p>
+            <button type="button" id="btnBackFromTranskripDriveMissing" class="pk-btn-mini secondary">
+              Kembali ke Pengumuman
+            </button>
+          </div>
+        </div>
+
+        <div id="transkripSheetViewport" class="skl-sheet-viewport">
           <article id="transkripPaper" class="skl-paper paper-a4" aria-label="Transkrip Nilai">
             <header id="trKopWrap" class="skl-kop">
               <div id="trKopImageWrap" class="skl-kop-image-wrap hidden">
@@ -1022,9 +2035,91 @@
     </div>
   </main>
 
+  <!-- Toast Notifikasi Melayang di Atas Footer -->
+  <div id="actionStatusToast" class="pk-toast-floating no-print hidden" role="status" aria-live="polite"></div>
+
+  <!-- Footer Bawah Terkunci (Fixed): 3 Tombol Navigasi Halaman (Pengumuman, SKL, Transkrip) -->
+  <footer id="pkFixedFooter" class="pk-fixed-footer no-print hidden" aria-label="Menu Navigasi Halaman Siswa">
+    <div class="pk-fixed-footer-inner">
+      <button type="button" id="btnNavPengumuman" class="pk-footer-btn is-active" aria-current="page">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+        <span class="pk-footer-btn-text">Pengumuman</span>
+      </button>
+
+      <button type="button" id="btnDownloadSkl" class="pk-footer-btn is-skl is-disabled" disabled aria-disabled="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span class="pk-footer-btn-text">SKL</span>
+      </button>
+
+      <button type="button" id="btnDownloadTranskrip" class="pk-footer-btn is-transkrip is-disabled" disabled aria-disabled="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <line x1="9" y1="21" x2="9" y2="9"></line>
+        </svg>
+        <span class="pk-footer-btn-text">Transkrip</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Dialog Konfirmasi Keluar -->
+  <div id="logoutConfirmModal" class="pk-modal-backdrop no-print hidden" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+    <div class="pk-modal-card">
+      <div class="pk-modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </div>
+      <h2 id="logoutModalTitle" class="pk-modal-title">Konfirmasi Keluar</h2>
+      <p class="pk-modal-desc">
+        Apakah Anda yakin ingin keluar dari halaman pengumuman kelulusan ini? Anda perlu masuk kembali untuk melihat hasil kelulusan.
+      </p>
+      <div class="pk-modal-actions">
+        <button type="button" id="btnCancelLogout" class="pk-modal-btn-cancel">
+          Batal
+        </button>
+        <button type="button" id="btnConfirmLogout" class="pk-modal-btn-confirm">
+          Ya, Keluar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/config.js"></script>
   <script src="js/net-queue.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/pengumuman.js"></script>
+  <script>
+    (function () {
+      function ensureVisibleFallback() {
+        if (window.__PK_PENGUMUMAN_READY__) return;
+        var emptyEl = document.getElementById("emptyState");
+        var mainEl = document.getElementById("mainContent");
+        var topEl = document.getElementById("topbar");
+        var allHidden = (!mainEl || mainEl.classList.contains("hidden")) &&
+                        (!topEl || topEl.classList.contains("hidden"));
+        if (emptyEl && allHidden) {
+          emptyEl.classList.remove("hidden");
+        }
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () {
+          setTimeout(ensureVisibleFallback, 250);
+        });
+      } else {
+        setTimeout(ensureVisibleFallback, 250);
+      }
+    })();
+  </script>
 </body>
 </html>
