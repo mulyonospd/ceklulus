@@ -2936,6 +2936,560 @@
       }
     }
 
+
+    /* ==========================================================================
+       MOBILE VIEW (< 768px) KHUSUS MENU SETTING JADWAL (RINGKAS & PROPORSIONAL)
+       ========================================================================== */
+    @media (max-width: 767px) {
+      #tab-jadwal .card {
+        padding: 10px 10px !important;
+      }
+
+      #tab-jadwal .card-title {
+        margin-bottom: 2px !important;
+      }
+
+      #tab-jadwal .card-sub {
+        margin-bottom: 8px !important;
+        line-height: 1.35 !important;
+      }
+
+      /* Grid 12 kolom: Baris 1 (Tgl+Waktu Buka), Baris 2 (Tgl+Waktu Tutup), Baris 3 (Zona+Portal+Salin) */
+      #tab-jadwal .jadwal-fields-layout {
+        display: grid !important;
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+        column-gap: 6px !important;
+        row-gap: 7px !important;
+        align-items: end !important;
+      }
+
+      #tab-jadwal .jadwal-row-buka,
+      #tab-jadwal .jadwal-row-tutup {
+        display: contents !important;
+      }
+
+      #tab-jadwal .jadwal-fields-layout .form-group {
+        margin: 0 !important;
+        min-width: 0 !important;
+      }
+
+      #tab-jadwal .jadwal-fields-layout .form-label {
+        display: block !important;
+        margin: 0 0 3px 0 !important;
+        font-size: 0.70rem !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+
+      #tab-jadwal .jadwal-fields-layout .input,
+      #tab-jadwal .jadwal-fields-layout .select {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 4px 7px !important;
+        font-size: 0.75rem !important;
+        line-height: 1.2 !important;
+        border-radius: 8px !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Baris 1: Tanggal Buka & Waktu Buka */
+      #tab-jadwal .jadwal-field-tgl-buka {
+        grid-column: 1 / 8 !important;
+        grid-row: 1 !important;
+      }
+
+      #tab-jadwal .jadwal-field-jam-buka {
+        grid-column: 8 / 13 !important;
+        grid-row: 1 !important;
+      }
+
+      /* Baris 2: Tanggal Tutup & Waktu Tutup */
+      #tab-jadwal .jadwal-field-tgl-tutup {
+        grid-column: 1 / 8 !important;
+        grid-row: 2 !important;
+      }
+
+      #tab-jadwal .jadwal-field-jam-tutup {
+        grid-column: 8 / 13 !important;
+        grid-row: 2 !important;
+      }
+
+      /* Baris 3: Zona Waktu + Tautan Portal + Tombol Salin */
+      #tab-jadwal .jadwal-field-zona {
+        grid-column: 1 / 4 !important;
+        grid-row: 3 !important;
+      }
+
+      #tab-jadwal #cfg-zona {
+        padding: 4px 16px 4px 6px !important;
+        font-size: 0.74rem !important;
+        font-weight: 700 !important;
+      }
+
+      #tab-jadwal .jadwal-portal-box {
+        grid-column: 4 / 13 !important;
+        grid-row: 3 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        min-width: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-end !important;
+      }
+
+      #tab-jadwal .jadwal-portal-title {
+        display: block !important;
+        margin: 0 0 3px 0 !important;
+        font-size: 0.70rem !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+        color: var(--text, #0f172a) !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+
+      html[data-theme="dark"] #tab-jadwal .jadwal-portal-title {
+        color: var(--text, #f1f5f9) !important;
+      }
+
+      #tab-jadwal .jadwal-portal-controls {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 5px !important;
+        margin-top: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      #tab-jadwal #portal-direct-url {
+        flex: 1 1 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 4px 7px !important;
+        font-size: 0.72rem !important;
+      }
+
+      #tab-jadwal #btn-copy-portal-url {
+        flex: 0 0 auto !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 9px !important;
+        font-size: 0.73rem !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+        border-radius: 8px !important;
+      }
+
+      /* 3 Komponen Footer Dashboard Siswa: 1 Baris Proporsional, Deskripsi Disembunyikan */
+      #tab-jadwal .jadwal-komponen-box {
+        margin-top: 10px !important;
+        padding-top: 10px !important;
+      }
+
+      #tab-jadwal .jadwal-komponen-head {
+        margin-bottom: 7px !important;
+      }
+
+      #tab-jadwal .jadwal-komponen-title {
+        margin: 0 !important;
+        font-size: 0.80rem !important;
+        line-height: 1.25 !important;
+      }
+
+      #tab-jadwal .jadwal-komponen-sub {
+        display: none !important;
+      }
+
+      #tab-jadwal .jadwal-komponen-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        align-items: stretch !important;
+      }
+
+      #tab-jadwal .jadwal-komp-panel {
+        padding: 7px 5px !important;
+        gap: 5px !important;
+        border-radius: 10px !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        text-align: center !important;
+        min-width: 0 !important;
+      }
+
+      #tab-jadwal .jadwal-komp-top {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        width: 100% !important;
+      }
+
+      #tab-jadwal .jadwal-komp-info {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      #tab-jadwal .jadwal-komp-name {
+        margin: 0 !important;
+        font-size: 0.69rem !important;
+        font-weight: 800 !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+
+      #tab-jadwal .jadwal-komp-desc {
+        display: none !important;
+      }
+
+      #tab-jadwal .pk-komp-switch {
+        width: 38px !important;
+        height: 21px !important;
+      }
+
+      #tab-jadwal .pk-komp-slider::before {
+        width: 15px !important;
+        height: 15px !important;
+        left: 3px !important;
+        top: 3px !important;
+      }
+
+      #tab-jadwal .pk-komp-switch input:checked + .pk-komp-slider::before {
+        transform: translateX(17px) !important;
+      }
+
+      #tab-jadwal .jadwal-komp-foot {
+        width: 100% !important;
+        padding-top: 4px !important;
+        justify-content: center !important;
+        gap: 0 !important;
+        font-size: 0.61rem !important;
+        line-height: 1.15 !important;
+      }
+
+      #tab-jadwal .jadwal-komp-state {
+        display: block !important;
+        width: 100% !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+
+      #tab-jadwal .jadwal-komp-lock-pill {
+        display: none !important;
+      }
+    }
+
+
+    /* Tombol Download Template di sebelah Upload Link SKL & Transkrip */
+    .jadwal-drive-template-btn {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .jadwal-drive-card-actions .jadwal-drive-template-btn {
+        flex: 0 0 auto;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      .jadwal-drive-card-actions .jadwal-drive-upload-btn {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+
+    /* ==========================================================================
+       MENU GABUNGAN REDAKSI DOKUMEN (3 PANEL PROPORSIONAL PENUH + 3 BAGIAN UTUH)
+       ========================================================================== */
+    .redaksi-top-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .redaksi-top-nav-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid var(--panel-border-strong);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.045);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    .redaksi-top-nav-card:hover {
+      border-color: #1d7874;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(21, 76, 121, 0.12);
+    }
+
+    .redaksi-top-nav-card.active {
+      background: linear-gradient(135deg, #154c79 0%, #1d7874 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(21, 76, 121, 0.28);
+    }
+
+    html[data-theme="dark"] .redaksi-top-nav-card.active {
+      background: linear-gradient(135deg, #1d7874 0%, #2563eb 100%);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    }
+
+    .redaksi-top-nav-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(29, 120, 116, 0.12);
+      color: #154c79;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    html[data-theme="dark"] .redaksi-top-nav-icon {
+      background: rgba(94, 234, 212, 0.14);
+      color: #5eead4;
+    }
+
+    .redaksi-top-nav-card.active .redaksi-top-nav-icon {
+      background: rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+    }
+
+    .redaksi-top-nav-text {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .redaksi-top-nav-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .redaksi-top-nav-desc {
+      margin-top: 2px;
+      font-size: 0.74rem;
+      line-height: 1.3;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .redaksi-top-nav-card.active .redaksi-top-nav-desc {
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .unified-doc-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .unified-doc-section {
+      padding: 16px;
+      border-radius: 14px;
+      border: 1.25px solid var(--subpanel-border);
+      background: var(--surface);
+    }
+
+    .unified-doc-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1.25px solid var(--subpanel-border);
+    }
+
+    .unified-doc-section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .unified-step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #154c79 0%, #1d7874 100%);
+      flex-shrink: 0;
+    }
+
+    .unified-doc-section-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .unified-doc-section-sub {
+      margin: 2px 0 0;
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .unified-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(15, 118, 110, 0.12);
+      color: #0f766e;
+      white-space: nowrap;
+    }
+
+    html[data-theme="dark"] .unified-live-pill {
+      background: rgba(94, 234, 212, 0.14);
+      color: #5eead4;
+    }
+
+    .unified-varchips-wrap {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1.25px solid var(--subpanel-border);
+    }
+
+    .unified-varchips-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .unified-varchips-wrap .var-chips {
+      margin-bottom: 0;
+    }
+
+    .unified-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1.25px solid var(--subpanel-border);
+    }
+
+    @media (max-width: 767px) {
+      .redaksi-top-nav-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .redaksi-top-nav-card {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 9px 6px;
+        gap: 6px;
+        border-radius: 11px;
+      }
+
+      .redaksi-top-nav-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+
+      .redaksi-top-nav-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .redaksi-top-nav-text {
+        width: 100%;
+      }
+
+      .redaksi-top-nav-title {
+        font-size: 0.72rem;
+        white-space: normal;
+        line-height: 1.2;
+      }
+
+      .redaksi-top-nav-desc {
+        display: none;
+      }
+
+      .unified-doc-section {
+        padding: 11px 10px;
+        border-radius: 11px;
+      }
+
+      .unified-doc-section-title {
+        font-size: 0.86rem;
+      }
+
+      .unified-doc-section-sub {
+        font-size: 0.72rem;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -3031,10 +3585,10 @@
             <span class="sidebar-nav-dot"></span>
           </button>
 
-          <button type="button" class="sidebar-nav-item" data-nav-tab="tab-redaksi" title="Redaksi &amp; Logo">
+          <button type="button" class="sidebar-nav-item" data-nav-tab="tab-redaksi" title="Redaksi Dokumen">
             <span class="sidebar-nav-left">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              <span class="sidebar-nav-label">Redaksi &amp; Logo</span>
+              <span class="sidebar-nav-label">Redaksi Dokumen</span>
             </span>
             <span class="sidebar-nav-dot"></span>
           </button>
@@ -3047,10 +3601,10 @@
             <span class="sidebar-nav-dot"></span>
           </button>
 
-          <button type="button" class="sidebar-nav-item" data-nav-tab="tab-dokumen" title="Dokumen">
+          <button type="button" class="sidebar-nav-item" data-nav-tab="tab-dokumen" title="Gambar &amp; Logo">
             <span class="sidebar-nav-left">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              <span class="sidebar-nav-label">Dokumen</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span class="sidebar-nav-label">Gambar &amp; Logo</span>
             </span>
             <span class="sidebar-nav-dot"></span>
           </button>
@@ -3287,41 +3841,43 @@
           <h2 class="card-title">Setting Jadwal Buka &amp; Tutup Pengumuman</h2>
           <p class="card-sub">Atur tanggal, jam, dan zona waktu pengumuman. Sebelum waktu buka tercapai, siswa otomatis melihat layar countdown.</p>
 
-          <div class="grid-3">
-            <div class="form-group">
-              <label class="form-label" for="cfg-tgl-buka">Setting Tanggal Buka</label>
-              <input id="cfg-tgl-buka" class="input" type="date">
+          <div class="jadwal-fields-layout">
+            <div class="grid-3 jadwal-row-buka">
+              <div class="form-group jadwal-field-tgl-buka">
+                <label class="form-label" for="cfg-tgl-buka"><span class="lbl-desktop">Setting Tanggal Buka</span><span class="lbl-mobile">Tanggal Buka</span></label>
+                <input id="cfg-tgl-buka" class="input" type="date">
+              </div>
+              <div class="form-group jadwal-field-jam-buka">
+                <label class="form-label" for="cfg-jam-buka"><span class="lbl-desktop">Setting Waktu Buka</span><span class="lbl-mobile">Waktu Buka</span></label>
+                <input id="cfg-jam-buka" class="input" type="time">
+              </div>
+              <div class="form-group jadwal-field-zona">
+                <label class="form-label" for="cfg-zona"><span class="lbl-desktop">Setting Zona Waktu</span><span class="lbl-mobile">Zona</span></label>
+                <select id="cfg-zona" class="select">
+                  <option value="WIB">WIB (UTC+7 — Waktu Indonesia Barat)</option>
+                  <option value="WITA">WITA (UTC+8 — Waktu Indonesia Tengah)</option>
+                  <option value="WIT">WIT (UTC+9 — Waktu Indonesia Timur)</option>
+                </select>
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="cfg-jam-buka">Setting Waktu Buka</label>
-              <input id="cfg-jam-buka" class="input" type="time">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="cfg-zona">Setting Zona Waktu</label>
-              <select id="cfg-zona" class="select">
-                <option value="WIB">WIB (UTC+7 — Waktu Indonesia Barat)</option>
-                <option value="WITA">WITA (UTC+8 — Waktu Indonesia Tengah)</option>
-                <option value="WIT">WIT (UTC+9 — Waktu Indonesia Timur)</option>
-              </select>
-            </div>
-          </div>
 
-          <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="cfg-tgl-tutup">Setting Tanggal Tutup</label>
-              <input id="cfg-tgl-tutup" class="input" type="date">
+            <div class="grid-2 jadwal-row-tutup">
+              <div class="form-group jadwal-field-tgl-tutup">
+                <label class="form-label" for="cfg-tgl-tutup"><span class="lbl-desktop">Setting Tanggal Tutup</span><span class="lbl-mobile">Tanggal Tutup</span></label>
+                <input id="cfg-tgl-tutup" class="input" type="date">
+              </div>
+              <div class="form-group jadwal-field-jam-tutup">
+                <label class="form-label" for="cfg-jam-tutup"><span class="lbl-desktop">Setting Waktu Tutup</span><span class="lbl-mobile">Waktu Tutup</span></label>
+                <input id="cfg-jam-tutup" class="input" type="time">
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="cfg-jam-tutup">Setting Waktu Tutup</label>
-              <input id="cfg-jam-tutup" class="input" type="time">
-            </div>
-          </div>
 
-          <div class="alert alert-info" style="margin-top:6px;">
-            <strong>Tautan Langsung Portal Siswa:</strong>
-            <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
-              <input id="portal-direct-url" class="input" type="text" readonly style="flex:1 1 260px;min-height:38px;font-family:monospace;font-size:0.82rem;">
-              <button type="button" id="btn-copy-portal-url" class="btn btn-outline btn-sm">Salin Link Portal</button>
+            <div class="alert alert-info jadwal-portal-box" style="margin-top:6px;">
+              <strong class="jadwal-portal-title"><span class="lbl-desktop">Tautan Langsung Portal Siswa:</span><span class="lbl-mobile">Tautan Portal</span></strong>
+              <div class="jadwal-portal-controls" style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+                <input id="portal-direct-url" class="input" type="text" readonly style="flex:1 1 260px;min-height:38px;font-family:monospace;font-size:0.82rem;">
+                <button type="button" id="btn-copy-portal-url" class="btn btn-outline btn-sm"><span class="lbl-desktop">Salin Link Portal</span><span class="lbl-mobile">Salin</span></button>
+              </div>
             </div>
           </div>
 
@@ -3337,7 +3893,7 @@
               <div id="panel-komp-pengumuman" class="jadwal-komp-panel is-on">
                 <div class="jadwal-komp-top">
                   <div class="jadwal-komp-info">
-                    <h4 class="jadwal-komp-name">1. Pengumuman Kelulusan</h4>
+                    <h4 class="jadwal-komp-name"><span class="lbl-desktop">1. Pengumuman Kelulusan</span><span class="lbl-mobile">Pengumuman</span></h4>
                     <p class="jadwal-komp-desc">Kartu utama status kelulusan siswa. Komponen ini wajib aktif dan tidak dapat dimatikan.</p>
                   </div>
                   <label class="pk-komp-switch is-locked" title="Wajib Aktif (Tidak dapat dinonaktifkan)">
@@ -3355,7 +3911,7 @@
               <div id="panel-komp-skl" class="jadwal-komp-panel is-on">
                 <div class="jadwal-komp-top">
                   <div class="jadwal-komp-info">
-                    <h4 class="jadwal-komp-name">2. Download SKL</h4>
+                    <h4 class="jadwal-komp-name"><span class="lbl-desktop">2. Download SKL</span><span class="lbl-mobile">Download SKL</span></h4>
                     <p class="jadwal-komp-desc">Tombol unduh/cetak Surat Keterangan Kelulusan (SKL) pada footer halaman siswa.</p>
                   </div>
                   <label class="pk-komp-switch" for="cfg-komp-skl" title="Aktifkan atau nonaktifkan Download SKL">
@@ -3372,7 +3928,7 @@
               <div id="panel-komp-transkrip" class="jadwal-komp-panel is-on">
                 <div class="jadwal-komp-top">
                   <div class="jadwal-komp-info">
-                    <h4 class="jadwal-komp-name">3. Download Transkrip</h4>
+                    <h4 class="jadwal-komp-name"><span class="lbl-desktop">3. Download Transkrip</span><span class="lbl-mobile">Transkrip</span></h4>
                     <p class="jadwal-komp-desc">Tombol unduh/cetak Transkrip Nilai kelulusan pada footer halaman siswa.</p>
                   </div>
                   <label class="pk-komp-switch" for="cfg-komp-transkrip" title="Aktifkan atau nonaktifkan Download Transkrip">
@@ -3429,6 +3985,14 @@
                     </svg>
                     <span>Upload Excel SKL (.xlsx)</span>
                   </label>
+                  <button type="button" id="btn-download-template-drive-skl" class="btn btn-outline btn-sm jadwal-drive-template-btn" title="Download Template Excel Link Google Drive SKL (.xlsx)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Template</span>
+                  </button>
                   <input id="input-upload-drive-skl" type="file" accept=".xlsx,.xls" class="hidden">
                   <button type="button" id="btn-reset-drive-skl" class="btn btn-outline btn-sm jadwal-drive-reset-btn hidden">Reset SKL</button>
                 </div>
@@ -3463,6 +4027,14 @@
                     </svg>
                     <span>Upload Excel Transkrip (.xlsx)</span>
                   </label>
+                  <button type="button" id="btn-download-template-drive-transkrip" class="btn btn-outline btn-sm jadwal-drive-template-btn" title="Download Template Excel Link Google Drive Transkrip (.xlsx)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Template</span>
+                  </button>
                   <input id="input-upload-drive-transkrip" type="file" accept=".xlsx,.xls" class="hidden">
                   <button type="button" id="btn-reset-drive-transkrip" class="btn btn-outline btn-sm jadwal-drive-reset-btn hidden">Reset Transkrip</button>
                 </div>
@@ -3480,20 +4052,47 @@
       </section>
 
       <!-- ==================================================================
-           3. MENU REDAKSI & LOGO
+           3. MENU REDAKSI DOKUMEN (GABUNGAN REDAKSI, PENGATURAN KERTAS & PREVIEW)
            ================================================================== -->
       <section id="tab-redaksi" class="admin-tab-panel hidden">
+        <!-- 3 Panel Menu Utama Lebar Penuh Proporsional di Atas -->
+        <div class="redaksi-top-nav-grid" role="tablist" aria-label="Menu Utama Redaksi Dokumen">
+          <button type="button" class="redaksi-top-nav-card active" data-redaksi-sub="sub-redaksi-pengumuman" role="tab" aria-selected="true">
+            <span class="redaksi-top-nav-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/><line x1="7" y1="17" x2="11" y2="17"/></svg>
+            </span>
+            <span class="redaksi-top-nav-text">
+              <div class="redaksi-top-nav-title">Kartu Pengumuman</div>
+              <div class="redaksi-top-nav-desc">Redaksi, tata letak &amp; preview kartu</div>
+            </span>
+          </button>
+
+          <button type="button" class="redaksi-top-nav-card" data-redaksi-sub="sub-redaksi-skl" role="tab" aria-selected="false">
+            <span class="redaksi-top-nav-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <span class="redaksi-top-nav-text">
+              <div class="redaksi-top-nav-title">Setting SKL</div>
+              <div class="redaksi-top-nav-desc">Redaksi, kertas, link &amp; preview SKL</div>
+            </span>
+          </button>
+
+          <button type="button" class="redaksi-top-nav-card" data-redaksi-sub="sub-redaksi-transkrip" role="tab" aria-selected="false">
+            <span class="redaksi-top-nav-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span class="redaksi-top-nav-text">
+              <div class="redaksi-top-nav-title">Setting Transkrip</div>
+              <div class="redaksi-top-nav-desc">Redaksi, kertas &amp; preview transkrip</div>
+            </span>
+          </button>
+        </div>
+
         <div class="card">
-          <h2 class="card-title">Editor Redaksi Pengumuman, SKL, Transkrip &amp; Aset Sekolah</h2>
-          <p class="card-sub">Pilih sub-bagian di bawah untuk mengatur redaksi Kartu Pengumuman siswa, Surat Keterangan Kelulusan (SKL), Transkrip Nilai, dan aset gambar sekolah.</p>
-
-          <div class="subtab-pills-bar" role="tablist" aria-label="Sub Menu Redaksi dan Logo">
-            <button type="button" class="subtab-pill-btn active" data-redaksi-sub="sub-redaksi-pengumuman">1. Kartu Pengumuman</button>
-            <button type="button" class="subtab-pill-btn" data-redaksi-sub="sub-redaksi-skl">2. Redaksi SKL</button>
-            <button type="button" class="subtab-pill-btn" data-redaksi-sub="sub-redaksi-transkrip">3. Transkrip Nilai</button>
-            <button type="button" class="subtab-pill-btn" data-redaksi-sub="sub-redaksi-aset">4. Upload Logo &amp; TTD</button>
-          </div>
-
+          <div class="unified-varchips-wrap">
+            <div class="unified-varchips-label">
+              <span>Variabel Dinamis Siswa &amp; Sekolah (klik untuk menyisipkan ke kolom teks aktif)</span>
+            </div>
           <div id="redaksi-varchips-bar" class="var-chips">
             <button type="button" class="var-chip" data-insert-var="{{nama_siswa}}">{{nama_siswa}}</button>
             <button type="button" class="var-chip" data-insert-var="{{nis}}">{{nis}}</button>
@@ -3511,9 +4110,24 @@
             <button type="button" class="var-chip" data-insert-var="{{tahun_ajaran}}">{{tahun_ajaran}}</button>
             <button type="button" class="var-chip" data-insert-var="{{nama_ks}}">{{nama_ks}}</button>
           </div>
+          </div>
 
-          <!-- SUB 3.1: REDAKSI KARTU PENGUMUMAN SINGKAT -->
+          <!-- ================================================================
+               PANEL 1: KARTU PENGUMUMAN (REDAKSI + TATA LETAK + PREVIEW)
+               ================================================================ -->
           <div id="sub-redaksi-pengumuman" class="redaksi-sub-panel">
+            <div class="unified-doc-flow">
+              <!-- Bagian 1: Redaksi Kartu Pengumuman -->
+              <div class="unified-doc-section">
+                <div class="unified-doc-section-head">
+                  <div class="unified-doc-section-title-wrap">
+                    <span class="unified-step-badge">1</span>
+                    <div>
+                      <h2 class="unified-doc-section-title">Redaksi Kartu Pengumuman</h2>
+                      <p class="unified-doc-section-sub">Atur judul, paragraf pembuka, identitas siswa, pesan kelulusan, pengesahan, dan tombol aksi kartu.</p>
+                    </div>
+                  </div>
+                </div>
             <div class="grid-2">
               <div class="form-group">
                 <label class="form-label" for="red-ann-judul">Judul Kartu Pengumuman</label>
@@ -3618,10 +4232,83 @@
                 </div>
               </div>
             </div>
+          
+              </div>
+
+              <!-- Bagian 2: Pengaturan Kertas & Tata Letak Kartu Pengumuman -->
+              <div id="sub-dok-pengumuman" class="unified-doc-section">
+                <div class="unified-doc-section-head">
+                  <div class="unified-doc-section-title-wrap">
+                    <span class="unified-step-badge">2</span>
+                    <div>
+                      <h2 class="unified-doc-section-title">Pengaturan Kertas &amp; Tata Letak Kartu Pengumuman</h2>
+                      <p class="unified-doc-section-sub">Sesuaikan orientasi kartu, tema warna gradasi, dan format unduhan kartu pengumuman siswa.</p>
+                    </div>
+                  </div>
+                </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="doc-ann-orientasi">Orientasi Kartu Pengumuman</label>
+                <select id="doc-ann-orientasi" class="select">
+                  <option value="portrait">Portrait (Vertikal — Cocok di HP)</option>
+                  <option value="landscape">Landscape (Melebar — 2 Kolom)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-ann-tema">Tema Warna Gradasi Kartu</label>
+                <select id="doc-ann-tema" class="select">
+                  <option value="blue-teal">Biru Navy – Teal (Default)</option>
+                  <option value="emerald-gold">Hijau Emerald – Teal</option>
+                  <option value="navy-royal">Biru Royal – Navy</option>
+                  <option value="maroon-classic">Merah Marun Klasik</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-ann-format">Format Tombol Simpan Pengumuman</label>
+                <select id="doc-ann-format" class="select">
+                  <option value="jpg">Gambar Kartu HD (.JPG)</option>
+                  <option value="pdf">Dokumen PDF (.PDF)</option>
+                </select>
+              </div>
+            </div>
+          
+              </div>
+
+              <!-- Bagian 3: Live Preview Kartu Pengumuman -->
+              <div id="preview-pane-pengumuman" class="unified-doc-section">
+                <div class="unified-doc-section-head">
+                  <div class="unified-doc-section-title-wrap">
+                    <span class="unified-step-badge">3</span>
+                    <div>
+                      <h2 class="unified-doc-section-title">Live Preview Kartu Pengumuman</h2>
+                      <p class="unified-doc-section-sub">Pratinjau langsung tampilan kartu pengumuman yang dilihat siswa saat login.</p>
+                    </div>
+                  </div>
+                  <span class="unified-live-pill">Live Preview Realtime</span>
+                </div>
+                <div class="ann-preview-stage">
+                  <div id="doc-live-preview-ann" class="ann-live-card" data-ann-theme="blue-teal"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- SUB 3.2: REDAKSI SURAT KETERANGAN KELULUSAN (SKL) -->
+          <!-- ================================================================
+               PANEL 2: SETTING SKL (REDAKSI + PENGATURAN KERTAS + PREVIEW)
+               ================================================================ -->
           <div id="sub-redaksi-skl" class="redaksi-sub-panel hidden">
+            <div class="unified-doc-flow">
+              <!-- Bagian 1: Redaksi SKL -->
+              <div class="unified-doc-section">
+                <div class="unified-doc-section-head">
+                  <div class="unified-doc-section-title-wrap">
+                    <span class="unified-step-badge">1</span>
+                    <div>
+                      <h2 class="unified-doc-section-title">Redaksi Surat Keterangan Kelulusan (SKL)</h2>
+                      <p class="unified-doc-section-sub">Atur mode kop surat, judul, nomor surat, paragraf isi, biodata siswa, dan data penandatangan SKL.</p>
+                    </div>
+                  </div>
+                </div>
             <div class="grid-2">
               <div class="form-group">
                 <label class="form-label" for="red-pakai-kop">Mode Kop Surat</label>
@@ -3730,10 +4417,142 @@
                 <input id="red-tgl" class="input" type="text" placeholder="2 Juni 2026">
               </div>
             </div>
+          
+              </div>
+
+              <!-- Bagian 2: Pengaturan Kertas, Tata Letak & Link Unduhan SKL -->
+              <div id="sub-dok-skl" class="unified-doc-section">
+                <div class="unified-doc-section-head">
+                  <div class="unified-doc-section-title-wrap">
+                    <span class="unified-step-badge">2</span>
+                    <div>
+                      <h2 class="unified-doc-section-title">Pengaturan Kertas, Tata Letak &amp; Link Unduhan SKL</h2>
+                      <p class="unified-doc-section-sub">Atur ukuran kertas (A4/F4/Letter), ukuran font, margin cetak, posisi logo/TTD, serta daftar link unduhan.</p>
+                    </div>
+                  </div>
+                </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="prt-kertas">Setting Ukuran Kertas SKL</label>
+                <select id="prt-kertas" class="select">
+                  <option value="A4">A4 (210 × 297 mm)</option>
+                  <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                  <option value="Letter">Letter (216 × 279 mm)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-font">Ukuran Font Surat SKL (pt)</label>
+                <input id="prt-font" class="input" type="number" min="9" max="15" step="0.5" value="11.5">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cfg-mode-dl">Format Unduhan Siswa</label>
+                <select id="cfg-mode-dl" class="select">
+                  <option value="print_client">Cetak / Download PDF Browser</option>
+                  <option value="link_eksternal">Link Eksternal Saja</option>
+                  <option value="keduanya">Keduanya (PDF Browser + Link Eksternal)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <div class="form-group">
+                <label class="form-label" for="prt-margin-top">Margin Atas (mm)</label>
+                <input id="prt-margin-top" class="input" type="number" min="5" max="40" value="15">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-margin-bottom">Margin Bawah (mm)</label>
+                <input id="prt-margin-bottom" class="input" type="number" min="5" max="40" value="15">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-margin-left">Margin Kiri (mm)</label>
+                <input id="prt-margin-left" class="input" type="number" min="5" max="40" value="18">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-margin-right">Margin Kanan (mm)</label>
+                <input id="prt-margin-right" class="input" type="number" min="5" max="40" value="18">
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="prt-posisi-logo">Penempatan Logo Kop</label>
+                <select id="prt-posisi-logo" class="select">
+                  <option value="kiri_kanan">Logo Daerah Kiri &amp; Logo Sekolah Kanan</option>
+                  <option value="kiri_saja">Logo Sekolah di Kiri Saja</option>
+                  <option value="kanan_saja">Logo Sekolah di Kanan Saja</option>
+                  <option value="sembunyikan">Tanpa Logo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prt-posisi-ttd">Penempatan Blok TTD KS</label>
+                <select id="prt-posisi-ttd" class="select">
+                  <option value="kanan">Rata Kanan (Standar Dinas)</option>
+                  <option value="tengah">Rata Tengah</option>
+                  <option value="kiri">Rata Kiri</option>
+                </select>
+              </div>
+              <div class="form-group" style="display:flex;flex-direction:column;justify-content:center;gap:8px;padding-top:14px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
+                  <input id="prt-tampil-kop" type="checkbox" checked> Tampilkan Kop &amp; Garis Pembatas
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
+                  <input id="prt-stempel" type="checkbox" checked> Tampilkan Stempel Menumpuk TTD KS
+                </label>
+              </div>
+            </div>
+
+            <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
+
+            <div class="form-group">
+              <label class="form-label" for="cfg-link-umum">Link Unduhan Utama (Opsional)</label>
+              <input id="cfg-link-umum" class="input" type="url" placeholder="https://drive.google.com/drive/folders/...">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                <label class="form-label" style="margin:0;">Setting Link Tambahan (Link 1, Link 2, Link 3, dst.)</label>
+                <button type="button" id="btn-add-ext-link" class="btn btn-outline btn-xs">+ Tambah Link</button>
+              </div>
+              <div id="ext-links-container"></div>
+            </div>
+          
+              </div>
+
+              <!-- Bagian 3: Live Preview Surat SKL -->
+              <div id="preview-pane-skl" class="unified-doc-section">
+                <div class="unified-doc-section-head">
+                  <div class="unified-doc-section-title-wrap">
+                    <span class="unified-step-badge">3</span>
+                    <div>
+                      <h2 class="unified-doc-section-title">Live Preview Surat Keterangan Kelulusan (SKL)</h2>
+                      <p class="unified-doc-section-sub">Pratinjau langsung tata letak dan hasil cetak Surat Keterangan Kelulusan (SKL).</p>
+                    </div>
+                  </div>
+                  <span class="unified-live-pill">Live Preview Realtime</span>
+                </div>
+                <div class="doc-preview-frame">
+                  <div id="doc-live-preview-sheet" class="skl-sheet"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- SUB 3.3: REDAKSI TRANSKRIP NILAI -->
+          <!-- ================================================================
+               PANEL 3: SETTING TRANSKRIP (REDAKSI + SETTING KERTAS + PREVIEW)
+               ================================================================ -->
           <div id="sub-redaksi-transkrip" class="redaksi-sub-panel hidden">
+            <div class="unified-doc-flow">
+              <!-- Bagian 1: Redaksi Transkrip Nilai -->
+              <div class="unified-doc-section">
+                <div class="unified-doc-section-head">
+                  <div class="unified-doc-section-title-wrap">
+                    <span class="unified-step-badge">1</span>
+                    <div>
+                      <h2 class="unified-doc-section-title">Redaksi Transkrip Nilai</h2>
+                      <p class="unified-doc-section-sub">Atur judul, nomor surat, paragraf pembuka, biodata siswa, catatan KKM, penutup, dan penandatangan transkrip.</p>
+                    </div>
+                  </div>
+                </div>
             <div class="grid-2">
               <div class="form-group">
                 <label class="form-label" for="red-tr-judul">Judul Dokumen Transkrip Nilai</label>
@@ -3799,62 +4618,121 @@
                 <input id="red-tr-tgl" class="input" type="text" placeholder="2 Juni 2026">
               </div>
             </div>
-          </div>
-
-          <!-- SUB 3.4: UPLOAD GAMBAR & ASET SEKOLAH -->
-          <div id="sub-redaksi-aset" class="redaksi-sub-panel hidden">
-            <p class="card-sub" style="margin-top:0;">Gambar dikompresi otomatis di browser sebelum disimpan. Transparansi dijaga untuk logo, stempel, dan tanda tangan.</p>
-
-            <div class="grid-3">
-              <div class="asset-card">
-                <strong>1. Kop Sekolah</strong>
-                <small style="color:var(--muted);">Max lebar 1200px • Target &lt; 100 KB</small>
-                <div class="asset-preview-box"><img id="preview-kop" class="hidden" alt="Preview Kop Sekolah"></div>
-                <input type="file" accept="image/*" data-asset-input="kop" class="input" style="padding:7px;">
-                <small id="info-kop" style="color:var(--adm-teal);font-weight:700;">Belum ada gambar kop.</small>
-                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="kop">Hapus Kop</button>
+          
               </div>
 
-              <div class="asset-card">
-                <strong>2. Logo Sekolah</strong>
-                <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
-                <div class="asset-preview-box"><img id="preview-logo_sekolah" class="hidden" alt="Preview Logo Sekolah"></div>
-                <input type="file" accept="image/*" data-asset-input="logo_sekolah" class="input" style="padding:7px;">
-                <small id="info-logo_sekolah" style="color:var(--adm-teal);font-weight:700;">Default memakai ikon topi wisuda.</small>
-                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_sekolah">Reset Logo</button>
+              <!-- Bagian 2: Pengaturan Kertas & Tata Letak Transkrip Nilai -->
+              <div id="sub-dok-transkrip" class="unified-doc-section">
+                <div class="unified-doc-section-head">
+                  <div class="unified-doc-section-title-wrap">
+                    <span class="unified-step-badge">2</span>
+                    <div>
+                      <h2 class="unified-doc-section-title">Pengaturan Kertas &amp; Tata Letak Transkrip Nilai</h2>
+                      <p class="unified-doc-section-sub">Atur ukuran kertas, ukuran font surat &amp; tabel, angka desimal nilai, margin, logo, serta elemen tabel transkrip.</p>
+                    </div>
+                  </div>
+                </div>
+            <div class="grid-4">
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-kertas">Ukuran Kertas Transkrip</label>
+                <select id="doc-tr-kertas" class="select">
+                  <option value="A4">A4 (210 × 297 mm)</option>
+                  <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                  <option value="Letter">Letter (216 × 279 mm)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-font">Ukuran Font Surat (pt)</label>
+                <input id="doc-tr-font" class="input" type="number" min="8.5" max="14" step="0.5" value="11">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-font-tabel">Ukuran Font Tabel Nilai (pt)</label>
+                <input id="doc-tr-font-tabel" class="input" type="number" min="8" max="12" step="0.5" value="9.5">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-desimal">Jumlah Angka Desimal Nilai</label>
+                <select id="doc-tr-desimal" class="select">
+                  <option value="0">0 Desimal (Bulat, mis. 89)</option>
+                  <option value="1">1 Desimal (mis. 89,5)</option>
+                  <option value="2" selected>2 Desimal (mis. 89,50)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-margin-top">Margin Atas (mm)</label>
+                <input id="doc-tr-margin-top" class="input" type="number" min="5" max="40" value="14">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-margin-bottom">Margin Bawah (mm)</label>
+                <input id="doc-tr-margin-bottom" class="input" type="number" min="5" max="40" value="14">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-margin-left">Margin Kiri (mm)</label>
+                <input id="doc-tr-margin-left" class="input" type="number" min="5" max="40" value="16">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-margin-right">Margin Kanan (mm)</label>
+                <input id="doc-tr-margin-right" class="input" type="number" min="5" max="40" value="16">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-posisi-logo">Penempatan Logo Kop Transkrip</label>
+                <select id="doc-tr-posisi-logo" class="select">
+                  <option value="kiri_kanan">Logo Daerah Kiri &amp; Logo Sekolah Kanan</option>
+                  <option value="kiri_saja">Logo Sekolah di Kiri Saja</option>
+                  <option value="kanan_saja">Logo Sekolah di Kanan Saja</option>
+                  <option value="sembunyikan">Tanpa Logo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="doc-tr-posisi-ttd">Penempatan Blok TTD KS</label>
+                <select id="doc-tr-posisi-ttd" class="select">
+                  <option value="kanan">Rata Kanan (Standar Dinas)</option>
+                  <option value="tengah">Rata Tengah</option>
+                  <option value="kiri">Rata Kiri</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="section-soft-box" style="margin-bottom:0;">
+              <label class="form-label" style="margin-bottom:8px;">Elemen Tabel &amp; Pengesahan Transkrip Nilai</label>
+              <div class="chk-flex-grid">
+                <label><input id="doc-tr-tampil-kop" type="checkbox" checked> Tampilkan Kop Surat</label>
+                <label><input id="doc-tr-stempel" type="checkbox" checked> Tampilkan Stempel Sekolah</label>
+                <label><input id="doc-tr-tampil-jumlah" type="checkbox" checked> Baris Jumlah Nilai</label>
+                <label><input id="doc-tr-tampil-rata" type="checkbox" checked> Baris Rata-rata Nilai</label>
+                <label><input id="doc-tr-tampil-predikat" type="checkbox"> Kolom Predikat (A/B/C)</label>
+              </div>
+            </div>
+          
               </div>
 
-              <div class="asset-card">
-                <strong>3. Logo Kab / Prov / Dinas</strong>
-                <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
-                <div class="asset-preview-box"><img id="preview-logo_daerah" class="hidden" alt="Preview Logo Daerah"></div>
-                <input type="file" accept="image/*" data-asset-input="logo_daerah" class="input" style="padding:7px;">
-                <small id="info-logo_daerah" style="color:var(--adm-teal);font-weight:700;">Opsional untuk kop 2 logo.</small>
-                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_daerah">Hapus Logo Daerah</button>
-              </div>
-
-              <div class="asset-card">
-                <strong>4. Stempel Sekolah</strong>
-                <small style="color:var(--muted);">Max 260×260px • Transparan &lt; 40 KB</small>
-                <div class="asset-preview-box"><img id="preview-stempel" class="hidden" alt="Preview Stempel"></div>
-                <input type="file" accept="image/*" data-asset-input="stempel" class="input" style="padding:7px;">
-                <small id="info-stempel" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
-                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="stempel">Hapus Stempel</button>
-              </div>
-
-              <div class="asset-card">
-                <strong>5. TTD Kepala Sekolah</strong>
-                <small style="color:var(--muted);">Max 320×180px • Transparan &lt; 40 KB</small>
-                <div class="asset-preview-box"><img id="preview-ttd_ks" class="hidden" alt="Preview TTD KS"></div>
-                <input type="file" accept="image/*" data-asset-input="ttd_ks" class="input" style="padding:7px;">
-                <small id="info-ttd_ks" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
-                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="ttd_ks">Hapus TTD</button>
+              <!-- Bagian 3: Live Preview Transkrip Nilai -->
+              <div id="preview-pane-transkrip" class="unified-doc-section">
+                <div class="unified-doc-section-head">
+                  <div class="unified-doc-section-title-wrap">
+                    <span class="unified-step-badge">3</span>
+                    <div>
+                      <h2 class="unified-doc-section-title">Live Preview Transkrip Nilai</h2>
+                      <p class="unified-doc-section-sub">Pratinjau langsung tata letak dokumen dan tabel nilai Transkrip Kelulusan siswa.</p>
+                    </div>
+                  </div>
+                  <span class="unified-live-pill">Live Preview Realtime</span>
+                </div>
+                <div class="doc-preview-frame">
+                  <div id="doc-live-preview-transkrip" class="skl-sheet"></div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="btn-row" style="justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
-            <button type="button" id="btn-save-redaksi" class="btn btn-primary">Simpan Redaksi &amp; Logo</button>
+          <div class="unified-action-bar">
+            <button type="button" id="btn-open-full-preview" class="btn btn-outline btn-sm">Buka Halaman Pratinjau Penuh</button>
+            <button type="button" id="btn-save-redaksi" class="btn btn-primary">Simpan Redaksi &amp; Pengaturan Dokumen</button>
           </div>
         </div>
       </section>
@@ -4038,251 +4916,63 @@
       </section>
 
       <!-- ==================================================================
-           5. MENU DOKUMEN
+           5. MENU GAMBAR & LOGO (ASET GRAFIS SEKOLAH)
            ================================================================== -->
       <section id="tab-dokumen" class="admin-tab-panel hidden">
         <div class="card">
-          <h2 class="card-title">Pengaturan Kertas, Tata Letak Dokumen &amp; Link Unduhan</h2>
-          <p class="card-sub">Atur tampilan Kartu Pengumuman, ukuran kertas &amp; margin SKL, format angka Transkrip Nilai, serta daftar link unduhan.</p>
-
-          <div class="subtab-pills-bar" role="tablist" aria-label="Sub Menu Pengaturan Dokumen">
-            <button type="button" class="subtab-pill-btn active" data-dokumen-sub="sub-dok-pengumuman">1. Kartu Pengumuman</button>
-            <button type="button" class="subtab-pill-btn" data-dokumen-sub="sub-dok-skl">2. Dokumen SKL &amp; Link</button>
-            <button type="button" class="subtab-pill-btn" data-dokumen-sub="sub-dok-transkrip">3. Transkrip Nilai</button>
-          </div>
-
-          <!-- SUB 5.1: SETTING KARTU PENGUMUMAN -->
-          <div id="sub-dok-pengumuman" class="dokumen-sub-panel">
-            <div class="grid-3">
-              <div class="form-group">
-                <label class="form-label" for="doc-ann-orientasi">Orientasi Kartu Pengumuman</label>
-                <select id="doc-ann-orientasi" class="select">
-                  <option value="portrait">Portrait (Vertikal — Cocok di HP)</option>
-                  <option value="landscape">Landscape (Melebar — 2 Kolom)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-ann-tema">Tema Warna Gradasi Kartu</label>
-                <select id="doc-ann-tema" class="select">
-                  <option value="blue-teal">Biru Navy – Teal (Default)</option>
-                  <option value="emerald-gold">Hijau Emerald – Teal</option>
-                  <option value="navy-royal">Biru Royal – Navy</option>
-                  <option value="maroon-classic">Merah Marun Klasik</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-ann-format">Format Tombol Simpan Pengumuman</label>
-                <select id="doc-ann-format" class="select">
-                  <option value="jpg">Gambar Kartu HD (.JPG)</option>
-                  <option value="pdf">Dokumen PDF (.PDF)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- SUB 5.2: SETTING DOKUMEN SKL & LINK EKSTERNAL -->
-          <div id="sub-dok-skl" class="dokumen-sub-panel hidden">
-            <div class="grid-3">
-              <div class="form-group">
-                <label class="form-label" for="prt-kertas">Setting Ukuran Kertas SKL</label>
-                <select id="prt-kertas" class="select">
-                  <option value="A4">A4 (210 × 297 mm)</option>
-                  <option value="F4">F4 / Folio (215 × 330 mm)</option>
-                  <option value="Letter">Letter (216 × 279 mm)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="prt-font">Ukuran Font Surat SKL (pt)</label>
-                <input id="prt-font" class="input" type="number" min="9" max="15" step="0.5" value="11.5">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="cfg-mode-dl">Format Unduhan Siswa</label>
-                <select id="cfg-mode-dl" class="select">
-                  <option value="print_client">Cetak / Download PDF Browser</option>
-                  <option value="link_eksternal">Link Eksternal Saja</option>
-                  <option value="keduanya">Keduanya (PDF Browser + Link Eksternal)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid-4">
-              <div class="form-group">
-                <label class="form-label" for="prt-margin-top">Margin Atas (mm)</label>
-                <input id="prt-margin-top" class="input" type="number" min="5" max="40" value="15">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="prt-margin-bottom">Margin Bawah (mm)</label>
-                <input id="prt-margin-bottom" class="input" type="number" min="5" max="40" value="15">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="prt-margin-left">Margin Kiri (mm)</label>
-                <input id="prt-margin-left" class="input" type="number" min="5" max="40" value="18">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="prt-margin-right">Margin Kanan (mm)</label>
-                <input id="prt-margin-right" class="input" type="number" min="5" max="40" value="18">
-              </div>
-            </div>
+          <h2 class="card-title">Upload Gambar &amp; Logo Sekolah</h2>
+            <p class="card-sub" style="margin-top:0;">Gambar dikompresi otomatis di browser sebelum disimpan. Transparansi dijaga untuk logo, stempel, dan tanda tangan.</p>
 
             <div class="grid-3">
-              <div class="form-group">
-                <label class="form-label" for="prt-posisi-logo">Penempatan Logo Kop</label>
-                <select id="prt-posisi-logo" class="select">
-                  <option value="kiri_kanan">Logo Daerah Kiri &amp; Logo Sekolah Kanan</option>
-                  <option value="kiri_saja">Logo Sekolah di Kiri Saja</option>
-                  <option value="kanan_saja">Logo Sekolah di Kanan Saja</option>
-                  <option value="sembunyikan">Tanpa Logo</option>
-                </select>
+              <div class="asset-card">
+                <strong>1. Kop Sekolah</strong>
+                <small style="color:var(--muted);">Max lebar 1200px • Target &lt; 100 KB</small>
+                <div class="asset-preview-box"><img id="preview-kop" class="hidden" alt="Preview Kop Sekolah"></div>
+                <input type="file" accept="image/*" data-asset-input="kop" class="input" style="padding:7px;">
+                <small id="info-kop" style="color:var(--adm-teal);font-weight:700;">Belum ada gambar kop.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="kop">Hapus Kop</button>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="prt-posisi-ttd">Penempatan Blok TTD KS</label>
-                <select id="prt-posisi-ttd" class="select">
-                  <option value="kanan">Rata Kanan (Standar Dinas)</option>
-                  <option value="tengah">Rata Tengah</option>
-                  <option value="kiri">Rata Kiri</option>
-                </select>
+
+              <div class="asset-card">
+                <strong>2. Logo Sekolah</strong>
+                <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
+                <div class="asset-preview-box"><img id="preview-logo_sekolah" class="hidden" alt="Preview Logo Sekolah"></div>
+                <input type="file" accept="image/*" data-asset-input="logo_sekolah" class="input" style="padding:7px;">
+                <small id="info-logo_sekolah" style="color:var(--adm-teal);font-weight:700;">Default memakai ikon topi wisuda.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_sekolah">Reset Logo</button>
               </div>
-              <div class="form-group" style="display:flex;flex-direction:column;justify-content:center;gap:8px;padding-top:14px;">
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
-                  <input id="prt-tampil-kop" type="checkbox" checked> Tampilkan Kop &amp; Garis Pembatas
-                </label>
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;">
-                  <input id="prt-stempel" type="checkbox" checked> Tampilkan Stempel Menumpuk TTD KS
-                </label>
+
+              <div class="asset-card">
+                <strong>3. Logo Kab / Prov / Dinas</strong>
+                <small style="color:var(--muted);">Max 240×240px • Transparan &lt; 40 KB</small>
+                <div class="asset-preview-box"><img id="preview-logo_daerah" class="hidden" alt="Preview Logo Daerah"></div>
+                <input type="file" accept="image/*" data-asset-input="logo_daerah" class="input" style="padding:7px;">
+                <small id="info-logo_daerah" style="color:var(--adm-teal);font-weight:700;">Opsional untuk kop 2 logo.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="logo_daerah">Hapus Logo Daerah</button>
+              </div>
+
+              <div class="asset-card">
+                <strong>4. Stempel Sekolah</strong>
+                <small style="color:var(--muted);">Max 260×260px • Transparan &lt; 40 KB</small>
+                <div class="asset-preview-box"><img id="preview-stempel" class="hidden" alt="Preview Stempel"></div>
+                <input type="file" accept="image/*" data-asset-input="stempel" class="input" style="padding:7px;">
+                <small id="info-stempel" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="stempel">Hapus Stempel</button>
+              </div>
+
+              <div class="asset-card">
+                <strong>5. TTD Kepala Sekolah</strong>
+                <small style="color:var(--muted);">Max 320×180px • Transparan &lt; 40 KB</small>
+                <div class="asset-preview-box"><img id="preview-ttd_ks" class="hidden" alt="Preview TTD KS"></div>
+                <input type="file" accept="image/*" data-asset-input="ttd_ks" class="input" style="padding:7px;">
+                <small id="info-ttd_ks" style="color:var(--adm-teal);font-weight:700;">Gunakan PNG transparan.</small>
+                <button type="button" class="btn btn-outline btn-xs" data-clear-asset="ttd_ks">Hapus TTD</button>
               </div>
             </div>
-
-            <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
-
-            <div class="form-group">
-              <label class="form-label" for="cfg-link-umum">Link Unduhan Utama (Opsional)</label>
-              <input id="cfg-link-umum" class="input" type="url" placeholder="https://drive.google.com/drive/folders/...">
-            </div>
-
-            <div class="form-group" style="margin-bottom:0;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-                <label class="form-label" style="margin:0;">Setting Link Tambahan (Link 1, Link 2, Link 3, dst.)</label>
-                <button type="button" id="btn-add-ext-link" class="btn btn-outline btn-xs">+ Tambah Link</button>
-              </div>
-              <div id="ext-links-container"></div>
-            </div>
-          </div>
-
-          <!-- SUB 5.3: SETTING DOKUMEN TRANSKRIP NILAI -->
-          <div id="sub-dok-transkrip" class="dokumen-sub-panel hidden">
-            <div class="grid-4">
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-kertas">Ukuran Kertas Transkrip</label>
-                <select id="doc-tr-kertas" class="select">
-                  <option value="A4">A4 (210 × 297 mm)</option>
-                  <option value="F4">F4 / Folio (215 × 330 mm)</option>
-                  <option value="Letter">Letter (216 × 279 mm)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-font">Ukuran Font Surat (pt)</label>
-                <input id="doc-tr-font" class="input" type="number" min="8.5" max="14" step="0.5" value="11">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-font-tabel">Ukuran Font Tabel Nilai (pt)</label>
-                <input id="doc-tr-font-tabel" class="input" type="number" min="8" max="12" step="0.5" value="9.5">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-desimal">Jumlah Angka Desimal Nilai</label>
-                <select id="doc-tr-desimal" class="select">
-                  <option value="0">0 Desimal (Bulat, mis. 89)</option>
-                  <option value="1">1 Desimal (mis. 89,5)</option>
-                  <option value="2" selected>2 Desimal (mis. 89,50)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid-4">
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-margin-top">Margin Atas (mm)</label>
-                <input id="doc-tr-margin-top" class="input" type="number" min="5" max="40" value="14">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-margin-bottom">Margin Bawah (mm)</label>
-                <input id="doc-tr-margin-bottom" class="input" type="number" min="5" max="40" value="14">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-margin-left">Margin Kiri (mm)</label>
-                <input id="doc-tr-margin-left" class="input" type="number" min="5" max="40" value="16">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-margin-right">Margin Kanan (mm)</label>
-                <input id="doc-tr-margin-right" class="input" type="number" min="5" max="40" value="16">
-              </div>
-            </div>
-
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-posisi-logo">Penempatan Logo Kop Transkrip</label>
-                <select id="doc-tr-posisi-logo" class="select">
-                  <option value="kiri_kanan">Logo Daerah Kiri &amp; Logo Sekolah Kanan</option>
-                  <option value="kiri_saja">Logo Sekolah di Kiri Saja</option>
-                  <option value="kanan_saja">Logo Sekolah di Kanan Saja</option>
-                  <option value="sembunyikan">Tanpa Logo</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-tr-posisi-ttd">Penempatan Blok TTD KS</label>
-                <select id="doc-tr-posisi-ttd" class="select">
-                  <option value="kanan">Rata Kanan (Standar Dinas)</option>
-                  <option value="tengah">Rata Tengah</option>
-                  <option value="kiri">Rata Kiri</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="section-soft-box" style="margin-bottom:0;">
-              <label class="form-label" style="margin-bottom:8px;">Elemen Tabel &amp; Pengesahan Transkrip Nilai</label>
-              <div class="chk-flex-grid">
-                <label><input id="doc-tr-tampil-kop" type="checkbox" checked> Tampilkan Kop Surat</label>
-                <label><input id="doc-tr-stempel" type="checkbox" checked> Tampilkan Stempel Sekolah</label>
-                <label><input id="doc-tr-tampil-jumlah" type="checkbox" checked> Baris Jumlah Nilai</label>
-                <label><input id="doc-tr-tampil-rata" type="checkbox" checked> Baris Rata-rata Nilai</label>
-                <label><input id="doc-tr-tampil-predikat" type="checkbox"> Kolom Predikat (A/B/C)</label>
-              </div>
-            </div>
-          </div>
+          
 
           <div class="btn-row" style="justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
-            <button type="button" id="btn-open-full-preview" class="btn btn-outline btn-sm">Buka Halaman Pratinjau Penuh</button>
-            <button type="button" id="btn-save-dokumen" class="btn btn-primary">Simpan Setting Dokumen</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-            <div>
-              <h2 class="card-title" style="margin-bottom:2px;">Live Preview Dokumen Siswa</h2>
-              <p class="card-sub" style="margin:0;">Pratinjau langsung tampilan Kartu Pengumuman, Surat Keterangan Kelulusan (SKL), dan Transkrip Nilai.</p>
-            </div>
-            <div class="subtab-pills-bar" style="margin:0;padding:0;border:0;" role="tablist" aria-label="Pilih Dokumen Pratinjau">
-              <button type="button" class="subtab-pill-btn active" data-preview-doc="pengumuman">Kartu Pengumuman</button>
-              <button type="button" class="subtab-pill-btn" data-preview-doc="skl">Surat SKL</button>
-              <button type="button" class="subtab-pill-btn" data-preview-doc="transkrip">Transkrip Nilai</button>
-            </div>
-          </div>
-
-          <div id="preview-pane-pengumuman" class="preview-doc-pane">
-            <div class="ann-preview-stage">
-              <div id="doc-live-preview-ann" class="ann-live-card" data-ann-theme="blue-teal"></div>
-            </div>
-          </div>
-
-          <div id="preview-pane-skl" class="preview-doc-pane hidden">
-            <div class="doc-preview-frame">
-              <div id="doc-live-preview-sheet" class="skl-sheet"></div>
-            </div>
-          </div>
-
-          <div id="preview-pane-transkrip" class="preview-doc-pane hidden">
-            <div class="doc-preview-frame">
-              <div id="doc-live-preview-transkrip" class="skl-sheet"></div>
-            </div>
+            <button type="button" id="btn-save-dokumen" class="btn btn-primary">Simpan Gambar &amp; Logo</button>
           </div>
         </div>
       </section>
@@ -4296,7 +4986,7 @@
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       </button>
 
-      <button type="button" class="mob-nav-btn" data-nav-tab="tab-redaksi" aria-label="Pengumuman" title="Redaksi dan Logo">
+      <button type="button" class="mob-nav-btn" data-nav-tab="tab-redaksi" aria-label="Redaksi Dokumen" title="Redaksi Dokumen">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       </button>
 
@@ -4308,8 +4998,8 @@
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       </button>
 
-      <button type="button" class="mob-nav-btn" data-nav-tab="tab-dokumen" aria-label="Dokumen" title="Dokumen dan Unduhan">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <button type="button" class="mob-nav-btn" data-nav-tab="tab-dokumen" aria-label="Gambar dan Logo" title="Gambar &amp; Logo">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
       </button>
     </nav>
   </div>
@@ -5437,6 +6127,172 @@
           window.location.href = 'index.html';
         }, 900);
       });
+    })();
+
+    /* 7. Download Template Excel (.xlsx) Link Google Drive SKL & Transkrip */
+    (function () {
+      const btnTplSkl = document.getElementById('btn-download-template-drive-skl');
+      const btnTplTranskrip = document.getElementById('btn-download-template-drive-transkrip');
+      if (!btnTplSkl && !btnTplTranskrip) return;
+
+      function ensureSheetJsForDriveTpl() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        return new Promise(function (resolve, reject) {
+          const existing = document.querySelector('script[src*="xlsx.full.min.js"]');
+          if (existing) {
+            existing.addEventListener('load', function () { resolve(window.XLSX); });
+            existing.addEventListener('error', function () { reject(new Error('Gagal memuat SheetJS')); });
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+          script.onload = function () { resolve(window.XLSX); };
+          script.onerror = function () { reject(new Error('Gagal memuat SheetJS')); };
+          document.head.appendChild(script);
+        });
+      }
+
+      function getActiveSchoolCodeForFile() {
+        const deskCode = (document.getElementById('sidebar-code-display')?.textContent || '').trim().toUpperCase();
+        if (/^[A-Z0-9]{4,10}$/.test(deskCode)) return deskCode;
+        const mobBadge = (document.getElementById('mob-ta-badge')?.textContent || '').trim();
+        const m = mobBadge.match(/Kode\s+([A-Z0-9]{4,10})/i);
+        return m ? m[1].toUpperCase() : 'SEKOLAH';
+      }
+
+      async function downloadDriveLinkTemplate(docType, btnEl) {
+        const isSkl = docType === 'skl';
+        const sheetName = isSkl ? 'SKL' : 'Transkrip';
+        const tag = isSkl ? 'SKL' : 'TRANSKRIP';
+        const schoolCode = getActiveSchoolCodeForFile();
+        const fileName = 'Template_Link_' + sheetName + '_' + schoolCode + '.xlsx';
+
+        const headers = ['No', 'Nama File', 'Link Google Drive'];
+        const sampleRows = [
+          [1, '2026001.pdf', 'https://drive.google.com/file/d/CONTOH_ID_FILE_' + tag + '_1/view?usp=sharing'],
+          [2, '2026002.pdf', 'https://drive.google.com/file/d/CONTOH_ID_FILE_' + tag + '_2/view?usp=sharing']
+        ];
+
+        const spanEl = btnEl ? btnEl.querySelector('span') : null;
+        const origLabel = spanEl ? spanEl.textContent : 'Template';
+        if (btnEl) btnEl.disabled = true;
+        if (spanEl) spanEl.textContent = 'Menyiapkan...';
+
+        try {
+          const XLSX = await ensureSheetJsForDriveTpl();
+          if (!XLSX) throw new Error('SheetJS tidak tersedia');
+          const ws = XLSX.utils.aoa_to_sheet([headers].concat(sampleRows));
+          ws['!cols'] = [{ wch: 6 }, { wch: 22 }, { wch: 68 }];
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, sheetName);
+          XLSX.writeFile(wb, fileName);
+        } catch (_) {
+          const csvLines = [headers].concat(sampleRows)
+            .map(function (row) {
+              return row.map(function (v) {
+                return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+              }).join(',');
+            })
+            .join('\r\n');
+          const blob = new Blob(['\uFEFF' + csvLines], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName.replace(/\.xlsx$/i, '.csv');
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } finally {
+          if (spanEl) spanEl.textContent = 'Terunduh';
+          setTimeout(function () {
+            if (spanEl) spanEl.textContent = origLabel;
+            if (btnEl) btnEl.disabled = false;
+          }, 1200);
+        }
+      }
+
+      if (btnTplSkl) {
+        btnTplSkl.addEventListener('click', function () {
+          downloadDriveLinkTemplate('skl', btnTplSkl);
+        });
+      }
+
+      if (btnTplTranskrip) {
+        btnTplTranskrip.addEventListener('click', function () {
+          downloadDriveLinkTemplate('transkrip', btnTplTranskrip);
+        });
+      }
+    })();
+
+    /* 8. Sinkronisasi Menu Gabungan Redaksi Dokumen & Gambar Logo */
+    (function () {
+      const MERGED_TAB_META = {
+        'tab-redaksi': {
+          title: 'Redaksi Dokumen',
+          sub: 'Atur redaksi, pengaturan kertas & tata letak, serta live preview Kartu Pengumuman, SKL, dan Transkrip Nilai.'
+        },
+        'tab-dokumen': {
+          title: 'Gambar & Logo Sekolah',
+          sub: 'Unggah dan kelola Kop Sekolah, Logo Sekolah, Logo Daerah, Stempel, dan Tanda Tangan Kepala Sekolah.'
+        }
+      };
+
+      const titleEl = document.getElementById('desk-page-title');
+      const subEl = document.getElementById('desk-page-sub');
+      const tabRedaksi = document.getElementById('tab-redaksi');
+
+      function getActiveMainTabId() {
+        const activeBtn = document.querySelector('[data-nav-tab].active');
+        return activeBtn ? activeBtn.getAttribute('data-nav-tab') : null;
+      }
+
+      function syncMergedTopbarMeta(tabId) {
+        const meta = MERGED_TAB_META[tabId];
+        if (!meta) return;
+        if (titleEl && titleEl.textContent !== meta.title) {
+          titleEl.textContent = meta.title;
+        }
+        if (subEl && subEl.textContent !== meta.sub) {
+          subEl.textContent = meta.sub;
+        }
+      }
+
+      function triggerLivePreviewRefresh() {
+        if (!tabRedaksi) return;
+        tabRedaksi.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      document.querySelectorAll('[data-nav-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetTab = btn.getAttribute('data-nav-tab');
+          setTimeout(function () {
+            syncMergedTopbarMeta(targetTab);
+            if (targetTab === 'tab-redaksi') {
+              triggerLivePreviewRefresh();
+            }
+          }, 0);
+        });
+      });
+
+      document.querySelectorAll('[data-redaksi-sub]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-redaksi-sub]').forEach(function (b) {
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          setTimeout(triggerLivePreviewRefresh, 0);
+        });
+      });
+
+      if (titleEl) {
+        const obs = new MutationObserver(function () {
+          const activeId = getActiveMainTabId();
+          if (activeId && MERGED_TAB_META[activeId]) {
+            syncMergedTopbarMeta(activeId);
+          }
+        });
+        obs.observe(titleEl, { childList: true, characterData: true, subtree: true });
+      }
     })();
   </script>
 </body>
