@@ -4,8 +4,8 @@
      * pk_student_result_v1 (hasil login siswa dari index.js)
      * pk_admin_preview_payload (mode pratinjau langsung dari admin-dashboard.js)
      * print_config.komponen_pengumuman (download_skl, download_transkrip)
-     * Link Drive per siswa (SKL & Transkrip) hasil upload 1 file XLSX (2 sheet:
-       SKL & Transkrip) dengan validasi format nama file <NIS>.pdf (cell-only)
+     * Link Drive per siswa (SKL & Transkrip) hasil upload file XLSX terpisah
+       (Link_SKL.xlsx & Link_Transkrip.xlsx) dengan validasi format <NIS>.pdf
      * redaksi.ann, redaksi.skl & print_config.skl, redaksi.transkrip & print_config.transkrip
    - Tampil 1 per 1 (default: Pengumuman)
    - SKL & Transkrip muncul hanya jika aktif (enabled) dan diklik
@@ -47,6 +47,9 @@
     sklDriveInfo: null,
     transkripDriveInfo: null,
     logoUrl: "",
+    cardSnapshot: null,
+    isFullscreen: false,
+    fullscreenHistoryPushed: false,
     initialized: false
   };
 
@@ -73,6 +76,22 @@
         .replace(/\son\w+\s*=\s*["'][^"']*["']/gi, "");
     }
     return escapeHtml(raw).split(/\r?\n/).join("<br>");
+  }
+
+  function sanitizeKeteranganText(val) {
+    if (val === null || val === undefined) return "";
+    var raw = String(val).trim();
+    if (!raw) return "";
+    var stripped = raw
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
+      .trim();
+    if (!stripped) return "";
+    // Abaikan jika isinya hanya tanda strip/penghubung (-, --, ---, –, —) atau placeholder kosong
+    if (/^[-–—―_.\s]+$/.test(stripped)) return "";
+    if (/^(null|undefined|none|n\/a|na|kosong)$/i.test(stripped)) return "";
+    return raw;
   }
 
   function parseBooleanFlag(val) {
@@ -114,6 +133,91 @@
   function normalizeStudentKey(val) {
     if (val === null || val === undefined) return "";
     return String(val).trim();
+  }
+
+  var BULAN_ID = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  ];
+
+  var MONTH_LOOKUP_ID = {
+    januari: 0, jan: 0, january: 0,
+    februari: 1, feb: 1, pebruari: 1, peb: 1, february: 1,
+    maret: 2, mar: 2, march: 2,
+    april: 3, apr: 3,
+    mei: 4, may: 4,
+    juni: 5, jun: 5, june: 5,
+    juli: 6, jul: 6, july: 6,
+    agustus: 7, agu: 7, agust: 7, agt: 7, aug: 7, august: 7,
+    september: 8, sep: 8, sept: 8,
+    oktober: 9, okt: 9, oct: 9, october: 9,
+    november: 10, nov: 10, nopember: 10, nop: 10,
+    desember: 11, des: 11, dec: 11, december: 11
+  };
+
+  function pad2(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function formatDateIndonesian(rawVal) {
+    if (rawVal === null || rawVal === undefined) return "";
+    var s = String(rawVal).trim();
+    if (!s || s === "-") return s;
+
+    // 1. YYYY-MM-DD atau YYYY/MM/DD
+    var isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+    if (isoMatch) {
+      var y1 = parseInt(isoMatch[1], 10);
+      var m1 = parseInt(isoMatch[2], 10) - 1;
+      var d1 = parseInt(isoMatch[3], 10);
+      if (m1 >= 0 && m1 <= 11 && d1 >= 1 && d1 <= 31) {
+        return pad2(d1) + " " + BULAN_ID[m1] + " " + y1;
+      }
+    }
+
+    // 2. DD/MM/YYYY atau DD-MM-YYYY
+    var dmyMatch = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (dmyMatch) {
+      var d2 = parseInt(dmyMatch[1], 10);
+      var m2 = parseInt(dmyMatch[2], 10) - 1;
+      var y2 = parseInt(dmyMatch[3], 10);
+      if (m2 >= 0 && m2 <= 11 && d2 >= 1 && d2 <= 31) {
+        return pad2(d2) + " " + BULAN_ID[m2] + " " + y2;
+      }
+    }
+
+    // 3. D Mmmm YYYY atau DD Mmm YYYY (mis. "2 Juni 2026" -> "02 Juni 2026")
+    var textMatch = s.match(/^(\d{1,2})\s+([A-Za-z.]+)\s+(\d{4})$/);
+    if (textMatch) {
+      var d3 = parseInt(textMatch[1], 10);
+      var mKey = textMatch[2].replace(/\./g, "").toLowerCase();
+      var y3 = parseInt(textMatch[3], 10);
+      if (Object.prototype.hasOwnProperty.call(MONTH_LOOKUP_ID, mKey) && d3 >= 1 && d3 <= 31) {
+        return pad2(d3) + " " + BULAN_ID[MONTH_LOOKUP_ID[mKey]] + " " + y3;
+      }
+    }
+
+    return s;
+  }
+
+  function formatTtlIndonesian(rawTtl, tempatLahir, tanggalLahir) {
+    var tmp = String(tempatLahir || "").trim();
+    var tgl = String(tanggalLahir || "").trim();
+    if (tmp || tgl) {
+      var fmtDate = tgl ? formatDateIndonesian(tgl) : "";
+      if (tmp && fmtDate) return tmp + ", " + fmtDate;
+      return tmp || fmtDate;
+    }
+    var raw = String(rawTtl || "").trim();
+    if (!raw || raw === "-") return "-";
+    var commaIdx = raw.lastIndexOf(",");
+    if (commaIdx !== -1) {
+      var placePart = raw.slice(0, commaIdx).trim();
+      var datePart = raw.slice(commaIdx + 1).trim();
+      var fmtPart = formatDateIndonesian(datePart);
+      return placePart ? (placePart + ", " + fmtPart) : fmtPart;
+    }
+    return formatDateIndonesian(raw);
   }
 
   function isValidExternalHttpUrl(url) {
@@ -491,7 +595,7 @@
     }
 
     // Update target cetak dokumen aktif
-    if (page === "skl" || page === "transkrip") {
+    if (page === "pengumuman" || page === "skl" || page === "transkrip") {
       document.body.setAttribute("data-print-doc", page);
     }
 
@@ -627,12 +731,15 @@
       red.tahun_ajaran
     ], "2025/2026");
 
-    var tempatLahir = firstNonEmptyString([s.tempat_lahir, s.birth_place], "");
-    var tanggalLahir = firstNonEmptyString([s.tanggal_lahir, s.birth_date], "");
-    var ttlCombined = firstNonEmptyString([
-      s.ttl,
-      (tempatLahir && tanggalLahir ? tempatLahir + ", " + tanggalLahir : (tempatLahir || tanggalLahir))
-    ], "-");
+    var tempatLahir = firstNonEmptyString([s.tempat_lahir, s.tmp_lahir, s.birth_place], "");
+    var rawTanggalLahir = firstNonEmptyString([s.tanggal_lahir, s.tgl_lahir, s.birth_date], "");
+    var tanggalLahir = formatDateIndonesian(rawTanggalLahir);
+    var ttlCombined = formatTtlIndonesian(s.ttl, tempatLahir, rawTanggalLahir);
+    var rawTanggalSurat = firstNonEmptyString([sklRed.tgl, annRed.tgl, red.tanggal_surat, pg.tanggal_surat], "");
+    var cleanKeterangan = sanitizeKeteranganText(s.keterangan) ||
+                          sanitizeKeteranganText(s.notes) ||
+                          sanitizeKeteranganText(s.catatan) ||
+                          "";
 
     return {
       nama_siswa: firstNonEmptyString([s.nama_siswa, s.nama, s.name], "-"),
@@ -647,7 +754,7 @@
       nama_ortu: firstNonEmptyString([s.nama_ortu, s.nama_orang_tua, s.parent_name], "-"),
       alamat: firstNonEmptyString([s.alamat, s.address], "-"),
       status_lulus: statusRaw,
-      keterangan: firstNonEmptyString([s.keterangan, s.notes], ""),
+      keterangan: cleanKeterangan,
       nama_sekolah: namaSekolah,
       tahun_ajaran: tahunAjaran,
       nomor_surat: firstNonEmptyString([s.nomor_surat, sklRed.nomor, red.nomor_surat], "-"),
@@ -656,7 +763,7 @@
       nip_ks: firstNonEmptyString([sklRed.nip_ks, annRed.nip_ks, red.nip_ks, pg.nip_ks], "-"),
       jabatan_ks: firstNonEmptyString([sklRed.jabatan_ks, annRed.jabatan_ks, red.jabatan_ks, pg.jabatan_ks], "Kepala Sekolah"),
       kota_surat: firstNonEmptyString([sklRed.kota, annRed.kota, red.kota_surat, pg.kota_surat], ""),
-      tanggal_surat: firstNonEmptyString([sklRed.tgl, annRed.tgl, red.tanggal_surat, pg.tanggal_surat], "")
+      tanggal_surat: formatDateIndonesian(rawTanggalSurat)
     };
   }
 
@@ -780,6 +887,7 @@
     var defaults = [
       ["Nama Peserta Didik", vars.nama_siswa],
       ["NIS / NISN", (vars.nis !== "-" && vars.nisn !== "-") ? (vars.nis + " / " + vars.nisn) : (vars.nisn !== "-" ? vars.nisn : vars.nis)],
+      ["Tempat, Tanggal Lahir", vars.ttl || "-"],
       ["Kelas / Rombel", vars.rombel]
     ];
     if (vars.jurusan && vars.jurusan !== "-") {
@@ -849,9 +957,26 @@
     }
 
     var statusUpper = vars.status_lulus.toUpperCase();
+    var rawKetSiswaPill = sanitizeKeteranganText(vars.keterangan);
     var pill = byId("annStatusPill");
+    var pillTextEl = byId("annStatusText");
+    var pillKetEl = byId("annStatusKet");
     if (pill) {
-      pill.textContent = statusUpper;
+      if (pillTextEl) {
+        pillTextEl.textContent = statusUpper;
+      } else {
+        pill.textContent = statusUpper;
+      }
+      if (pillKetEl) {
+        if (rawKetSiswaPill) {
+          pillKetEl.textContent = rawKetSiswaPill;
+          pillKetEl.classList.remove("hidden");
+        } else {
+          pillKetEl.textContent = "";
+          pillKetEl.classList.add("hidden");
+        }
+      }
+      pill.classList.toggle("has-ket", Boolean(rawKetSiswaPill && pillKetEl));
       pill.classList.remove("is-tidak", "is-tunda");
       if (statusUpper.indexOf("TIDAK") !== -1) {
         pill.classList.add("is-tidak");
@@ -871,19 +996,27 @@
       elStatusMsg.innerHTML = formatRichText(applyVars(defaultMsg, vars));
     }
 
-    // Keterangan Tambahan Siswa / Sekolah
+    // Catatan (Admin) & Keterangan (Siswa) — 2 Baris Proporsional
     var extraNote = byId("annExtraNote");
+    var rawKetAdmin = annRed.tampil_ket === true ? sanitizeKeteranganText(applyVars(annRed.ket_tambahan || "", vars)) : "";
+    var rawKetSiswa = sanitizeKeteranganText(vars.keterangan);
     if (extraNote) {
-      var showKetAdmin = annRed.tampil_ket === true && Boolean(annRed.ket_tambahan);
-      var combinedNote = [
-        vars.keterangan,
-        showKetAdmin ? applyVars(annRed.ket_tambahan, vars) : ""
-      ].filter(Boolean).join(" — ");
-
-      if (combinedNote) {
-        extraNote.innerHTML = "<strong>Catatan:</strong> " + formatRichText(combinedNote);
+      var noteRowsHtml = [];
+      if (rawKetAdmin) {
+        noteRowsHtml.push(
+          '<tr><td class="ann-note-label">Catatan</td><td class="ann-note-sep">:</td><td class="ann-note-val">' + formatRichText(rawKetAdmin) + "</td></tr>"
+        );
+      }
+      if (rawKetSiswa && !pillKetEl) {
+        noteRowsHtml.push(
+          '<tr><td class="ann-note-label">Keterangan</td><td class="ann-note-sep">:</td><td class="ann-note-val">' + formatRichText(rawKetSiswa) + "</td></tr>"
+        );
+      }
+      if (noteRowsHtml.length > 0) {
+        extraNote.innerHTML = '<table class="ann-note-table"><tbody>' + noteRowsHtml.join("") + "</tbody></table>";
         extraNote.classList.remove("hidden");
       } else {
+        extraNote.innerHTML = "";
         extraNote.classList.add("hidden");
       }
     }
@@ -896,7 +1029,7 @@
     }
 
     var kotaVal = firstNonEmptyString([annRed.kota, vars.kota_surat], "");
-    var tglVal = firstNonEmptyString([annRed.tgl, vars.tanggal_surat], "");
+    var tglVal = formatDateIndonesian(firstNonEmptyString([annRed.tgl, vars.tanggal_surat], ""));
     var jabVal = firstNonEmptyString([annRed.jabatan_ks, vars.jabatan_ks], "Kepala Sekolah");
     var namaKsVal = firstNonEmptyString([annRed.nama_ks, vars.nama_ks], "Kepala Sekolah");
     var nipKsVal = firstNonEmptyString([annRed.nip_ks, vars.nip_ks], "");
@@ -946,26 +1079,74 @@
       }
     }
 
-    // Footer Kartu
+    // Footer Kartu (Format Tanggal DD Mmmm YYYY HH:mm)
     var now = new Date();
-    var pad = function (n) { return n < 10 ? "0" + n : String(n); };
-    var stamp = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+    var stamp = pad2(now.getDate()) + " " + BULAN_ID[now.getMonth()] + " " + now.getFullYear() + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
     var footerLeft = byId("annFooterLeft");
     var footerRight = byId("annFooterRight");
     if (footerLeft) footerLeft.textContent = "Diakses: " + stamp;
     if (footerRight) footerRight.textContent = vars.nama_sekolah;
 
+    var annFormat = firstNonEmptyString([
+      annCfg.format,
+      annCfg.format_simpan,
+      pg.format_simpan_pengumuman,
+      red.format_simpan
+    ], "jpg").toLowerCase();
+
+    var showLogoCard = annRed.tampil_logo !== false && Boolean(state.logoUrl);
+    var resolvedJudul = applyVars(firstNonEmptyString([annRed.judul, red.judul_pengumuman, red.judul], "PENGUMUMAN KELULUSAN"), vars);
+    var resolvedIntro = applyVars(firstNonEmptyString([annRed.paragraf_awal, red.paragraf_pembuka_kartu, red.paragraf_pembuka], defaultIntro), vars);
+    var resolvedBioRows = buildBioRowsList(annRed.bio_fields, vars);
+    var resolvedStatusLbl = firstNonEmptyString([annRed.label_dinyatakan], "Dinyatakan:");
+    var resolvedStatusMsg = applyVars(defaultMsg, vars);
+
+    state.cardSnapshot = {
+      theme: firstNonEmptyString([annCfg.tema, pg.tema_warna, red.tema_warna], "blue-teal"),
+      orientasi: String(annCfg.orientasi || red.orientasi_kartu || cfg.orientasi_kartu || "portrait").toLowerCase(),
+      format: annFormat,
+      showLogo: showLogoCard,
+      logoUrl: showLogoCard ? state.logoUrl : "",
+      judul: resolvedJudul,
+      namaSekolah: vars.nama_sekolah,
+      tahunAjaran: "TAHUN AJARAN " + vars.tahun_ajaran,
+      introText: resolvedIntro,
+      bioRows: resolvedBioRows,
+      statusLabel: resolvedStatusLbl,
+      statusValue: statusUpper,
+      statusMsg: resolvedStatusMsg,
+      catatanAdmin: rawKetAdmin,
+      keteranganSiswa: rawKetSiswa,
+      showPengesahan: showPengesahan,
+      kotaTgl: (annRed.tampil_kota_tgl === false) ? "" : kotaTgl,
+      jabatanKs: (annRed.tampil_jabatan === false) ? "" : (jabVal.endsWith(",") ? jabVal : jabVal + ","),
+      namaKs: (annRed.tampil_nama_ks === false) ? "" : namaKsVal,
+      nipKs: (annRed.tampil_nip_ks === false) ? "" : (nipKsVal && nipKsVal !== "-" ? (/^NIP/i.test(nipKsVal) ? nipKsVal : "NIP. " + nipKsVal) : ""),
+      stempelUrl: (stempelUrl && annRed.tampil_stempel !== false) ? stempelUrl : "",
+      ttdUrl: (ttdUrl && annRed.tampil_ttd !== false) ? ttdUrl : "",
+      footerLeft: "Diakses: " + stamp,
+      footerRight: vars.nama_sekolah,
+      namaSiswa: vars.nama_siswa
+    };
+
     // Tombol Link Eksternal / Custom Opsional di Kartu Pengumuman
-    var customUrl = firstNonEmptyString([
-      annRed.tampil_btn_custom ? annRed.custom_btn_url : "",
-      pg.link_download_umum,
-      pg.external_link,
-      cfg.skl && cfg.skl.link_umum
-    ], "");
+    var customBtnExplicit = parseBooleanFlag(annRed.tampil_btn_custom);
+    var customUrl = customBtnExplicit === false
+      ? ""
+      : firstNonEmptyString([
+          annRed.custom_btn_url,
+          pg.link_download_umum,
+          pg.external_link,
+          cfg.skl && cfg.skl.link_umum
+        ], "");
     var btnCustom = byId("btnDownloadCustom");
     var btnCustomLabel = byId("btnDownloadCustomLabel");
+    var hasCustomBtn = Boolean(
+      (customBtnExplicit === true || (customBtnExplicit === null && (pg.link_download_umum || pg.external_link))) &&
+      customUrl
+    );
     if (btnCustom) {
-      if ((annRed.tampil_btn_custom || pg.link_download_umum || pg.external_link) && customUrl) {
+      if (hasCustomBtn) {
         btnCustom.href = customUrl;
         if (btnCustomLabel) {
           btnCustomLabel.textContent = firstNonEmptyString([annRed.custom_btn_label, red.label_link_download], "Unduh Berkas Kelulusan");
@@ -995,6 +1176,15 @@
         extraLinksWrap.innerHTML = "";
         extraLinksWrap.classList.add("hidden");
       }
+    }
+
+    var actionsWrap = byId("pkActionsWrap");
+    if (actionsWrap) {
+      actionsWrap.classList.toggle("hidden", !hasCustomBtn && validExtraLinks.length === 0);
+    }
+
+    if (state.isFullscreen) {
+      requestAnimationFrame(fitAnnouncementCardToViewport);
     }
   }
 
@@ -1197,7 +1387,8 @@
       var elAlamat = byId(prefix + "KopAlamat");
 
       if (sklRed.kop_teks) {
-        var kopLines = String(sklRed.kop_teks).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        var resolvedKopTeks = applyVars(sklRed.kop_teks, vars);
+        var kopLines = String(resolvedKopTeks).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
         if (kopLines.length >= 3) {
           if (elInstansi) elInstansi.textContent = kopLines.slice(0, kopLines.length - 2).join("\n");
           if (elSekolah) elSekolah.textContent = kopLines[kopLines.length - 2];
@@ -1273,11 +1464,13 @@
         var statusKet = statusUpper.indexOf("TIDAK") !== -1
           ? firstNonEmptyString([sklRed.kata_tidak], "")
           : firstNonEmptyString([sklRed.kata_lulus], "");
-        var noteCombined = [vars.keterangan, statusKet ? applyVars(statusKet, vars) : ""].filter(Boolean).join(" — ");
+        var cleanKetSkl = sanitizeKeteranganText(vars.keterangan);
+        var noteCombined = [cleanKetSkl, statusKet ? applyVars(statusKet, vars) : ""].filter(Boolean).join(" — ");
         if (noteCombined) {
           ketSiswa.textContent = noteCombined;
           ketSiswa.classList.remove("hidden");
         } else {
+          ketSiswa.textContent = "";
           ketSiswa.classList.add("hidden");
         }
       }
@@ -1446,116 +1639,557 @@
   /* ========================================================================
      5. SIMPAN KARTU PENGUMUMAN & CETAK / UNDUH PDF
      ======================================================================== */
+  function loadImageSafeForCanvas(url) {
+    return new Promise(function (resolve) {
+      if (!url) {
+        resolve(null);
+        return;
+      }
+      function loadImgElement(src) {
+        return new Promise(function (resImg) {
+          var img = new Image();
+          if (!/^data:/i.test(src)) {
+            img.crossOrigin = "anonymous";
+          }
+          img.onload = function () {
+            resImg(img);
+          };
+          img.onerror = function () {
+            resImg(null);
+          };
+          img.src = src;
+        });
+      }
+      if (/^data:/i.test(url)) {
+        loadImgElement(url).then(resolve);
+        return;
+      }
+      if (typeof fetch === "function") {
+        fetch(url, { mode: "cors", credentials: "omit" })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            return resp.blob();
+          })
+          .then(function (blob) {
+            var reader = new FileReader();
+            reader.onloadend = function () {
+              if (typeof reader.result === "string") {
+                loadImgElement(reader.result).then(resolve);
+              } else {
+                loadImgElement(url).then(resolve);
+              }
+            };
+            reader.onerror = function () {
+              loadImgElement(url).then(resolve);
+            };
+            reader.readAsDataURL(blob);
+          })
+          .catch(function () {
+            loadImgElement(url).then(resolve);
+          });
+      } else {
+        loadImgElement(url).then(resolve);
+      }
+    });
+  }
+
+  function stripHtmlToPlainText(htmlOrText) {
+    if (!htmlOrText) return "";
+    var tmp = document.createElement("div");
+    tmp.innerHTML = String(htmlOrText).replace(/<br\s*\/?>/gi, "\n");
+    return (tmp.textContent || tmp.innerText || "").replace(/\r/g, "").trim();
+  }
+
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    if (!text) return [];
+    var paragraphs = String(text).split(/\n/);
+    var allLines = [];
+    for (var p = 0; p < paragraphs.length; p++) {
+      var words = paragraphs[p].trim().split(/\s+/).filter(Boolean);
+      if (words.length === 0) {
+        if (p < paragraphs.length - 1) allLines.push("");
+        continue;
+      }
+      var line = words[0];
+      for (var i = 1; i < words.length; i++) {
+        var testLine = line + " " + words[i];
+        if (ctx.measureText(testLine).width <= maxWidth) {
+          line = testLine;
+        } else {
+          allLines.push(line);
+          line = words[i];
+        }
+      }
+      allLines.push(line);
+    }
+    return allLines;
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    var radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function getCardThemePalette(themeName) {
+    var map = {
+      "emerald-gold": { start: "#064e3b", mid: "#0f766e", end: "#115e59", accent: "#0f766e" },
+      "navy-royal": { start: "#102a4c", mid: "#1e3a8a", end: "#2563eb", accent: "#1e3a8a" },
+      "maroon-classic": { start: "#4c0519", mid: "#881337", end: "#9f1239", accent: "#881337" },
+      "blue-teal": { start: "#0f2d48", mid: "#154d79", end: "#1c7274", accent: "#154d79" }
+    };
+    return map[themeName] || map["blue-teal"];
+  }
+
   function saveAnnouncementCardImage() {
     var btn = byId("btnSaveAnnouncement");
     var label = byId("btnSaveAnnouncementLabel");
+    var snap = state.cardSnapshot;
+    if (!snap) {
+      var varsFallback = buildTemplateVars();
+      renderAnnouncementCard(varsFallback);
+      snap = state.cardSnapshot;
+    }
+
+    if (snap && snap.format === "pdf") {
+      var prevPrintDoc = document.body.getAttribute("data-print-doc") || "skl";
+      document.body.setAttribute("data-print-doc", "pengumuman");
+      var restorePrintDoc = function () {
+        document.body.setAttribute("data-print-doc", prevPrintDoc);
+        window.removeEventListener("afterprint", restorePrintDoc);
+      };
+      window.addEventListener("afterprint", restorePrintDoc);
+      window.print();
+      setTimeout(restorePrintDoc, 1500);
+      return;
+    }
+
     if (btn) btn.disabled = true;
-    if (label) label.textContent = "Menyiapkan Gambar...";
+    if (label) label.textContent = "Menyiapkan Kartu HD...";
 
-    try {
-      var vars = buildTemplateVars();
-      var canvas = document.createElement("canvas");
-      var w = 960;
-      var h = 1180;
-      canvas.width = w;
-      canvas.height = h;
-      var ctx = canvas.getContext("2d");
+    var fontStack = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    var palette = getCardThemePalette(snap.theme);
+    var isLandscape = snap.orientasi === "landscape";
+    var cardW = isLandscape ? 780 : 480;
+    var scale = 2.5;
 
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, w, h);
+    Promise.all([
+      loadImageSafeForCanvas(snap.logoUrl),
+      loadImageSafeForCanvas(snap.stempelUrl),
+      loadImageSafeForCanvas(snap.ttdUrl)
+    ]).then(function (imgs) {
+      var logoImg = imgs[0];
+      var stempelImg = imgs[1];
+      var ttdImg = imgs[2];
 
-      var grad = ctx.createLinearGradient(0, 0, w, 250);
-      grad.addColorStop(0, "#0f2d48");
-      grad.addColorStop(0.55, "#154d79");
-      grad.addColorStop(1, "#1c7274");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, 250);
+      var measureCanvas = document.createElement("canvas");
+      measureCanvas.width = 10;
+      measureCanvas.height = 10;
+      var mCtx = measureCanvas.getContext("2d");
 
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.font = "bold 34px system-ui, sans-serif";
-      ctx.fillText("PENGUMUMAN KELULUSAN", w / 2, 105);
-      ctx.font = "bold 22px system-ui, sans-serif";
-      ctx.fillStyle = "rgba(255,255,255,0.92)";
-      ctx.fillText("TAHUN AJARAN " + vars.tahun_ajaran, w / 2, 148);
-      ctx.fillStyle = "#fde68a";
-      ctx.font = "bold 25px system-ui, sans-serif";
-      ctx.fillText(vars.nama_sekolah.toUpperCase(), w / 2, 192);
+      var headerPadTop = 22;
+      var headerPadBottom = 20;
+      var headerPadX = 20;
+      var headerContentW = cardW - headerPadX * 2;
+      var curHeaderY = headerPadTop;
+      if (snap.showLogo && logoImg) {
+        curHeaderY += 74 + 10;
+      }
+      mCtx.font = "800 18.88px " + fontStack;
+      var judulLines = wrapCanvasLines(mCtx, String(snap.judul || "PENGUMUMAN KELULUSAN").toUpperCase(), headerContentW);
+      curHeaderY += judulLines.length * 23.6;
 
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 2;
-      ctx.fillRect(70, 300, w - 140, 250);
-      ctx.strokeRect(70, 300, w - 140, 250);
+      curHeaderY += 4;
+      mCtx.font = "800 15.04px " + fontStack;
+      var schoolLines = wrapCanvasLines(mCtx, String(snap.namaSekolah || "").toUpperCase(), headerContentW);
+      curHeaderY += schoolLines.length * 19.6;
 
-      ctx.textAlign = "left";
-      var bioItems = [
-        ["Nama Peserta Didik", vars.nama_siswa],
-        ["NIS / NISN", vars.nis + " / " + vars.nisn],
-        ["Kelas / Rombel", vars.rombel],
-        ["Jurusan", vars.jurusan]
-      ];
-      bioItems.forEach(function (row, i) {
-        var y = 355 + i * 50;
-        ctx.fillStyle = "#64748b";
-        ctx.font = "600 22px system-ui, sans-serif";
-        ctx.fillText(row[0], 105, y);
-        ctx.fillStyle = "#0f2238";
-        ctx.font = "bold 23px system-ui, sans-serif";
-        ctx.fillText(":  " + row[1], 360, y);
+      curHeaderY += 3;
+      mCtx.font = "700 13.28px " + fontStack;
+      var taLines = wrapCanvasLines(mCtx, String(snap.tahunAjaran || "").toUpperCase(), headerContentW);
+      curHeaderY += taLines.length * 17.5;
+      var headerH = Math.ceil(curHeaderY + headerPadBottom);
+
+      var bodyPadTop = 20;
+      var bodyPadX = 22;
+      var bodyPadBottom = 18;
+      var innerBodyW = cardW - bodyPadX * 2;
+      var colGap = 20;
+      var leftColW = isLandscape ? Math.floor((innerBodyW - colGap) * (1.15 / 2.0)) : innerBodyW;
+      var rightColW = isLandscape ? (innerBodyW - colGap - leftColW) : innerBodyW;
+
+      var introPlain = stripHtmlToPlainText(snap.introText);
+      mCtx.font = "400 14.08px " + fontStack;
+      var introLines = wrapCanvasLines(mCtx, introPlain, leftColW);
+      var introH = introLines.length > 0 ? (introLines.length * 21.8 + 14) : 0;
+
+      var bioPadY = 12;
+      var bioPadX = 14;
+      var bioInnerW = leftColW - bioPadX * 2;
+      var bioLabelW = Math.floor(bioInnerW * 0.38);
+      var bioSepW = 14;
+      var bioValW = bioInnerW - bioLabelW - bioSepW;
+      var bioRowsMetrics = (snap.bioRows || []).map(function (row) {
+        mCtx.font = "600 13.76px " + fontStack;
+        var lLines = wrapCanvasLines(mCtx, row[0], bioLabelW);
+        mCtx.font = "700 13.76px " + fontStack;
+        var vLines = wrapCanvasLines(mCtx, row[1], bioValW);
+        var lineCount = Math.max(lLines.length, vLines.length, 1);
+        var rowH = lineCount * 19.5 + 8;
+        return { labelLines: lLines, valLines: vLines, height: rowH };
       });
+      var bioTotalRowsH = bioRowsMetrics.reduce(function (acc, r) { return acc + r.height; }, 0);
+      var bioBoxH = bioPadY * 2 + Math.max(bioTotalRowsH, 24);
+      var leftColH = introH + bioBoxH + (isLandscape ? 0 : 16);
 
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#64748b";
-      ctx.font = "600 24px system-ui, sans-serif";
-      ctx.fillText("Dinyatakan:", w / 2, 630);
+      var cleanPillKet = sanitizeKeteranganText(snap.keteranganSiswa);
+      mCtx.font = "600 11.52px " + fontStack;
+      var pillKetLines = cleanPillKet ? wrapCanvasLines(mCtx, stripHtmlToPlainText(cleanPillKet), Math.min(340, rightColW - 48)) : [];
+      var pillBoxH = pillKetLines.length > 0 ? (20 + 25 + 4 + pillKetLines.length * 15.6) : 54;
 
-      var isTidak = vars.status_lulus.indexOf("TIDAK") !== -1;
-      ctx.fillStyle = isTidak ? "#fef2f2" : "#ecfdf5";
-      ctx.strokeStyle = isTidak ? "#fca5a5" : "#86efac";
-      ctx.lineWidth = 4;
-      ctx.fillRect(w / 2 - 210, 655, 420, 86);
-      ctx.strokeRect(w / 2 - 210, 655, 420, 86);
+      var statusSecH = 6 + 20 + 6 + pillBoxH + 10;
+      var statusMsgPlain = stripHtmlToPlainText(snap.statusMsg);
+      mCtx.font = "400 13.76px " + fontStack;
+      var statusMsgLines = wrapCanvasLines(mCtx, statusMsgPlain, rightColW - 8);
+      statusSecH += statusMsgLines.length * 20.6 + 14;
 
-      ctx.fillStyle = isTidak ? "#b91c1c" : "#15803d";
-      ctx.font = "900 42px system-ui, sans-serif";
-      ctx.fillText(vars.status_lulus, w / 2, 712);
+      var canvasNoteRows = [];
+      var noteLabelW = 84;
+      var noteSepW = 12;
+      var noteValW = rightColW - 24 - noteLabelW - noteSepW;
+      mCtx.font = "400 13.12px " + fontStack;
+      var cleanCatatanAdmin = sanitizeKeteranganText(snap.catatanAdmin);
+      if (cleanCatatanAdmin) {
+        var catLines = wrapCanvasLines(mCtx, stripHtmlToPlainText(cleanCatatanAdmin), noteValW);
+        if (catLines.length > 0) {
+          canvasNoteRows.push({ label: "Catatan", lines: catLines });
+        }
+      }
+      var extraNoteTotalLines = canvasNoteRows.reduce(function (acc, r) { return acc + r.lines.length; }, 0);
+      var extraNoteH = canvasNoteRows.length > 0 ? (12 + 20 + extraNoteTotalLines * 19.2 + (canvasNoteRows.length - 1) * 6) : 0;
 
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#0f2238";
-      ctx.font = "21px system-ui, sans-serif";
-      var kotaTgl = [vars.kota_surat, vars.tanggal_surat].filter(Boolean).join(", ");
-      ctx.fillText(kotaTgl, 540, 860);
-      ctx.fillText(vars.jabatan_ks + ",", 540, 892);
-      ctx.font = "bold 22px system-ui, sans-serif";
-      ctx.fillText(vars.nama_ks, 540, 1020);
-      if (vars.nip_ks && vars.nip_ks !== "-") {
-        ctx.font = "20px system-ui, sans-serif";
-        ctx.fillStyle = "#64748b";
-        ctx.fillText("NIP. " + vars.nip_ks, 540, 1050);
+      var signH = 0;
+      if (snap.showPengesahan) {
+        signH = 16 + 13;
+        if (snap.kotaTgl) signH += 18;
+        if (snap.jabatanKs) signH += 18;
+        signH += 66;
+        if (snap.namaKs) signH += 18;
+        if (snap.nipKs) signH += 17;
       }
 
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, h - 64, w, 64);
+      var rightColH = statusSecH + extraNoteH + signH;
+      var bodyContentH = isLandscape ? Math.max(leftColH, rightColH) : (leftColH + rightColH);
+      var bodyH = Math.ceil(bodyPadTop + bodyContentH + bodyPadBottom);
+      var footerH = 40;
+      var totalH = headerH + bodyH + footerH;
+
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(cardW * scale);
+      canvas.height = Math.round(totalH * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      drawRoundedRectPath(ctx, 0, 0, cardW, totalH, 18);
+      ctx.save();
+      ctx.clip();
+
       ctx.fillStyle = "#ffffff";
-      ctx.font = "600 19px system-ui, sans-serif";
+      ctx.fillRect(0, 0, cardW, totalH);
+
+      var headerGrad = ctx.createLinearGradient(0, 0, cardW, headerH);
+      headerGrad.addColorStop(0, palette.start);
+      headerGrad.addColorStop(0.52, palette.mid);
+      headerGrad.addColorStop(1, palette.end);
+      ctx.fillStyle = headerGrad;
+      ctx.fillRect(0, 0, cardW, headerH);
+
+      var y = headerPadTop;
+      if (snap.showLogo && logoImg) {
+        var badgeSize = 74;
+        var badgeX = (cardW - badgeSize) / 2;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.97)";
+        ctx.beginPath();
+        ctx.arc(cardW / 2, y + badgeSize / 2, badgeSize / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        var innerLogoBox = badgeSize - 14;
+        var natW = logoImg.naturalWidth || logoImg.width || innerLogoBox;
+        var natH = logoImg.naturalHeight || logoImg.height || innerLogoBox;
+        var fitRatio = Math.min(innerLogoBox / natW, innerLogoBox / natH);
+        var drawLW = natW * fitRatio;
+        var drawLH = natH * fitRatio;
+        ctx.drawImage(
+          logoImg,
+          badgeX + (badgeSize - drawLW) / 2,
+          y + (badgeSize - drawLH) / 2,
+          drawLW,
+          drawLH
+        );
+        y += badgeSize + 10;
+      }
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 18.88px " + fontStack;
+      judulLines.forEach(function (line) {
+        ctx.fillText(line, cardW / 2, y);
+        y += 23.6;
+      });
+
+      y += 4;
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "800 15.04px " + fontStack;
+      schoolLines.forEach(function (line) {
+        ctx.fillText(line, cardW / 2, y);
+        y += 19.6;
+      });
+
+      y += 3;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.font = "700 13.28px " + fontStack;
+      taLines.forEach(function (line) {
+        ctx.fillText(line, cardW / 2, y);
+        y += 17.5;
+      });
+
+      var leftX = bodyPadX;
+      var leftY = headerH + bodyPadTop;
+      var rightX = isLandscape ? (bodyPadX + leftColW + colGap) : bodyPadX;
+      var rightY = isLandscape ? (headerH + bodyPadTop) : (leftY + leftColH);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#334155";
+      ctx.font = "400 14.08px " + fontStack;
+      introLines.forEach(function (line) {
+        ctx.fillText(line, leftX, leftY);
+        leftY += 21.8;
+      });
+      if (introLines.length > 0) leftY += 14;
+
+      drawRoundedRectPath(ctx, leftX, leftY, leftColW, bioBoxH, 12);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.stroke();
+
+      var rowY = leftY + bioPadY;
+      bioRowsMetrics.forEach(function (rm) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "600 13.76px " + fontStack;
+        rm.labelLines.forEach(function (lLine, idx) {
+          ctx.fillText(lLine, leftX + bioPadX, rowY + 4 + idx * 19.5);
+        });
+        ctx.fillText(":", leftX + bioPadX + bioLabelW + 4, rowY + 4);
+
+        ctx.fillStyle = "#0f2238";
+        ctx.font = "700 13.76px " + fontStack;
+        rm.valLines.forEach(function (vLine, idx) {
+          ctx.fillText(vLine, leftX + bioPadX + bioLabelW + bioSepW, rowY + 4 + idx * 19.5);
+        });
+        rowY += rm.height;
+      });
+
+      var rY = rightY + 6;
+      var rightCenterX = rightX + rightColW / 2;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 13.44px " + fontStack;
+      ctx.fillText(snap.statusLabel || "Dinyatakan:", rightCenterX, rY);
+      rY += 26;
+
+      var stUpper = String(snap.statusValue || "LULUS").toUpperCase();
+      var isTidak = stUpper.indexOf("TIDAK") !== -1;
+      var isTunda = stUpper.indexOf("TUNDA") !== -1 || stUpper.indexOf("PENDING") !== -1;
+      var pillBg = isTidak ? "#fef2f2" : (isTunda ? "#fffbeb" : "#ecfdf5");
+      var pillBorder = isTidak ? "#fca5a5" : (isTunda ? "#fcd34d" : "#86efac");
+      var pillText = isTidak ? "#b91c1c" : (isTunda ? "#b45309" : "#15803d");
+
+      ctx.font = "900 21.12px " + fontStack;
+      var textW = ctx.measureText(stUpper).width;
+      ctx.font = "600 11.52px " + fontStack;
+      var maxKetW = pillKetLines.reduce(function (m, l) { return Math.max(m, ctx.measureText(l).width); }, 0);
+      var pillW = Math.min(rightColW, Math.max(220, Math.max(textW, maxKetW) + 48));
+      var pillH = pillBoxH;
+      var pillX = rightCenterX - pillW / 2;
+
+      drawRoundedRectPath(ctx, pillX, rY, pillW, pillH, 12);
+      ctx.fillStyle = pillBg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = pillBorder;
+      ctx.stroke();
+
+      ctx.fillStyle = pillText;
+      if (pillKetLines.length === 0) {
+        ctx.font = "900 21.12px " + fontStack;
+        ctx.textBaseline = "middle";
+        ctx.fillText(stUpper, rightCenterX, rY + pillH / 2 + 1);
+        ctx.textBaseline = "top";
+      } else {
+        ctx.textBaseline = "top";
+        ctx.font = "900 21.12px " + fontStack;
+        var pInnerY = rY + 10;
+        ctx.fillText(stUpper, rightCenterX, pInnerY);
+        pInnerY += 29;
+        ctx.font = "600 11.52px " + fontStack;
+        pillKetLines.forEach(function (kLine) {
+          ctx.fillText(kLine, rightCenterX, pInnerY);
+          pInnerY += 15.6;
+        });
+      }
+      rY += pillH + 10;
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "400 13.76px " + fontStack;
+      statusMsgLines.forEach(function (line) {
+        ctx.fillText(line, rightCenterX, rY);
+        rY += 20.6;
+      });
+      rY += 14;
+
+      if (canvasNoteRows.length > 0) {
+        rY += 12;
+        var noteBoxH = 20 + extraNoteTotalLines * 19.2 + (canvasNoteRows.length - 1) * 6;
+        drawRoundedRectPath(ctx, rightX, rY, rightColW, noteBoxH, 10);
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fill();
+
+        ctx.fillStyle = palette.accent;
+        ctx.fillRect(rightX, rY + 2, 3.5, noteBoxH - 4);
+
+        ctx.textAlign = "left";
+        var nY = rY + 10;
+        canvasNoteRows.forEach(function (nr, rowIdx) {
+          if (rowIdx > 0) nY += 6;
+          ctx.fillStyle = "#0f2238";
+          ctx.font = "700 13.12px " + fontStack;
+          ctx.fillText(nr.label, rightX + 12, nY);
+          ctx.fillStyle = "#64748b";
+          ctx.fillText(":", rightX + 12 + noteLabelW + 3, nY);
+          ctx.fillStyle = "#334155";
+          ctx.font = "400 13.12px " + fontStack;
+          nr.lines.forEach(function (line) {
+            ctx.fillText(line, rightX + 12 + noteLabelW + noteSepW, nY);
+            nY += 19.2;
+          });
+        });
+        rY += noteBoxH;
+      }
+
+      if (snap.showPengesahan) {
+        rY += 16;
+        ctx.save();
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(rightX, rY);
+        ctx.lineTo(rightX + rightColW, rY);
+        ctx.stroke();
+        ctx.restore();
+
+        rY += 12;
+        var signBoxW = Math.min(215, rightColW);
+        var signX = rightX + rightColW - signBoxW;
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#0f2238";
+        ctx.font = "400 13.12px " + fontStack;
+
+        if (snap.kotaTgl) {
+          ctx.fillText(snap.kotaTgl, signX, rY);
+          rY += 18;
+        }
+        if (snap.jabatanKs) {
+          ctx.fillText(snap.jabatanKs, signX, rY);
+          rY += 18;
+        }
+
+        var mediaTop = rY + 4;
+        if (ttdImg) {
+          var tW = ttdImg.naturalWidth || ttdImg.width || 145;
+          var tH = ttdImg.naturalHeight || ttdImg.height || 54;
+          var tRatio = Math.min(145 / tW, 54 / tH);
+          var drawTW = tW * tRatio;
+          var drawTH = tH * tRatio;
+          ctx.drawImage(ttdImg, signX, mediaTop + (58 - drawTH) / 2, drawTW, drawTH);
+        }
+        if (stempelImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          ctx.drawImage(stempelImg, signX - 18, mediaTop - 6, 68, 68);
+          ctx.restore();
+        }
+        rY += 66;
+
+        if (snap.namaKs) {
+          ctx.fillStyle = "#0f2238";
+          ctx.font = "800 13.12px " + fontStack;
+          ctx.fillText(snap.namaKs, signX, rY);
+          var nameWidth = ctx.measureText(snap.namaKs).width;
+          ctx.fillRect(signX, rY + 15.5, nameWidth, 1.2);
+          rY += 18;
+        }
+        if (snap.nipKs) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "400 12.48px " + fontStack;
+          ctx.fillText(snap.nipKs, signX, rY);
+        }
+      }
+
+      var footerY = headerH + bodyH;
+      var footerGrad = ctx.createLinearGradient(0, footerY, cardW, totalH);
+      footerGrad.addColorStop(0, palette.start);
+      footerGrad.addColorStop(0.52, palette.mid);
+      footerGrad.addColorStop(1, palette.end);
+      ctx.fillStyle = footerGrad;
+      ctx.fillRect(0, footerY, cardW, footerH);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+      ctx.font = "600 11.84px " + fontStack;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillText(snap.footerLeft || "", 18, footerY + footerH / 2);
       ctx.textAlign = "right";
-      ctx.fillText(vars.nama_sekolah, w - 40, h - 25);
+      ctx.fillText(snap.footerRight || "", cardW - 18, footerY + footerH / 2);
+
+      ctx.restore();
+
+      drawRoundedRectPath(ctx, 0.5, 0.5, cardW - 1, totalH - 1, 18);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.stroke();
+
+      var ext = snap.format === "png" ? "png" : "jpg";
+      var mime = snap.format === "png" ? "image/png" : "image/jpeg";
+      var dataUrl = canvas.toDataURL(mime, 0.95);
 
       var link = document.createElement("a");
-      var safeName = (vars.nama_siswa || "siswa").replace(/[^a-zA-Z0-9_-]+/g, "_");
-      link.download = "Pengumuman_Kelulusan_" + safeName + ".png";
-      link.href = canvas.toDataURL("image/png");
+      var safeName = (snap.namaSiswa || "siswa").replace(/[^a-zA-Z0-9_-]+/g, "_");
+      link.download = "Pengumuman_Kelulusan_" + safeName + "." + ext;
+      link.href = dataUrl;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast("Kartu pengumuman berhasil disimpan.");
-    } catch (_) {
-      showToast("Gunakan tangkapan layar atau cetak halaman untuk menyimpan.", true);
-    } finally {
+      showToast("Kartu pengumuman berhasil disimpan (" + ext.toUpperCase() + " HD).");
+    }).catch(function () {
+      showToast("Gagal membuat gambar kartu. Silakan coba cetak halaman.", true);
+    }).finally(function () {
       if (btn) btn.disabled = false;
       if (label) label.textContent = "Simpan Pengumuman";
-    }
+    });
   }
 
   function printOrDownloadDocument(docType) {
@@ -1602,10 +2236,122 @@
     var isDark = current === "dark";
     var moon = byId("themeIconMoon");
     var sun = byId("themeIconSun");
-    var label = byId("themeToggleLabel");
+    var btnTheme = byId("btnToggleTheme");
     if (moon) moon.classList.toggle("hidden", isDark);
     if (sun) sun.classList.toggle("hidden", !isDark);
-    if (label) label.textContent = isDark ? "Terang" : "Gelap";
+    if (btnTheme) {
+      var titleText = isDark ? "Ganti ke Tema Terang" : "Ganti ke Tema Gelap";
+      btnTheme.setAttribute("title", titleText);
+      btnTheme.setAttribute("aria-label", titleText);
+    }
+  }
+
+  function fitAnnouncementCardToViewport() {
+    var card = byId("annCardShell");
+    if (!card) return;
+    if (!state.isFullscreen) {
+      card.style.removeProperty("--ann-fs-scale");
+      return;
+    }
+
+    card.style.setProperty("--ann-fs-scale", "1");
+    var cardW = card.offsetWidth || 480;
+    var cardH = card.offsetHeight || 640;
+    var availW = Math.max(240, window.innerWidth - 24);
+    var availH = Math.max(240, window.innerHeight - 24);
+
+    var scaleW = availW / cardW;
+    var scaleH = availH / cardH;
+    var scale = Math.min(scaleW, scaleH);
+    if (!Number.isFinite(scale) || scale <= 0) scale = 1;
+    // Batasi perbesaran berlebih pada layar desktop besar agar tetap proporsional
+    scale = Math.min(scale, 1.35);
+    card.style.setProperty("--ann-fs-scale", scale.toFixed(4));
+  }
+
+  function syncFullscreenUi() {
+    var active = Boolean(state.isFullscreen);
+    document.documentElement.classList.toggle("is-card-fullscreen", active);
+    document.body.classList.toggle("is-card-fullscreen", active);
+
+    var iconExpand = byId("fullscreenIconExpand");
+    var iconCompress = byId("fullscreenIconCompress");
+    var btnFs = byId("btnToggleFullscreen");
+    var btnExitFloat = byId("btnExitFullscreenFloat");
+
+    if (iconExpand) iconExpand.classList.toggle("hidden", active);
+    if (iconCompress) iconCompress.classList.toggle("hidden", !active);
+    if (btnExitFloat) btnExitFloat.classList.toggle("hidden", !active);
+    if (btnFs) {
+      var label = active ? "Keluar Layar Penuh" : "Layar Penuh Kartu Pengumuman";
+      btnFs.setAttribute("title", label);
+      btnFs.setAttribute("aria-label", label);
+    }
+
+    if (active) {
+      requestAnimationFrame(fitAnnouncementCardToViewport);
+    } else {
+      var card = byId("annCardShell");
+      if (card) card.style.removeProperty("--ann-fs-scale");
+    }
+  }
+
+  function enterCardFullscreen() {
+    if (state.isFullscreen) return;
+    if (state.activePage !== "pengumuman") {
+      switchStudentPage("pengumuman");
+    }
+    state.isFullscreen = true;
+    syncFullscreenUi();
+
+    // Simpan state history agar tombol Back di HP otomatis keluar dari Full Screen
+    try {
+      window.history.pushState({ pkCardFullscreen: true }, "");
+      state.fullscreenHistoryPushed = true;
+    } catch (_) {
+      state.fullscreenHistoryPushed = false;
+    }
+
+    // Minta Native Fullscreen API bila didukung browser (tetap bekerja tanpa error di iOS)
+    try {
+      var docEl = document.documentElement;
+      if (docEl && docEl.requestFullscreen && !document.fullscreenElement) {
+        var p = docEl.requestFullscreen();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+  function exitCardFullscreen(fromPopstate) {
+    if (!state.isFullscreen) return;
+    state.isFullscreen = false;
+    syncFullscreenUi();
+
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        var p = document.exitFullscreen();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      }
+    } catch (_) {}
+
+    if (!fromPopstate && state.fullscreenHistoryPushed) {
+      state.fullscreenHistoryPushed = false;
+      try {
+        if (window.history.state && window.history.state.pkCardFullscreen) {
+          window.history.back();
+        }
+      } catch (_) {}
+    } else {
+      state.fullscreenHistoryPushed = false;
+    }
+  }
+
+  function toggleCardFullscreen() {
+    if (state.isFullscreen) {
+      exitCardFullscreen(false);
+    } else {
+      enterCardFullscreen();
+    }
   }
 
   function bindUiEvents() {
@@ -1622,6 +2368,62 @@
         syncThemeUi();
       });
     }
+
+    var btnFullscreen = byId("btnToggleFullscreen");
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener("click", toggleCardFullscreen);
+    }
+
+    var btnExitFloat = byId("btnExitFullscreenFloat");
+    if (btnExitFloat) {
+      btnExitFloat.addEventListener("click", function () {
+        exitCardFullscreen(false);
+      });
+    }
+
+    window.addEventListener("popstate", function () {
+      if (state.isFullscreen) {
+        exitCardFullscreen(true);
+      }
+    });
+
+    document.addEventListener("fullscreenchange", function () {
+      if (!document.fullscreenElement && state.isFullscreen) {
+        // Jika pengguna keluar dari native fullscreen lewat gesture sistem, tetap keluar bersih
+        exitCardFullscreen(false);
+      } else if (state.isFullscreen) {
+        requestAnimationFrame(fitAnnouncementCardToViewport);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e && e.key === "Escape" && state.isFullscreen) {
+        exitCardFullscreen(false);
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (state.isFullscreen) {
+        fitAnnouncementCardToViewport();
+      }
+    });
+
+    window.addEventListener("orientationchange", function () {
+      if (state.isFullscreen) {
+        setTimeout(fitAnnouncementCardToViewport, 120);
+      }
+    });
+
+    ["annLogoImg", "annSignStempel", "annSignTtd"].forEach(function (imgId) {
+      var imgEl = byId(imgId);
+      if (imgEl) {
+        imgEl.addEventListener("load", function () {
+          if (state.isFullscreen) {
+            fitAnnouncementCardToViewport();
+          }
+        });
+      }
+    });
 
     var btnNavPengumuman = byId("btnNavPengumuman");
     if (btnNavPengumuman) {
@@ -1672,11 +2474,6 @@
       btnBackFromTranskripDriveMissing.addEventListener("click", function () {
         switchStudentPage("pengumuman");
       });
-    }
-
-    var btnSave = byId("btnSaveAnnouncement");
-    if (btnSave) {
-      btnSave.addEventListener("click", saveAnnouncementCardImage);
     }
 
     var btnPrintSkl = byId("btnPrintSkl");
