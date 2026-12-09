@@ -2353,112 +2353,327 @@
     }
 
     .ann-live-card {
+      --ann-grad-start: #0f2d48;
+      --ann-grad-mid: #154d79;
+      --ann-grad-end: #1c7274;
+      --ann-accent: #154d79;
       width: 100%;
-      max-width: 520px;
-      border-radius: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+      border-radius: 18px;
       overflow: hidden;
       background: #ffffff;
       color: #0f2238;
-      border: 1.5px solid #cbd5e1;
-      box-shadow: 0 12px 30px rgba(15, 34, 56, 0.14);
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 18px 42px -14px rgba(15, 45, 72, 0.25);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
     }
 
     .ann-live-card.is-landscape {
       max-width: 780px;
     }
 
+    .ann-live-card[data-ann-theme="blue-teal"] {
+      --ann-grad-start: #0f2d48;
+      --ann-grad-mid: #154d79;
+      --ann-grad-end: #1c7274;
+      --ann-accent: #154d79;
+    }
+
+    .ann-live-card[data-ann-theme="emerald-gold"] {
+      --ann-grad-start: #064e3b;
+      --ann-grad-mid: #0f766e;
+      --ann-grad-end: #115e59;
+      --ann-accent: #0f766e;
+    }
+
+    .ann-live-card[data-ann-theme="navy-royal"] {
+      --ann-grad-start: #102a4c;
+      --ann-grad-mid: #1e3a8a;
+      --ann-grad-end: #2563eb;
+      --ann-accent: #1e3a8a;
+    }
+
+    .ann-live-card[data-ann-theme="maroon-classic"] {
+      --ann-grad-start: #4c0519;
+      --ann-grad-mid: #881337;
+      --ann-grad-end: #9f1239;
+      --ann-accent: #881337;
+    }
+
     .ann-live-header {
-      padding: 20px 22px;
+      padding: 22px 20px 20px;
       text-align: center;
       color: #ffffff;
-      background: linear-gradient(135deg, #0f2d48 0%, #154d79 55%, #1c7274 100%);
-    }
-
-    .ann-live-card[data-ann-theme="emerald-gold"] .ann-live-header,
-    .ann-live-card[data-ann-theme="emerald-gold"] .ann-live-footer {
-      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #115e59 100%);
-    }
-
-    .ann-live-card[data-ann-theme="navy-royal"] .ann-live-header,
-    .ann-live-card[data-ann-theme="navy-royal"] .ann-live-footer {
-      background: linear-gradient(135deg, #102a4c 0%, #1e3a8a 55%, #2563eb 100%);
-    }
-
-    .ann-live-card[data-ann-theme="maroon-classic"] .ann-live-header,
-    .ann-live-card[data-ann-theme="maroon-classic"] .ann-live-footer {
-      background: linear-gradient(135deg, #4c0519 0%, #881337 55%, #9f1239 100%);
+      background: linear-gradient(135deg, var(--ann-grad-start) 0%, var(--ann-grad-mid) 52%, var(--ann-grad-end) 100%);
+      position: relative;
     }
 
     .ann-live-logo-circle {
-      width: 64px;
-      height: 64px;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.97);
       margin: 0 auto 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      padding: 7px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
     }
 
     .ann-live-logo-circle img {
       width: 100%;
       height: 100%;
       object-fit: contain;
+      display: block;
+    }
+
+    .ann-live-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .ann-live-school {
+      margin: 4px 0 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #fde68a;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+
+    .ann-live-year {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.92);
+      text-transform: uppercase;
+      line-height: 1.3;
     }
 
     .ann-live-body {
-      padding: 20px 22px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
+      padding: 20px 22px 18px;
+      background: #ffffff;
+      color: #0f2238;
     }
 
-    .ann-live-card.is-landscape .ann-live-body {
-      grid-template-columns: 1.1fr 0.9fr;
-      align-items: start;
+    .ann-live-body-grid {
+      display: block;
+    }
+
+    .ann-live-card.is-landscape .ann-live-body-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 20px;
+      align-items: start;
+    }
+
+    .ann-live-intro {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #334155;
+      text-align: justify;
     }
 
     .ann-live-bio-box {
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 10px;
-      font-size: 0.84rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .ann-live-bio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .ann-live-bio-table td {
+      padding: 4px 2px;
+      vertical-align: top;
+    }
+
+    .ann-live-bio-label {
+      width: 38%;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .ann-live-bio-sep {
+      width: 12px;
+      color: #64748b;
+      text-align: center;
+    }
+
+    .ann-live-bio-val {
+      color: #0f2238;
+      font-weight: 700;
     }
 
     .ann-live-status-box {
       text-align: center;
-      padding: 8px 4px;
+      margin: 6px 0 14px;
+    }
+
+    .ann-live-status-label {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #64748b;
     }
 
     .ann-live-pill {
-      display: inline-block;
-      padding: 8px 26px;
-      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 210px;
+      padding: 10px 24px;
+      border-radius: 12px;
       background: #ecfdf5;
       color: #15803d;
       border: 2px solid #86efac;
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       font-weight: 900;
-      letter-spacing: 0.04em;
-      margin: 6px 0 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .ann-live-status-msg {
+      margin: 10px 0 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #334155;
+    }
+
+    .ann-live-extra-note {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border-left: 3.5px solid var(--ann-accent);
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #334155;
+      text-align: left;
+    }
+
+    .ann-live-note-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      line-height: 1.46;
+    }
+
+    .ann-live-note-table td {
+      padding: 2px 0;
+      vertical-align: top;
+    }
+
+    .ann-live-note-table tr + tr td {
+      padding-top: 6px;
+    }
+
+    .ann-live-note-label {
+      width: 84px;
+      font-weight: 700;
+      color: #0f2238;
+      white-space: nowrap;
+    }
+
+    .ann-live-note-sep {
+      width: 12px;
+      text-align: center;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .ann-live-note-val {
+      color: #334155;
+    }
+
+    .ann-live-sign-wrap {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ann-live-sign-box {
+      width: 215px;
+      text-align: left;
+      font-size: 0.82rem;
+      color: #0f2238;
+      position: relative;
+    }
+
+    .ann-live-sign-line {
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .ann-live-sign-media {
+      position: relative;
+      height: 58px;
+      margin: 4px 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .ann-live-sign-ttd {
+      max-height: 54px;
+      max-width: 145px;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ann-live-sign-stempel {
+      position: absolute;
+      left: -18px;
+      top: -6px;
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      z-index: 2;
+      opacity: 0.88;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    .ann-live-sign-name {
+      margin: 0;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+    .ann-live-sign-nip {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
+      color: #64748b;
     }
 
     .ann-live-footer {
-      padding: 10px 18px;
+      padding: 11px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      color: #ffffff;
-      background: linear-gradient(135deg, #0f2d48 0%, #154d79 55%, #1c7274 100%);
+      color: rgba(255, 255, 255, 0.94);
+      background: linear-gradient(135deg, var(--ann-grad-start) 0%, var(--ann-grad-mid) 52%, var(--ann-grad-end) 100%);
     }
 
     @media (max-width: 640px) {
@@ -4124,7 +4339,7 @@
                     <span class="unified-step-badge">1</span>
                     <div>
                       <h2 class="unified-doc-section-title">Redaksi Kartu Pengumuman</h2>
-                      <p class="unified-doc-section-sub">Atur judul, paragraf pembuka, identitas siswa, pesan kelulusan, pengesahan, dan tombol aksi kartu.</p>
+                      <p class="unified-doc-section-sub">Atur judul, paragraf pembuka, identitas siswa, pesan kelulusan, dan pengesahan kartu.</p>
                     </div>
                   </div>
                 </div>
@@ -4214,71 +4429,13 @@
               </div>
             </div>
 
-            <div class="section-soft-box" style="margin-bottom:0;">
-              <label class="form-label" style="margin-bottom:8px;">Tombol Aksi di Bawah Kartu Pengumuman Siswa</label>
-              <div class="chk-flex-grid" style="margin-bottom:10px;">
-                <label><input id="red-ann-tampil-btn-skl" type="checkbox" checked> Tombol Download SKL</label>
-                <label><input id="red-ann-tampil-btn-transkrip" type="checkbox" checked> Tombol Download Transkrip Nilai</label>
-                <label><input id="red-ann-tampil-btn-custom" type="checkbox"> Tombol Link File Custom (Google Drive / Cloud)</label>
-              </div>
-              <div class="grid-2">
-                <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label" for="red-ann-custom-btn-label">Label Tombol Custom</label>
-                  <input id="red-ann-custom-btn-label" class="input" type="text" placeholder="Download Berkas Kelulusan">
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label" for="red-ann-custom-btn-url">URL Link File Custom</label>
-                  <input id="red-ann-custom-btn-url" class="input" type="url" placeholder="https://drive.google.com/...">
-                </div>
-              </div>
-            </div>
-          
               </div>
 
-              <!-- Bagian 2: Pengaturan Kertas & Tata Letak Kartu Pengumuman -->
-              <div id="sub-dok-pengumuman" class="unified-doc-section">
-                <div class="unified-doc-section-head">
-                  <div class="unified-doc-section-title-wrap">
-                    <span class="unified-step-badge">2</span>
-                    <div>
-                      <h2 class="unified-doc-section-title">Pengaturan Kertas &amp; Tata Letak Kartu Pengumuman</h2>
-                      <p class="unified-doc-section-sub">Sesuaikan orientasi kartu, tema warna gradasi, dan format unduhan kartu pengumuman siswa.</p>
-                    </div>
-                  </div>
-                </div>
-            <div class="grid-3">
-              <div class="form-group">
-                <label class="form-label" for="doc-ann-orientasi">Orientasi Kartu Pengumuman</label>
-                <select id="doc-ann-orientasi" class="select">
-                  <option value="portrait">Portrait (Vertikal — Cocok di HP)</option>
-                  <option value="landscape">Landscape (Melebar — 2 Kolom)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-ann-tema">Tema Warna Gradasi Kartu</label>
-                <select id="doc-ann-tema" class="select">
-                  <option value="blue-teal">Biru Navy – Teal (Default)</option>
-                  <option value="emerald-gold">Hijau Emerald – Teal</option>
-                  <option value="navy-royal">Biru Royal – Navy</option>
-                  <option value="maroon-classic">Merah Marun Klasik</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="doc-ann-format">Format Tombol Simpan Pengumuman</label>
-                <select id="doc-ann-format" class="select">
-                  <option value="jpg">Gambar Kartu HD (.JPG)</option>
-                  <option value="pdf">Dokumen PDF (.PDF)</option>
-                </select>
-              </div>
-            </div>
-          
-              </div>
-
-              <!-- Bagian 3: Live Preview Kartu Pengumuman -->
+              <!-- Bagian 2: Live Preview Kartu Pengumuman -->
               <div id="preview-pane-pengumuman" class="unified-doc-section">
                 <div class="unified-doc-section-head">
                   <div class="unified-doc-section-title-wrap">
-                    <span class="unified-step-badge">3</span>
+                    <span class="unified-step-badge">2</span>
                     <div>
                       <h2 class="unified-doc-section-title">Live Preview Kartu Pengumuman</h2>
                       <p class="unified-doc-section-sub">Pratinjau langsung tampilan kartu pengumuman yang dilihat siswa saat login.</p>
@@ -4731,7 +4888,6 @@
           </div>
 
           <div class="unified-action-bar">
-            <button type="button" id="btn-open-full-preview" class="btn btn-outline btn-sm">Buka Halaman Pratinjau Penuh</button>
             <button type="button" id="btn-save-redaksi" class="btn btn-primary">Simpan Redaksi &amp; Pengaturan Dokumen</button>
           </div>
         </div>
@@ -6292,6 +6448,363 @@
           }
         });
         obs.observe(titleEl, { childList: true, characterData: true, subtree: true });
+      }
+    })();
+  </script>
+  <script>
+    /* Sinkronisasi 1:1 Live Preview Kartu Pengumuman Admin dengan Halaman Siswa */
+    (function () {
+      var BULAN_ID = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+
+      var MONTH_LOOKUP = {
+        januari: 0, jan: 0, january: 0,
+        februari: 1, feb: 1, pebruari: 1, peb: 1, february: 1,
+        maret: 2, mar: 2, march: 2,
+        april: 3, apr: 3,
+        mei: 4, may: 4,
+        juni: 5, jun: 5, june: 5,
+        juli: 6, jul: 6, july: 6,
+        agustus: 7, agu: 7, agust: 7, agt: 7, aug: 7, august: 7,
+        september: 8, sep: 8, sept: 8,
+        oktober: 9, okt: 9, oct: 9, october: 9,
+        november: 10, nov: 10, nopember: 10, nop: 10,
+        desember: 11, des: 11, dec: 11, december: 11
+      };
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function formatDateIndonesian(rawVal) {
+        if (rawVal === null || rawVal === undefined) return "";
+        var s = String(rawVal).trim();
+        if (!s || s === "-") return s;
+
+        // 1. YYYY-MM-DD atau YYYY/MM/DD (opsional dengan timestamp)
+        var isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+        if (isoMatch) {
+          var y1 = parseInt(isoMatch[1], 10);
+          var m1 = parseInt(isoMatch[2], 10) - 1;
+          var d1 = parseInt(isoMatch[3], 10);
+          if (m1 >= 0 && m1 <= 11 && d1 >= 1 && d1 <= 31) {
+            return pad2(d1) + " " + BULAN_ID[m1] + " " + y1;
+          }
+        }
+
+        // 2. DD/MM/YYYY atau DD-MM-YYYY
+        var dmyMatch = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+        if (dmyMatch) {
+          var d2 = parseInt(dmyMatch[1], 10);
+          var m2 = parseInt(dmyMatch[2], 10) - 1;
+          var y2 = parseInt(dmyMatch[3], 10);
+          if (m2 >= 0 && m2 <= 11 && d2 >= 1 && d2 <= 31) {
+            return pad2(d2) + " " + BULAN_ID[m2] + " " + y2;
+          }
+        }
+
+        // 3. D Mmmm YYYY atau DD Mmm YYYY (mis. "2 Juni 2026" -> "02 Juni 2026")
+        var textMatch = s.match(/^(\d{1,2})\s+([A-Za-z.]+)\s+(\d{4})$/);
+        if (textMatch) {
+          var d3 = parseInt(textMatch[1], 10);
+          var mKey = textMatch[2].replace(/\./g, "").toLowerCase();
+          var y3 = parseInt(textMatch[3], 10);
+          if (Object.prototype.hasOwnProperty.call(MONTH_LOOKUP, mKey) && d3 >= 1 && d3 <= 31) {
+            return pad2(d3) + " " + BULAN_ID[MONTH_LOOKUP[mKey]] + " " + y3;
+          }
+        }
+
+        return s;
+      }
+
+      function formatTtlIndonesian(rawTtl, tempatLahir, tanggalLahir) {
+        var tmp = String(tempatLahir || "").trim();
+        var tgl = String(tanggalLahir || "").trim();
+        if (tmp || tgl) {
+          var fmtDate = tgl ? formatDateIndonesian(tgl) : "";
+          if (tmp && fmtDate) return tmp + ", " + fmtDate;
+          return tmp || fmtDate;
+        }
+        var raw = String(rawTtl || "").trim();
+        if (!raw || raw === "-") return "-";
+        var commaIdx = raw.lastIndexOf(",");
+        if (commaIdx !== -1) {
+          var placePart = raw.slice(0, commaIdx).trim();
+          var datePart = raw.slice(commaIdx + 1).trim();
+          var fmtPart = formatDateIndonesian(datePart);
+          return placePart ? (placePart + ", " + fmtPart) : fmtPart;
+        }
+        return formatDateIndonesian(raw);
+      }
+
+      function esc(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatRich(text) {
+        if (!text) return "";
+        var raw = String(text);
+        if (/<(p|br|strong|b|em|i|u|span|div)\b/i.test(raw)) {
+          return raw
+            .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+            .replace(/\son\w+\s*=\s*["'][^"']*["']/gi, "");
+        }
+        return esc(raw).split(/\r?\n/).join("<br>");
+      }
+
+      function applyVars(tpl, vars) {
+        if (!tpl) return "";
+        return String(tpl).replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, function (_, k) {
+          var key = k.toLowerCase();
+          return Object.prototype.hasOwnProperty.call(vars, key) ? vars[key] : "";
+        });
+      }
+
+      function valOf(id, fallback) {
+        var el = document.getElementById(id);
+        if (!el) return fallback || "";
+        var v = (el.value || "").trim();
+        return v !== "" ? v : (fallback || "");
+      }
+
+      function chkOf(id, fallback) {
+        var el = document.getElementById(id);
+        return el ? Boolean(el.checked) : Boolean(fallback);
+      }
+
+      function imgSrcOf(id) {
+        var el = document.getElementById(id);
+        if (!el) return "";
+        var src = el.getAttribute("src") || el.src || "";
+        if (!src || src === window.location.href || el.classList.contains("hidden")) return "";
+        return src;
+      }
+
+      function getSampleStudentVars() {
+        var schoolEl = document.getElementById("sidebar-school-name");
+        var taEl = document.getElementById("sidebar-ta-text");
+        var namaSekolah = (schoolEl && schoolEl.textContent.trim()) || "NAMA SEKOLAH";
+        var taRaw = (taEl && taEl.textContent.trim()) || "2025/2026";
+        var tahunAjaran = taRaw.replace(/^TA\s*/i, "").trim() || "2025/2026";
+
+        var sample = {
+          nama_siswa: "Adinda Sekar Arum",
+          nis: "2026027",
+          nisn: "8100100027",
+          tempat_lahir: "Jakarta",
+          tanggal_lahir: "15 Agustus 2008",
+          ttl: "Jakarta, 15 Agustus 2008",
+          rombel: "XII MIPA 1",
+          jurusan: "MIPA",
+          nama_ortu: "Fajar Sidik",
+          status_lulus: "LULUS",
+          keterangan: "",
+          nama_sekolah: namaSekolah,
+          tahun_ajaran: tahunAjaran
+        };
+
+        try {
+          var rawPrev = sessionStorage.getItem("pk_admin_preview_payload") || localStorage.getItem("pk_admin_preview_payload");
+          if (rawPrev) {
+            var parsed = JSON.parse(rawPrev);
+            var st = (parsed && (parsed.sampleStudent || parsed.siswa)) || null;
+            if (st) {
+              if (st.nama_siswa || st.nama) sample.nama_siswa = st.nama_siswa || st.nama;
+              if (st.nis) sample.nis = st.nis;
+              if (st.nisn) sample.nisn = st.nisn;
+              var rawTmp = st.tempat_lahir || st.tmp_lahir || "";
+              var rawTgl = st.tanggal_lahir || st.tgl_lahir || "";
+              if (rawTmp) sample.tempat_lahir = rawTmp;
+              if (rawTgl) sample.tanggal_lahir = formatDateIndonesian(rawTgl);
+              sample.ttl = formatTtlIndonesian(st.ttl, rawTmp, rawTgl);
+              if (st.rombel_nama || st.rombel || st.kelas) sample.rombel = st.rombel_nama || st.rombel || st.kelas;
+              if (st.jurusan) sample.jurusan = st.jurusan;
+              if (st.nama_ortu) sample.nama_ortu = st.nama_ortu;
+              if (st.keterangan !== undefined && st.keterangan !== null) {
+                sample.keterangan = String(st.keterangan).trim();
+              }
+            }
+          }
+        } catch (_) {}
+
+        return sample;
+      }
+
+      function renderUnifiedAnnLivePreview() {
+        var container = document.getElementById("doc-live-preview-ann");
+        if (!container) return;
+
+        var vars = getSampleStudentVars();
+        var theme = valOf("doc-ann-tema", "blue-teal");
+        var orientasi = valOf("doc-ann-orientasi", "portrait").toLowerCase();
+
+        container.setAttribute("data-ann-theme", theme);
+        container.classList.toggle("is-landscape", orientasi === "landscape");
+
+        var judul = applyVars(valOf("red-ann-judul", "PENGUMUMAN KELULUSAN"), vars);
+        var labelDinyatakan = valOf("red-ann-label-dinyatakan", "Dinyatakan:");
+        var defaultIntro = "Berdasarkan hasil rapat pleno dewan guru " + vars.nama_sekolah + " tentang penetapan kelulusan peserta didik Tahun Ajaran " + vars.tahun_ajaran + ", dengan ini menerangkan bahwa:";
+        var paragrafAwal = applyVars(valOf("red-ann-paragraf-awal", defaultIntro), vars);
+        var defaultLulus = "Selamat! Anda dinyatakan LULUS. Silakan mengunduh Surat Keterangan Kelulusan (SKL) dan Transkrip Nilai melalui tombol di bawah ini.";
+        var kataLulus = applyVars(valOf("red-ann-kata-lulus", defaultLulus), vars);
+
+        var tampilKet = chkOf("red-ann-tampil-ket", false);
+        var ketTambahan = applyVars(valOf("red-ann-ket-tambahan", ""), vars).trim();
+        var showCatatanAdmin = tampilKet && Boolean(ketTambahan);
+        var keteranganSiswa = String(vars.keterangan || "").trim();
+        var showKeteranganSiswa = Boolean(keteranganSiswa);
+
+        var tampilLogo = chkOf("red-ann-tampil-logo", true);
+        var logoSrc = imgSrcOf("preview-logo_sekolah");
+        var tampilPengesahan = chkOf("red-ann-tampil-pengesahan", true);
+        var tampilKotaTgl = chkOf("red-ann-tampil-kota-tgl", true);
+        var tampilJabatan = chkOf("red-ann-tampil-jabatan", true);
+        var tampilTtd = chkOf("red-ann-tampil-ttd", true);
+        var tampilStempel = chkOf("red-ann-tampil-stempel", true);
+        var tampilNamaKs = chkOf("red-ann-tampil-nama-ks", true);
+        var tampilNipKs = chkOf("red-ann-tampil-nip-ks", true);
+
+        var namaKs = valOf("red-ann-nama-ks", "Kepala Sekolah");
+        var nipKs = valOf("red-ann-nip-ks", "");
+        var jabKs = valOf("red-ann-jabatan-ks", "Kepala Sekolah");
+        var kota = valOf("red-ann-kota", "");
+        var tglRaw = valOf("red-ann-tgl", "");
+        var tglFormatted = formatDateIndonesian(tglRaw);
+        var kotaTgl = [kota, tglFormatted].filter(Boolean).join(", ");
+        var nipFmt = nipKs && nipKs !== "-" ? (/^NIP/i.test(nipKs) ? nipKs : "NIP. " + nipKs) : "";
+
+        var ttdSrc = imgSrcOf("preview-ttd_ks");
+        var stempelSrc = imgSrcOf("preview-stempel");
+
+        var fieldMap = {
+          nama: ["Nama Peserta Didik", vars.nama_siswa],
+          nis: ["Nomor Induk Siswa (NIS)", vars.nis],
+          nisn: ["NISN", vars.nisn],
+          nis_nisn: ["NIS / NISN", vars.nis + " / " + vars.nisn],
+          ttl: ["Tempat, Tanggal Lahir", vars.ttl],
+          rombel: ["Kelas / Rombel", vars.rombel],
+          jurusan: ["Kompetensi / Jurusan", vars.jurusan],
+          nama_ortu: ["Nama Orang Tua / Wali", vars.nama_ortu]
+        };
+
+        var checkedFields = [];
+        document.querySelectorAll(".ann-bio-chk:checked").forEach(function (cb) {
+          if (fieldMap[cb.value]) checkedFields.push(fieldMap[cb.value]);
+        });
+        if (checkedFields.length === 0) {
+          checkedFields = [fieldMap.nama, fieldMap.nis_nisn, fieldMap.ttl, fieldMap.rombel];
+        }
+
+        var bioRowsHtml = checkedFields.map(function (r) {
+          return '<tr><td class="ann-live-bio-label">' + esc(r[0]) + '</td><td class="ann-live-bio-sep">:</td><td class="ann-live-bio-val">' + esc(r[1]) + '</td></tr>';
+        }).join("");
+
+        var now = new Date();
+        var stamp = pad2(now.getDate()) + " " + BULAN_ID[now.getMonth()] + " " + now.getFullYear() + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+
+        var logoHtml = (tampilLogo && logoSrc)
+          ? '<div class="ann-live-logo-circle"><img src="' + esc(logoSrc) + '" alt="Logo Sekolah"></div>'
+          : "";
+
+        var noteRows = [];
+        if (showCatatanAdmin) {
+          noteRows.push(
+            '<tr><td class="ann-live-note-label">Catatan</td><td class="ann-live-note-sep">:</td><td class="ann-live-note-val">' + formatRich(ketTambahan) + "</td></tr>"
+          );
+        }
+        if (showKeteranganSiswa) {
+          noteRows.push(
+            '<tr><td class="ann-live-note-label">Keterangan</td><td class="ann-live-note-sep">:</td><td class="ann-live-note-val">' + formatRich(keteranganSiswa) + "</td></tr>"
+          );
+        }
+        var noteHtml = noteRows.length > 0
+          ? '<div class="ann-live-extra-note"><table class="ann-live-note-table"><tbody>' + noteRows.join("") + "</tbody></table></div>"
+          : "";
+
+        var signHtml = "";
+        if (tampilPengesahan) {
+          var jabDisplay = jabKs.endsWith(",") ? jabKs : jabKs + ",";
+          signHtml =
+            '<div class="ann-live-sign-wrap">' +
+              '<div class="ann-live-sign-box">' +
+                (tampilKotaTgl && kotaTgl ? '<p class="ann-live-sign-line">' + esc(kotaTgl) + "</p>" : "") +
+                (tampilJabatan ? '<p class="ann-live-sign-line">' + esc(jabDisplay) + "</p>" : "") +
+                '<div class="ann-live-sign-media">' +
+                  (tampilStempel && stempelSrc ? '<img class="ann-live-sign-stempel" src="' + esc(stempelSrc) + '" alt="Stempel Sekolah">' : "") +
+                  (tampilTtd && ttdSrc ? '<img class="ann-live-sign-ttd" src="' + esc(ttdSrc) + '" alt="TTD KS">' : "") +
+                "</div>" +
+                (tampilNamaKs ? '<p class="ann-live-sign-name">' + esc(namaKs) + "</p>" : "") +
+                (tampilNipKs && nipFmt ? '<p class="ann-live-sign-nip">' + esc(nipFmt) + "</p>" : "") +
+              "</div>" +
+            "</div>";
+        }
+
+        container.innerHTML =
+          '<div class="ann-live-header">' +
+            logoHtml +
+            '<h1 class="ann-live-title">' + esc(judul) + "</h1>" +
+            '<p class="ann-live-school">' + esc(vars.nama_sekolah) + "</p>" +
+            '<p class="ann-live-year">TAHUN AJARAN ' + esc(vars.tahun_ajaran) + "</p>" +
+          "</div>" +
+          '<div class="ann-live-body">' +
+            '<div class="ann-live-body-grid">' +
+              '<div>' +
+                '<p class="ann-live-intro">' + formatRich(paragrafAwal) + "</p>" +
+                '<div class="ann-live-bio-box"><table class="ann-live-bio-table"><tbody>' + bioRowsHtml + "</tbody></table></div>" +
+              "</div>" +
+              '<div>' +
+                '<div class="ann-live-status-box">' +
+                  '<p class="ann-live-status-label">' + esc(labelDinyatakan) + "</p>" +
+                  '<div class="ann-live-pill">LULUS</div>' +
+                  '<p class="ann-live-status-msg">' + formatRich(kataLulus) + "</p>" +
+                "</div>" +
+                noteHtml +
+                signHtml +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="ann-live-footer">' +
+            "<span>Diakses: " + esc(stamp) + "</span>" +
+            "<span>" + esc(vars.nama_sekolah) + "</span>" +
+          "</div>";
+      }
+
+      function bindLiveAnnPreview() {
+        var panel = document.getElementById("sub-redaksi-pengumuman");
+        if (panel) {
+          panel.addEventListener("input", function () {
+            setTimeout(renderUnifiedAnnLivePreview, 0);
+          });
+          panel.addEventListener("change", function () {
+            setTimeout(renderUnifiedAnnLivePreview, 0);
+          });
+        }
+
+        ["preview-logo_sekolah", "preview-ttd_ks", "preview-stempel"].forEach(function (imgId) {
+          var imgEl = document.getElementById(imgId);
+          if (imgEl) {
+            imgEl.addEventListener("load", renderUnifiedAnnLivePreview);
+            var obs = new MutationObserver(renderUnifiedAnnLivePreview);
+            obs.observe(imgEl, { attributes: true, attributeFilter: ["src", "class"] });
+          }
+        });
+
+        setTimeout(renderUnifiedAnnLivePreview, 120);
+        setTimeout(renderUnifiedAnnLivePreview, 700);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindLiveAnnPreview);
+      } else {
+        bindLiveAnnPreview();
       }
     })();
   </script>
