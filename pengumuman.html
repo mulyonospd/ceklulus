@@ -221,12 +221,13 @@
       height: 100dvh;
       max-width: none;
       margin: 0;
-      padding: max(10px, env(safe-area-inset-top, 10px)) 12px max(10px, env(safe-area-inset-bottom, 10px));
+      padding: max(24px, calc(env(safe-area-inset-top, 0px) + 20px)) 16px max(24px, calc(env(safe-area-inset-bottom, 0px) + 20px));
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       background: var(--ann-bg);
+      cursor: pointer;
       z-index: 900;
     }
 
@@ -251,23 +252,31 @@
 
     .pk-fs-exit-float {
       position: fixed;
-      top: max(12px, env(safe-area-inset-top, 12px));
-      right: 12px;
+      top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px));
+      right: 16px;
       z-index: 960;
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.78);
       color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      opacity: 1;
+      transform: translateY(0) scale(1);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-      transition: transform 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      transition: opacity 0.28s ease, transform 0.28s ease, background-color 0.15s ease;
+    }
+
+    .pk-fs-exit-float.is-autohidden {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.92);
+      pointer-events: none;
     }
 
     .pk-fs-exit-float:active {
@@ -306,7 +315,7 @@
     .pk-main {
       max-width: 920px;
       margin: 0 auto;
-      padding: 18px 14px calc(104px + env(safe-area-inset-bottom, 0px));
+      padding: 20px 16px calc(108px + env(safe-area-inset-bottom, 0px));
     }
 
     /* Animasi Transisi Ringan Antar-Halaman (Tampil 1 per 1) */
@@ -374,17 +383,23 @@
       --ann-text: #0f2238;
       --ann-text-secondary: #334155;
       --ann-muted: #64748b;
-      --ann-border: #cbd5e1;
+      --ann-border: #94a3b8;
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
       background: #ffffff;
       color: #0f2238;
-      border-radius: 18px;
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: var(--ann-shadow);
-      border: 1px solid #cbd5e1;
+      isolation: isolate;
+      box-shadow: 0 0 0 1px rgba(15, 45, 72, 0.15), var(--ann-shadow);
+      border: 2px solid #94a3b8;
       scroll-margin-top: 72px;
+    }
+
+    html[data-theme="dark"] .ann-card-shell {
+      border-color: #64748b;
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.35), var(--ann-shadow);
     }
 
     .ann-card-shell.is-landscape {
@@ -426,6 +441,8 @@
       color: #ffffff;
       text-align: center;
       padding: 22px 20px 20px;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
       position: relative;
     }
 
@@ -503,7 +520,7 @@
     /* Tabel Biodata Ringkas */
     .ann-bio-box {
       background: var(--ann-surface-soft);
-      border: 1px solid var(--ann-border);
+      border: 1.5px solid #94a3b8;
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 16px;
@@ -625,7 +642,8 @@
       padding: 10px 12px;
       border-radius: 10px;
       background: var(--ann-surface-muted);
-      border-left: 3.5px solid var(--ann-accent);
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--ann-accent);
       font-size: 0.82rem;
       line-height: 1.48;
       color: var(--ann-text-secondary);
@@ -674,7 +692,7 @@
     .ann-sign-wrap {
       margin-top: 16px;
       padding-top: 12px;
-      border-top: 1px dashed var(--ann-border);
+      border-top: 1.5px dashed #94a3b8;
       display: flex;
       justify-content: flex-end;
     }
@@ -748,6 +766,8 @@
       background: linear-gradient(135deg, var(--ann-grad-start) 0%, var(--ann-grad-mid) 52%, var(--ann-grad-end) 100%);
       color: rgba(255, 255, 255, 0.94);
       padding: 11px 18px;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1655,6 +1675,9 @@
     }
 
     @media (max-width: 639px) {
+      .pk-main {
+        padding: 24px 16px calc(116px + env(safe-area-inset-bottom, 0px));
+      }
       .pk-brand-sub { display: none; }
       .pk-btn-theme, .pk-btn-icon { width: 40px; height: 40px; padding: 0; }
       .pk-btn-logout { padding: 8px 12px; font-size: 0.82rem; }
@@ -1954,7 +1977,7 @@
           </div>
         </article>
 
-        <!-- Tombol Keluar Layar Penuh Mengambang -->
+        <!-- Tombol Keluar Layar Penuh Mengambang (Auto-Hide) -->
         <button type="button" id="btnExitFullscreenFloat" class="pk-fs-exit-float no-print hidden" aria-label="Keluar dari Layar Penuh" title="Keluar Layar Penuh">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="4 14 10 14 10 20"></polyline>
