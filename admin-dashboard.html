@@ -2344,7 +2344,7 @@
       cursor: pointer;
     }
 
-    /* Live Preview Kartu Pengumuman */
+    /* Live Preview Kartu Pengumuman (1:1 dengan Halaman Pengumuman Siswa) */
     .ann-preview-stage {
       display: flex;
       justify-content: center;
@@ -2360,12 +2360,15 @@
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      border-radius: 18px;
+      border-radius: 24px;
       overflow: hidden;
+      overflow: clip;
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
+      isolation: isolate;
       background: #ffffff;
       color: #0f2238;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 18px 42px -14px rgba(15, 45, 72, 0.25);
+      border: 2px solid #94a3b8;
+      box-shadow: 0 0 0 1px rgba(15, 45, 72, 0.14), 0 18px 42px -14px rgba(15, 45, 72, 0.25);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
     }
@@ -2403,23 +2406,26 @@
     }
 
     .ann-live-header {
-      padding: 22px 20px 20px;
+      padding: 34px 24px 26px;
       text-align: center;
       color: #ffffff;
       background: linear-gradient(135deg, var(--ann-grad-start) 0%, var(--ann-grad-mid) 52%, var(--ann-grad-end) 100%);
+      border-radius: 22px 22px 0 0;
+      overflow: hidden;
       position: relative;
     }
 
     .ann-live-logo-circle {
-      width: 74px;
-      height: 74px;
+      width: 76px;
+      height: 76px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.97);
-      margin: 0 auto 10px;
+      margin: 0 auto 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 7px;
+      color: var(--ann-accent);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
     }
 
@@ -2461,7 +2467,7 @@
     }
 
     .ann-live-body {
-      padding: 20px 22px 18px;
+      padding: 24px 24px 24px;
       background: #ffffff;
       color: #0f2238;
     }
@@ -2487,7 +2493,7 @@
 
     .ann-live-bio-box {
       background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      border: 1.5px solid #94a3b8;
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 16px;
@@ -2535,18 +2541,48 @@
 
     .ann-live-pill {
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 210px;
-      padding: 10px 24px;
+      gap: 0;
+      min-width: 220px;
+      min-height: 54px;
+      max-width: 100%;
+      padding: 12px 24px;
       border-radius: 12px;
       background: #ecfdf5;
       color: #15803d;
       border: 2px solid #86efac;
+      text-align: center;
+    }
+
+    .ann-live-pill.has-ket {
+      gap: 4px;
+      padding: 10px 24px;
+    }
+
+    .ann-live-status-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
       font-size: 1.32rem;
       font-weight: 900;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .ann-live-status-ket {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      line-height: 1.35;
+      opacity: 0.92;
+      max-width: 340px;
+      word-break: break-word;
     }
 
     .ann-live-status-msg {
@@ -2561,7 +2597,8 @@
       padding: 10px 12px;
       border-radius: 10px;
       background: #f1f5f9;
-      border-left: 3.5px solid var(--ann-accent);
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--ann-accent);
       font-size: 0.82rem;
       line-height: 1.48;
       color: #334155;
@@ -2603,9 +2640,10 @@
     }
 
     .ann-live-sign-wrap {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px dashed #cbd5e1;
+      margin-top: 18px;
+      padding-top: 14px;
+      padding-bottom: 2px;
+      border-top: 1.5px dashed #94a3b8;
       display: flex;
       justify-content: flex-end;
     }
@@ -2665,15 +2703,32 @@
     }
 
     .ann-live-footer {
-      padding: 11px 18px;
+      padding: 16px 22px;
+      min-height: 50px;
+      border-radius: 0 0 22px 22px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 0.74rem;
+      gap: 14px;
+      font-size: 0.75rem;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.94);
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.95);
       background: linear-gradient(135deg, var(--ann-grad-start) 0%, var(--ann-grad-mid) 52%, var(--ann-grad-end) 100%);
+    }
+
+    .ann-live-footer-left {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ann-live-footer-right {
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
     }
 
     @media (max-width: 640px) {
@@ -3705,7 +3760,377 @@
       }
     }
 
-</style>
+
+    /* ==========================================================================
+       TOMBOL EKSPORT XLSX & POPUP FILTER EKSPOR MODERN (LIGHT & DARK MODE)
+       ========================================================================== */
+    .siswa-summary-export-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-export-xlsx {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      min-height: 30px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      border: 1px solid rgba(15, 118, 110, 0.35);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(15, 118, 110, 0.14));
+      color: #065f46;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-export-xlsx:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(15, 118, 110, 0.22));
+      border-color: #0f766e;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.16);
+      transform: translateY(-1px);
+    }
+
+    html[data-theme="dark"] .btn-export-xlsx {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(13, 148, 136, 0.22));
+      color: #6ee7b7;
+    }
+
+    html[data-theme="dark"] .btn-export-xlsx:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(13, 148, 136, 0.32));
+      border-color: #34d399;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+    }
+
+    #export-siswa-modal {
+      z-index: 2150 !important;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      padding: 14px;
+    }
+
+    .export-modal-card {
+      max-width: 680px !important;
+      width: 100% !important;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0 !important;
+      border-radius: 18px !important;
+      overflow: hidden;
+      background: var(--surface, #ffffff);
+      color: var(--text, #0f172a);
+      border: 1px solid var(--border, #e2e8f0);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+      animation: logoutModalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    html[data-theme="dark"] .export-modal-card {
+      background: var(--surface, #131c2e);
+      color: var(--text, #f1f5f9);
+      border-color: rgba(148, 163, 184, 0.22);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    .export-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border, #e2e8f0);
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(14, 79, 120, 0.06));
+    }
+
+    html[data-theme="dark"] .export-modal-header {
+      border-bottom-color: rgba(148, 163, 184, 0.16);
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(56, 189, 248, 0.08));
+    }
+
+    .export-modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .export-modal-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f766e, #0e4f78);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(15, 118, 110, 0.25);
+    }
+
+    .export-modal-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text, #0f172a);
+    }
+
+    .export-modal-sub {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted, #64748b);
+    }
+
+    .export-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border, #cbd5e1);
+      background: var(--surface, #ffffff);
+      color: var(--text-secondary, #475569);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .export-modal-close:hover {
+      background: var(--surface-alt, #f1f5f9);
+      color: var(--danger, #dc2626);
+    }
+
+    html[data-theme="dark"] .export-modal-close {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+    }
+
+    .export-modal-body {
+      padding: 16px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .export-summary-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(15, 118, 110, 0.08);
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #0f766e;
+    }
+
+    html[data-theme="dark"] .export-summary-banner {
+      background: rgba(45, 212, 191, 0.11);
+      border-color: rgba(45, 212, 191, 0.28);
+      color: #5eead4;
+    }
+
+    .export-summary-banner.is-empty {
+      background: rgba(220, 38, 38, 0.08);
+      border-color: rgba(220, 38, 38, 0.26);
+      color: #dc2626;
+    }
+
+    html[data-theme="dark"] .export-summary-banner.is-empty {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.3);
+      color: #fca5a5;
+    }
+
+    .export-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .export-filter-grid {
+        grid-template-columns: 1fr;
+      }
+      .export-modal-header,
+      .export-modal-body,
+      .export-modal-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+
+    .export-filter-section {
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: var(--surface-alt, #f8fafc);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .export-filter-section.is-full {
+      grid-column: 1 / -1;
+    }
+
+    html[data-theme="dark"] .export-filter-section {
+      background: rgba(15, 23, 42, 0.55);
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+
+    .export-filter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed var(--border, #cbd5e1);
+      padding-bottom: 6px;
+    }
+
+    html[data-theme="dark"] .export-filter-head {
+      border-bottom-color: rgba(148, 163, 184, 0.2);
+    }
+
+    .export-filter-title {
+      font-size: 0.81rem;
+      font-weight: 800;
+      color: var(--text, #0f172a);
+    }
+
+    .export-filter-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .export-mini-link {
+      border: none;
+      background: transparent;
+      padding: 2px 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--adm-teal, #0f766e);
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .export-mini-link:hover {
+      background: rgba(15, 118, 110, 0.12);
+    }
+
+    html[data-theme="dark"] .export-mini-link {
+      color: #5eead4;
+    }
+
+    .export-chk-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 132px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .export-chk-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #cbd5e1);
+      background: var(--surface, #ffffff);
+      color: var(--text, #1e293b);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .export-chk-chip:hover {
+      border-color: #0f766e;
+    }
+
+    .export-chk-chip input[type="checkbox"] {
+      accent-color: #0f766e;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .export-chk-chip:has(input:checked) {
+      border-color: #0f766e;
+      background: rgba(15, 118, 110, 0.09);
+      color: #0f766e;
+      font-weight: 700;
+    }
+
+    html[data-theme="dark"] .export-chk-chip {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+    }
+
+    html[data-theme="dark"] .export-chk-chip:has(input:checked) {
+      border-color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.16);
+      color: #5eead4;
+    }
+
+    .export-chk-count {
+      font-size: 0.71rem;
+      opacity: 0.78;
+      font-weight: 700;
+    }
+
+    .export-extra-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border, #e2e8f0);
+      background: var(--surface-alt, #f8fafc);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text, #1e293b);
+      cursor: pointer;
+    }
+
+    html[data-theme="dark"] .export-extra-option {
+      background: rgba(15, 23, 42, 0.55);
+      border-color: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+    }
+
+    .export-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 22px;
+      border-top: 1px solid var(--border, #e2e8f0);
+      background: var(--surface, #ffffff);
+    }
+
+    html[data-theme="dark"] .export-modal-footer {
+      border-top-color: rgba(148, 163, 184, 0.16);
+      background: var(--surface, #131c2e);
+    }
+
+  </style>
 </head>
 <body>
   <div id="admin-shell" class="admin-shell">
@@ -5049,19 +5474,30 @@
                   <th class="sortable-th" data-sort-col="status">Kelulusan <span class="sort-ind">⇅</span></th>
                   <th class="sortable-th" data-sort-col="keterangan">Keterangan <span class="sort-ind">⇅</span></th>
                   <th class="sortable-th" data-sort-col="aktif">Status <span class="sort-ind">⇅</span></th>
+                  <th class="sortable-th" data-sort-col="waktu_cek">Waktu Cek <span class="sort-ind">⇅</span></th>
                   <th>Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbody-siswa">
                 <tr>
-                  <td colspan="15" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data siswa pada tahun ajaran aktif.</td>
+                  <td colspan="16" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data siswa pada tahun ajaran aktif.</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div class="siswa-pagination-bar">
-            <span id="siswa-table-summary" class="badge badge-teal"><span class="lbl-desktop">Menampilkan </span>0 dari 0 Siswa</span>
+            <div class="siswa-summary-export-group">
+              <span id="siswa-table-summary" class="badge badge-teal"><span class="lbl-desktop">Menampilkan </span>0 dari 0 Siswa</span>
+              <button type="button" id="btn-export-siswa-xlsx" class="btn-export-xlsx" title="Ekspor data siswa ke Excel (.xlsx)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <path d="M8 13l4 4m0-4l-4 4"/>
+                </svg>
+                <span>Eksport xlsx</span>
+              </button>
+            </div>
             <div id="siswa-page-controls">
               <button type="button" id="btn-prev-page" class="btn btn-outline btn-xs" disabled><span class="lbl-desktop">← Sebelumnya</span><span class="lbl-mobile">← Prev</span></button>
               <span id="siswa-page-indicator" style="font-weight:700;color:var(--text-secondary);padding:0 4px;">Hal 1 / 1</span>
@@ -5294,6 +5730,118 @@
       <div class="btn-row" style="justify-content:flex-end;margin-top:14px;">
         <button type="button" id="btn-cancel-student" class="btn btn-outline btn-sm">Batal</button>
         <button type="button" id="btn-save-student" class="btn btn-primary btn-sm">Simpan Siswa</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       MODAL EKSPOR DATA SISWA KE EXCEL (.XLSX) DENGAN FILTER CEKLIST
+       ====================================================================== -->
+  <div id="export-siswa-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-card export-modal-card">
+      <div class="export-modal-header">
+        <div class="export-modal-title-wrap">
+          <div class="export-modal-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <polyline points="9 15 12 18 15 15"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="export-modal-title" class="export-modal-title">Ekspor Data Siswa (.xlsx)</h2>
+            <p class="export-modal-sub">Centang kriteria data siswa yang ingin disertakan dalam file Excel.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-export-modal" class="export-modal-close" aria-label="Tutup popup ekspor">✕</button>
+      </div>
+
+      <div class="export-modal-body">
+        <div id="export-summary-banner" class="export-summary-banner">
+          <span>Data siap diekspor: <strong id="export-match-count">0</strong> dari <strong id="export-total-count">0</strong> siswa</span>
+          <button type="button" id="btn-export-reset-all" class="export-mini-link">Reset Semua Filter</button>
+        </div>
+
+        <div class="export-filter-grid">
+          <div class="export-filter-section is-full">
+            <div class="export-filter-head">
+              <span class="export-filter-title">1. Pilihan Rombel</span>
+              <div class="export-filter-actions">
+                <button type="button" class="export-mini-link" data-export-toggle="rombel" data-mode="all">Pilih Semua</button>
+                <span style="opacity:0.35;">|</span>
+                <button type="button" class="export-mini-link" data-export-toggle="rombel" data-mode="none">Kosongkan</button>
+              </div>
+            </div>
+            <div id="export-filter-rombel-list" class="export-chk-list"></div>
+          </div>
+
+          <div class="export-filter-section is-full">
+            <div class="export-filter-head">
+              <span class="export-filter-title">2. Pilihan Jurusan</span>
+              <div class="export-filter-actions">
+                <button type="button" class="export-mini-link" data-export-toggle="jurusan" data-mode="all">Pilih Semua</button>
+                <span style="opacity:0.35;">|</span>
+                <button type="button" class="export-mini-link" data-export-toggle="jurusan" data-mode="none">Kosongkan</button>
+              </div>
+            </div>
+            <div id="export-filter-jurusan-list" class="export-chk-list"></div>
+          </div>
+
+          <div class="export-filter-section">
+            <div class="export-filter-head">
+              <span class="export-filter-title">3. Status Kelulusan</span>
+              <div class="export-filter-actions">
+                <button type="button" class="export-mini-link" data-export-toggle="status" data-mode="all">Semua</button>
+                <span style="opacity:0.35;">|</span>
+                <button type="button" class="export-mini-link" data-export-toggle="status" data-mode="none">Kosong</button>
+              </div>
+            </div>
+            <div id="export-filter-status-list" class="export-chk-list"></div>
+          </div>
+
+          <div class="export-filter-section">
+            <div class="export-filter-head">
+              <span class="export-filter-title">4. Status Akun</span>
+              <div class="export-filter-actions">
+                <button type="button" class="export-mini-link" data-export-toggle="aktif" data-mode="all">Semua</button>
+                <span style="opacity:0.35;">|</span>
+                <button type="button" class="export-mini-link" data-export-toggle="aktif" data-mode="none">Kosong</button>
+              </div>
+            </div>
+            <div id="export-filter-aktif-list" class="export-chk-list"></div>
+          </div>
+
+          <div class="export-filter-section is-full">
+            <div class="export-filter-head">
+              <span class="export-filter-title">5. Status Cek Kelulusan</span>
+              <div class="export-filter-actions">
+                <button type="button" class="export-mini-link" data-export-toggle="cek" data-mode="all">Pilih Semua</button>
+                <span style="opacity:0.35;">|</span>
+                <button type="button" class="export-mini-link" data-export-toggle="cek" data-mode="none">Kosongkan</button>
+              </div>
+            </div>
+            <div id="export-filter-cek-list" class="export-chk-list"></div>
+          </div>
+        </div>
+
+        <label class="export-extra-option">
+          <input type="checkbox" id="export-include-grades" checked style="accent-color:#0f766e;width:15px;height:15px;margin:0;">
+          <span>Sertakan kolom nilai mata pelajaran di sebelah kanan (jika data nilai tersedia)</span>
+        </label>
+      </div>
+
+      <div class="export-modal-footer">
+        <button type="button" id="btn-cancel-export-siswa" class="btn btn-outline btn-sm">Batal</button>
+        <button type="button" id="btn-confirm-export-siswa" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download .xlsx</span>
+        </button>
       </div>
     </div>
   </div>
@@ -6459,6 +7007,11 @@
         "Juli", "Agustus", "September", "Oktober", "November", "Desember"
       ];
 
+      var BULAN_SHORT_ID = [
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+      ];
+
       var MONTH_LOOKUP = {
         januari: 0, jan: 0, january: 0,
         februari: 1, feb: 1, pebruari: 1, peb: 1, february: 1,
@@ -6474,6 +7027,8 @@
         desember: 11, des: 11, dec: 11, december: 11
       };
 
+      var isRenderingAnnPreview = false;
+
       function pad2(n) {
         return n < 10 ? "0" + n : String(n);
       }
@@ -6483,7 +7038,6 @@
         var s = String(rawVal).trim();
         if (!s || s === "-") return s;
 
-        // 1. YYYY-MM-DD atau YYYY/MM/DD (opsional dengan timestamp)
         var isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
         if (isoMatch) {
           var y1 = parseInt(isoMatch[1], 10);
@@ -6494,7 +7048,6 @@
           }
         }
 
-        // 2. DD/MM/YYYY atau DD-MM-YYYY
         var dmyMatch = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
         if (dmyMatch) {
           var d2 = parseInt(dmyMatch[1], 10);
@@ -6505,7 +7058,6 @@
           }
         }
 
-        // 3. D Mmmm YYYY atau DD Mmm YYYY (mis. "2 Juni 2026" -> "02 Juni 2026")
         var textMatch = s.match(/^(\d{1,2})\s+([A-Za-z.]+)\s+(\d{4})$/);
         if (textMatch) {
           var d3 = parseInt(textMatch[1], 10);
@@ -6537,6 +7089,21 @@
           return placePart ? (placePart + ", " + fmtPart) : fmtPart;
         }
         return formatDateIndonesian(raw);
+      }
+
+      function sanitizeKeteranganText(val) {
+        if (val === null || val === undefined) return "";
+        var raw = String(val).trim();
+        if (!raw) return "";
+        var stripped = raw
+          .replace(/<[^>]*>/g, " ")
+          .replace(/&nbsp;/gi, " ")
+          .replace(/[\u200B-\u200D\uFEFF]/g, "")
+          .trim();
+        if (!stripped) return "";
+        if (/^[-–—―_.\s]+$/.test(stripped)) return "";
+        if (/^(null|undefined|none|n\/a|na|kosong)$/i.test(stripped)) return "";
+        return stripped;
       }
 
       function esc(str) {
@@ -6606,17 +7173,19 @@
           jurusan: "MIPA",
           nama_ortu: "Fajar Sidik",
           status_lulus: "LULUS",
-          keterangan: "",
+          keterangan: "Lulus dengan predikat Baik",
           nama_sekolah: namaSekolah,
           tahun_ajaran: tahunAjaran
         };
 
+        var loadedFromStorage = false;
         try {
           var rawPrev = sessionStorage.getItem("pk_admin_preview_payload") || localStorage.getItem("pk_admin_preview_payload");
           if (rawPrev) {
             var parsed = JSON.parse(rawPrev);
             var st = (parsed && (parsed.sampleStudent || parsed.siswa)) || null;
             if (st) {
+              loadedFromStorage = true;
               if (st.nama_siswa || st.nama) sample.nama_siswa = st.nama_siswa || st.nama;
               if (st.nis) sample.nis = st.nis;
               if (st.nisn) sample.nisn = st.nisn;
@@ -6629,152 +7198,208 @@
               if (st.jurusan) sample.jurusan = st.jurusan;
               if (st.nama_ortu) sample.nama_ortu = st.nama_ortu;
               if (st.keterangan !== undefined && st.keterangan !== null) {
-                sample.keterangan = String(st.keterangan).trim();
+                sample.keterangan = sanitizeKeteranganText(st.keterangan);
               }
             }
           }
         } catch (_) {}
+
+        if (!loadedFromStorage) {
+          var tbodySiswa = document.getElementById("tbody-siswa");
+          if (tbodySiswa) {
+            var rows = Array.from(tbodySiswa.querySelectorAll("tr"));
+            for (var i = 0; i < rows.length; i++) {
+              var tds = rows[i].querySelectorAll("td");
+              if (tds.length >= 13) {
+                var namaCell = tds[1].textContent.trim();
+                var statusCell = tds[11].textContent.trim().toUpperCase();
+                if (namaCell && statusCell.indexOf("TIDAK") === -1) {
+                  sample.nama_siswa = namaCell;
+                  sample.rombel = tds[2].textContent.trim() || sample.rombel;
+                  sample.jurusan = tds[3].textContent.trim() || sample.jurusan;
+                  sample.nis = tds[4].textContent.trim() || sample.nis;
+                  sample.nisn = tds[5].textContent.trim() || sample.nisn;
+                  var tmpCell = tds[6].textContent.trim();
+                  var tglCell = tds[7].textContent.trim();
+                  if (tmpCell && tmpCell !== "-") sample.tempat_lahir = tmpCell;
+                  if (tglCell && tglCell !== "-") sample.tanggal_lahir = formatDateIndonesian(tglCell);
+                  sample.ttl = formatTtlIndonesian("", tmpCell === "-" ? "" : tmpCell, tglCell === "-" ? "" : tglCell);
+                  var ortuCell = tds[9].textContent.trim();
+                  if (ortuCell && ortuCell !== "-") sample.nama_ortu = ortuCell;
+                  sample.keterangan = sanitizeKeteranganText(tds[12].textContent);
+                  break;
+                }
+              }
+            }
+          }
+        }
 
         return sample;
       }
 
       function renderUnifiedAnnLivePreview() {
         var container = document.getElementById("doc-live-preview-ann");
-        if (!container) return;
+        if (!container || isRenderingAnnPreview) return;
 
-        var vars = getSampleStudentVars();
-        var theme = valOf("doc-ann-tema", "blue-teal");
-        var orientasi = valOf("doc-ann-orientasi", "portrait").toLowerCase();
+        isRenderingAnnPreview = true;
+        try {
+          var vars = getSampleStudentVars();
+          var existingTheme = container.getAttribute("data-ann-theme") || "blue-teal";
+          var theme = valOf("doc-ann-tema", existingTheme);
+          var existingLandscape = container.classList.contains("is-landscape");
+          var orientasiEl = document.getElementById("doc-ann-orientasi");
+          var isLandscape = orientasiEl
+            ? (orientasiEl.value || "").trim().toLowerCase() === "landscape"
+            : existingLandscape;
 
-        container.setAttribute("data-ann-theme", theme);
-        container.classList.toggle("is-landscape", orientasi === "landscape");
+          container.setAttribute("data-ann-theme", theme);
+          container.classList.toggle("is-landscape", isLandscape);
 
-        var judul = applyVars(valOf("red-ann-judul", "PENGUMUMAN KELULUSAN"), vars);
-        var labelDinyatakan = valOf("red-ann-label-dinyatakan", "Dinyatakan:");
-        var defaultIntro = "Berdasarkan hasil rapat pleno dewan guru " + vars.nama_sekolah + " tentang penetapan kelulusan peserta didik Tahun Ajaran " + vars.tahun_ajaran + ", dengan ini menerangkan bahwa:";
-        var paragrafAwal = applyVars(valOf("red-ann-paragraf-awal", defaultIntro), vars);
-        var defaultLulus = "Selamat! Anda dinyatakan LULUS. Silakan mengunduh Surat Keterangan Kelulusan (SKL) dan Transkrip Nilai melalui tombol di bawah ini.";
-        var kataLulus = applyVars(valOf("red-ann-kata-lulus", defaultLulus), vars);
+          var judul = applyVars(valOf("red-ann-judul", "PENGUMUMAN KELULUSAN"), vars);
+          var labelDinyatakan = valOf("red-ann-label-dinyatakan", "Dinyatakan:");
+          var defaultIntro = "Berdasarkan hasil rapat pleno dewan guru " + vars.nama_sekolah + " tentang penetapan kelulusan peserta didik Tahun Ajaran " + vars.tahun_ajaran + ", dengan ini menerangkan bahwa:";
+          var paragrafAwal = applyVars(valOf("red-ann-paragraf-awal", defaultIntro), vars);
+          var defaultLulus = "Selamat! Anda dinyatakan LULUS. Silakan mengunduh Surat Keterangan Kelulusan (SKL) dan Transkrip Nilai melalui tombol di bawah ini.";
+          var kataLulus = applyVars(valOf("red-ann-kata-lulus", defaultLulus), vars);
 
-        var tampilKet = chkOf("red-ann-tampil-ket", false);
-        var ketTambahan = applyVars(valOf("red-ann-ket-tambahan", ""), vars).trim();
-        var showCatatanAdmin = tampilKet && Boolean(ketTambahan);
-        var keteranganSiswa = String(vars.keterangan || "").trim();
-        var showKeteranganSiswa = Boolean(keteranganSiswa);
+          var tampilKet = chkOf("red-ann-tampil-ket", false);
+          var ketTambahan = applyVars(valOf("red-ann-ket-tambahan", ""), vars).trim();
+          var showCatatanAdmin = tampilKet && Boolean(ketTambahan);
 
-        var tampilLogo = chkOf("red-ann-tampil-logo", true);
-        var logoSrc = imgSrcOf("preview-logo_sekolah");
-        var tampilPengesahan = chkOf("red-ann-tampil-pengesahan", true);
-        var tampilKotaTgl = chkOf("red-ann-tampil-kota-tgl", true);
-        var tampilJabatan = chkOf("red-ann-tampil-jabatan", true);
-        var tampilTtd = chkOf("red-ann-tampil-ttd", true);
-        var tampilStempel = chkOf("red-ann-tampil-stempel", true);
-        var tampilNamaKs = chkOf("red-ann-tampil-nama-ks", true);
-        var tampilNipKs = chkOf("red-ann-tampil-nip-ks", true);
+          var keteranganSiswa = sanitizeKeteranganText(vars.keterangan);
+          var hasKetSiswa = Boolean(keteranganSiswa);
 
-        var namaKs = valOf("red-ann-nama-ks", "Kepala Sekolah");
-        var nipKs = valOf("red-ann-nip-ks", "");
-        var jabKs = valOf("red-ann-jabatan-ks", "Kepala Sekolah");
-        var kota = valOf("red-ann-kota", "");
-        var tglRaw = valOf("red-ann-tgl", "");
-        var tglFormatted = formatDateIndonesian(tglRaw);
-        var kotaTgl = [kota, tglFormatted].filter(Boolean).join(", ");
-        var nipFmt = nipKs && nipKs !== "-" ? (/^NIP/i.test(nipKs) ? nipKs : "NIP. " + nipKs) : "";
+          var tampilLogo = chkOf("red-ann-tampil-logo", true);
+          var logoSrc = imgSrcOf("preview-logo_sekolah") || imgSrcOf("sidebar-logo-img");
+          var tampilPengesahan = chkOf("red-ann-tampil-pengesahan", true);
+          var tampilKotaTgl = chkOf("red-ann-tampil-kota-tgl", true);
+          var tampilJabatan = chkOf("red-ann-tampil-jabatan", true);
+          var tampilTtd = chkOf("red-ann-tampil-ttd", true);
+          var tampilStempel = chkOf("red-ann-tampil-stempel", true);
+          var tampilNamaKs = chkOf("red-ann-tampil-nama-ks", true);
+          var tampilNipKs = chkOf("red-ann-tampil-nip-ks", true);
 
-        var ttdSrc = imgSrcOf("preview-ttd_ks");
-        var stempelSrc = imgSrcOf("preview-stempel");
+          var namaKs = valOf("red-ann-nama-ks", "Kepala Sekolah");
+          var nipKs = valOf("red-ann-nip-ks", "");
+          var jabKs = valOf("red-ann-jabatan-ks", "Kepala Sekolah");
+          var kota = valOf("red-ann-kota", "");
+          var tglRaw = valOf("red-ann-tgl", "");
+          var tglFormatted = formatDateIndonesian(tglRaw);
+          var kotaTgl = [kota, tglFormatted].filter(Boolean).join(", ");
+          var nipFmt = nipKs && nipKs !== "-" ? (/^NIP/i.test(nipKs) ? nipKs : "NIP. " + nipKs) : "";
 
-        var fieldMap = {
-          nama: ["Nama Peserta Didik", vars.nama_siswa],
-          nis: ["Nomor Induk Siswa (NIS)", vars.nis],
-          nisn: ["NISN", vars.nisn],
-          nis_nisn: ["NIS / NISN", vars.nis + " / " + vars.nisn],
-          ttl: ["Tempat, Tanggal Lahir", vars.ttl],
-          rombel: ["Kelas / Rombel", vars.rombel],
-          jurusan: ["Kompetensi / Jurusan", vars.jurusan],
-          nama_ortu: ["Nama Orang Tua / Wali", vars.nama_ortu]
-        };
+          var ttdSrc = imgSrcOf("preview-ttd_ks");
+          var stempelSrc = imgSrcOf("preview-stempel");
 
-        var checkedFields = [];
-        document.querySelectorAll(".ann-bio-chk:checked").forEach(function (cb) {
-          if (fieldMap[cb.value]) checkedFields.push(fieldMap[cb.value]);
-        });
-        if (checkedFields.length === 0) {
-          checkedFields = [fieldMap.nama, fieldMap.nis_nisn, fieldMap.ttl, fieldMap.rombel];
-        }
+          var fieldMap = {
+            nama: ["Nama Lengkap", vars.nama_siswa],
+            nis: ["Nomor Induk Siswa (NIS)", vars.nis],
+            nisn: ["NISN", vars.nisn],
+            nis_nisn: ["NIS / NISN", vars.nis + " / " + vars.nisn],
+            ttl: ["Tempat, Tgl Lahir", vars.ttl],
+            rombel: ["Kelas / Rombel", vars.rombel],
+            jurusan: ["Kompetensi / Jurusan", vars.jurusan],
+            nama_ortu: ["Nama Orang Tua", vars.nama_ortu]
+          };
 
-        var bioRowsHtml = checkedFields.map(function (r) {
-          return '<tr><td class="ann-live-bio-label">' + esc(r[0]) + '</td><td class="ann-live-bio-sep">:</td><td class="ann-live-bio-val">' + esc(r[1]) + '</td></tr>';
-        }).join("");
+          var checkedFields = [];
+          document.querySelectorAll(".ann-bio-chk:checked").forEach(function (cb) {
+            if (fieldMap[cb.value]) checkedFields.push(fieldMap[cb.value]);
+          });
+          if (checkedFields.length === 0) {
+            checkedFields = [fieldMap.nama, fieldMap.nis_nisn, fieldMap.ttl, fieldMap.rombel];
+          }
 
-        var now = new Date();
-        var stamp = pad2(now.getDate()) + " " + BULAN_ID[now.getMonth()] + " " + now.getFullYear() + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+          var bioRowsHtml = checkedFields.map(function (r) {
+            return '<tr><td class="ann-live-bio-label">' + esc(r[0]) + '</td><td class="ann-live-bio-sep">:</td><td class="ann-live-bio-val">' + esc(r[1]) + '</td></tr>';
+          }).join("");
 
-        var logoHtml = (tampilLogo && logoSrc)
-          ? '<div class="ann-live-logo-circle"><img src="' + esc(logoSrc) + '" alt="Logo Sekolah"></div>'
-          : "";
+          var zona = valOf("cfg-zona", "WIB");
+          var now = new Date();
+          var stamp = pad2(now.getDate()) + " " + BULAN_SHORT_ID[now.getMonth()] + " " + now.getFullYear() + ", " + pad2(now.getHours()) + "." + pad2(now.getMinutes()) + " " + zona;
 
-        var noteRows = [];
-        if (showCatatanAdmin) {
-          noteRows.push(
-            '<tr><td class="ann-live-note-label">Catatan</td><td class="ann-live-note-sep">:</td><td class="ann-live-note-val">' + formatRich(ketTambahan) + "</td></tr>"
-          );
-        }
-        if (showKeteranganSiswa) {
-          noteRows.push(
-            '<tr><td class="ann-live-note-label">Keterangan</td><td class="ann-live-note-sep">:</td><td class="ann-live-note-val">' + formatRich(keteranganSiswa) + "</td></tr>"
-          );
-        }
-        var noteHtml = noteRows.length > 0
-          ? '<div class="ann-live-extra-note"><table class="ann-live-note-table"><tbody>' + noteRows.join("") + "</tbody></table></div>"
-          : "";
+          var logoHtml = "";
+          if (tampilLogo) {
+            if (logoSrc) {
+              logoHtml = '<div class="ann-live-logo-circle"><img src="' + esc(logoSrc) + '" alt="Logo Sekolah"></div>';
+            } else {
+              logoHtml =
+                '<div class="ann-live-logo-circle" aria-hidden="true">' +
+                  '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                    '<path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>' +
+                    '<path d="M6 12v5c3 3 9 3 12 0v-5"></path>' +
+                  "</svg>" +
+                "</div>";
+            }
+          }
 
-        var signHtml = "";
-        if (tampilPengesahan) {
-          var jabDisplay = jabKs.endsWith(",") ? jabKs : jabKs + ",";
-          signHtml =
-            '<div class="ann-live-sign-wrap">' +
-              '<div class="ann-live-sign-box">' +
-                (tampilKotaTgl && kotaTgl ? '<p class="ann-live-sign-line">' + esc(kotaTgl) + "</p>" : "") +
-                (tampilJabatan ? '<p class="ann-live-sign-line">' + esc(jabDisplay) + "</p>" : "") +
-                '<div class="ann-live-sign-media">' +
-                  (tampilStempel && stempelSrc ? '<img class="ann-live-sign-stempel" src="' + esc(stempelSrc) + '" alt="Stempel Sekolah">' : "") +
-                  (tampilTtd && ttdSrc ? '<img class="ann-live-sign-ttd" src="' + esc(ttdSrc) + '" alt="TTD KS">' : "") +
+          var noteHtml = showCatatanAdmin
+            ? '<div class="ann-live-extra-note">' +
+                '<table class="ann-live-note-table"><tbody>' +
+                  '<tr><td class="ann-live-note-label">Catatan</td><td class="ann-live-note-sep">:</td><td class="ann-live-note-val">' + formatRich(ketTambahan) + "</td></tr>" +
+                "</tbody></table>" +
+              "</div>"
+            : "";
+
+          var signHtml = "";
+          if (tampilPengesahan) {
+            var jabDisplay = jabKs.endsWith(",") ? jabKs : jabKs + ",";
+            signHtml =
+              '<div class="ann-live-sign-wrap">' +
+                '<div class="ann-live-sign-box">' +
+                  (tampilKotaTgl && kotaTgl ? '<p class="ann-live-sign-line">' + esc(kotaTgl) + "</p>" : "") +
+                  (tampilJabatan ? '<p class="ann-live-sign-line">' + esc(jabDisplay) + "</p>" : "") +
+                  '<div class="ann-live-sign-media">' +
+                    (tampilStempel && stempelSrc ? '<img class="ann-live-sign-stempel" src="' + esc(stempelSrc) + '" alt="Stempel Sekolah">' : "") +
+                    (tampilTtd && ttdSrc ? '<img class="ann-live-sign-ttd" src="' + esc(ttdSrc) + '" alt="Tanda Tangan Kepala Sekolah">' : "") +
+                  "</div>" +
+                  (tampilNamaKs ? '<p class="ann-live-sign-name">' + esc(namaKs) + "</p>" : "") +
+                  (tampilNipKs && nipFmt ? '<p class="ann-live-sign-nip">' + esc(nipFmt) + "</p>" : "") +
                 "</div>" +
-                (tampilNamaKs ? '<p class="ann-live-sign-name">' + esc(namaKs) + "</p>" : "") +
-                (tampilNipKs && nipFmt ? '<p class="ann-live-sign-nip">' + esc(nipFmt) + "</p>" : "") +
-              "</div>" +
-            "</div>";
-        }
+              "</div>";
+          }
 
-        container.innerHTML =
-          '<div class="ann-live-header">' +
-            logoHtml +
-            '<h1 class="ann-live-title">' + esc(judul) + "</h1>" +
-            '<p class="ann-live-school">' + esc(vars.nama_sekolah) + "</p>" +
-            '<p class="ann-live-year">TAHUN AJARAN ' + esc(vars.tahun_ajaran) + "</p>" +
-          "</div>" +
-          '<div class="ann-live-body">' +
-            '<div class="ann-live-body-grid">' +
-              '<div>' +
-                '<p class="ann-live-intro">' + formatRich(paragrafAwal) + "</p>" +
-                '<div class="ann-live-bio-box"><table class="ann-live-bio-table"><tbody>' + bioRowsHtml + "</tbody></table></div>" +
-              "</div>" +
-              '<div>' +
-                '<div class="ann-live-status-box">' +
-                  '<p class="ann-live-status-label">' + esc(labelDinyatakan) + "</p>" +
-                  '<div class="ann-live-pill">LULUS</div>' +
-                  '<p class="ann-live-status-msg">' + formatRich(kataLulus) + "</p>" +
+          var pillClass = "ann-live-pill" + (hasKetSiswa ? " has-ket" : "");
+          var ketHtml = hasKetSiswa
+            ? '<span class="ann-live-status-ket">' + esc(keteranganSiswa) + "</span>"
+            : "";
+
+          container.innerHTML =
+            '<div class="ann-live-header">' +
+              logoHtml +
+              '<h1 class="ann-live-title">' + esc(judul) + "</h1>" +
+              '<p class="ann-live-school">' + esc(vars.nama_sekolah) + "</p>" +
+              '<p class="ann-live-year">TAHUN AJARAN ' + esc(vars.tahun_ajaran) + "</p>" +
+            "</div>" +
+            '<div class="ann-live-body">' +
+              '<div class="ann-live-body-grid">' +
+                '<div>' +
+                  '<p class="ann-live-intro">' + formatRich(paragrafAwal) + "</p>" +
+                  '<div class="ann-live-bio-box"><table class="ann-live-bio-table"><tbody>' + bioRowsHtml + "</tbody></table></div>" +
                 "</div>" +
-                noteHtml +
-                signHtml +
+                '<div>' +
+                  '<div class="ann-live-status-box">' +
+                    '<p class="ann-live-status-label">' + esc(labelDinyatakan) + "</p>" +
+                    '<div class="' + pillClass + '">' +
+                      '<span class="ann-live-status-main">LULUS</span>' +
+                      ketHtml +
+                    "</div>" +
+                    '<p class="ann-live-status-msg">' + formatRich(kataLulus) + "</p>" +
+                  "</div>" +
+                  noteHtml +
+                  signHtml +
+                "</div>" +
               "</div>" +
             "</div>" +
-          "</div>" +
-          '<div class="ann-live-footer">' +
-            "<span>Diakses: " + esc(stamp) + "</span>" +
-            "<span>" + esc(vars.nama_sekolah) + "</span>" +
-          "</div>";
+            '<div class="ann-live-footer">' +
+              '<span class="ann-live-footer-left">Diakses: ' + esc(stamp) + "</span>" +
+              '<span class="ann-live-footer-right">' + esc(vars.nama_sekolah) + "</span>" +
+            "</div>";
+        } finally {
+          setTimeout(function () {
+            isRenderingAnnPreview = false;
+          }, 0);
+        }
       }
 
       function bindLiveAnnPreview() {
@@ -6788,6 +7413,16 @@
           });
         }
 
+        var container = document.getElementById("doc-live-preview-ann");
+        if (container) {
+          var previewObs = new MutationObserver(function () {
+            if (!isRenderingAnnPreview) {
+              renderUnifiedAnnLivePreview();
+            }
+          });
+          previewObs.observe(container, { childList: true, attributes: true, attributeFilter: ["data-ann-theme", "class"] });
+        }
+
         ["preview-logo_sekolah", "preview-ttd_ks", "preview-stempel"].forEach(function (imgId) {
           var imgEl = document.getElementById(imgId);
           if (imgEl) {
@@ -6797,8 +7432,20 @@
           }
         });
 
-        setTimeout(renderUnifiedAnnLivePreview, 120);
-        setTimeout(renderUnifiedAnnLivePreview, 700);
+        ["sidebar-school-name", "sidebar-ta-text", "tbody-siswa"].forEach(function (targetId) {
+          var el = document.getElementById(targetId);
+          if (el) {
+            var obs = new MutationObserver(function () {
+              setTimeout(renderUnifiedAnnLivePreview, 0);
+            });
+            obs.observe(el, { childList: true, characterData: true, subtree: true });
+          }
+        });
+
+        renderUnifiedAnnLivePreview();
+        setTimeout(renderUnifiedAnnLivePreview, 150);
+        setTimeout(renderUnifiedAnnLivePreview, 750);
+        setTimeout(renderUnifiedAnnLivePreview, 1600);
       }
 
       if (document.readyState === "loading") {
