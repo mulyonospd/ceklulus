@@ -538,6 +538,38 @@
     }
   }
 
+  function formatCheckTimestampShort(isoStr, tz) {
+    if (!isoStr) return '-';
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return '-';
+    const zone = tz || state.jadwal.zona || 'WIB';
+    const timeZone = TZ_IANA[zone] || 'Asia/Jakarta';
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone
+      }).formatToParts(d);
+      const getP = (t) => (parts.find((p) => p.type === t) || {}).value || '';
+      const dd = getP('day').padStart(2, '0');
+      const mm = getP('month').padStart(2, '0');
+      const yyyy = getP('year');
+      let hh = getP('hour');
+      if (hh === '24') hh = '00';
+      hh = hh.padStart(2, '0');
+      const min = getP('minute').padStart(2, '0');
+      if (dd && mm && yyyy && hh && min) {
+        return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+      }
+    } catch (_) {}
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
   function buildIsoFromDateTimeZone(dateStr, timeStr, tz) {
     if (!dateStr || !timeStr) return null;
     const offset = TZ_OFFSETS[tz] || '+07:00';
@@ -3220,6 +3252,14 @@
         if (col === 'aktif') {
           return ((a._is_active ? 1 : 0) - (b._is_active ? 1 : 0)) * factor;
         }
+        if (col === 'waktu_cek') {
+          const tA = a._checked_at ? Date.parse(a._checked_at) || 0 : -1;
+          const tB = b._checked_at ? Date.parse(b._checked_at) || 0 : -1;
+          if (tA === tB) {
+            return a._nama.localeCompare(b._nama, 'id', { sensitivity: 'base' });
+          }
+          return (tA - tB) * factor;
+        }
         const fieldMap = {
           nama: '_nama',
           rombel: '_rombel_name',
@@ -3295,7 +3335,7 @@
           : 'Tidak ada data siswa yang cocok dengan filter atau pencarian.';
       tbody.innerHTML = `
         <tr>
-          <td colspan="15" style="text-align:center;color:${
+          <td colspan="16" style="text-align:center;color:${
             state.lastLoadDiagnostic && totalAll === 0 ? 'var(--danger, #dc2626)' : 'var(--muted)'
           };padding:24px;">
             ${emptyMsg}
@@ -3324,6 +3364,10 @@
 
         const toggleBtnClass = s._is_active ? 'btn-warn-soft' : 'btn-success-soft';
         const toggleBtnLabel = s._is_active ? 'Nonaktifkan' : 'Aktifkan';
+        const waktuCekFormatted = formatCheckTimestampShort(s._checked_at, state.jadwal.zona);
+        const waktuCekCellHtml = s._checked_at
+          ? `<span class="tabular" style="font-weight:600;color:var(--text);">${esc(waktuCekFormatted)}</span>`
+          : `<span style="color:var(--muted);">-</span>`;
 
         tr.innerHTML = `
           <td class="col-no">
@@ -3345,6 +3389,7 @@
           <td>${statusLulusBadge}</td>
           <td><span class="cell-clamp-2">${esc(s._keterangan || '-')}</span></td>
           <td>${activeBadge}</td>
+          <td>${waktuCekCellHtml}</td>
           <td>
             <div style="display:inline-flex;align-items:center;gap:4px;">
               <button type="button" class="btn btn-outline btn-xs" data-edit-stu="${esc(s.id)}">Edit</button>
@@ -3479,6 +3524,312 @@
       toast(`Gagal menghapus siswa: ${err.message}`, 'error');
     } finally {
       syncSelectionControlsUI();
+    }
+  }
+
+
+  // ==========================================================================
+  // 13B. EKSPOR DATA SISWA KE EXCEL (.XLSX) DENGAN POPUP FILTER CEKLIST
+  // ==========================================================================
+
+  function renderExportChecklistGroup(containerId, groupKey, items) {
+    const container = $(containerId);
+    if (!container) return;
+
+    if (!items || items.length === 0) {
+      container.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);">Tidak ada data tersedia.</span>`;
+      return;
+    }
+
+    container.innerHTML = items
+      .map(
+        (item) => `
+        <label class="export-chk-chip">
+          <input type="checkbox" class="export-filter-chk" data-export-group="${esc(groupKey)}" value="${esc(item.value)}" checked>
+          <span>${esc(item.label)}</span>
+          <span class="export-chk-count">(${item.count})</span>
+        </label>
+      `
+      )
+      .join('');
+  }
+
+  function getSelectedExportFilterSets() {
+    const groups = {
+      rombel: new Set(),
+      jurusan: new Set(),
+      status: new Set(),
+      aktif: new Set(),
+      cek: new Set()
+    };
+
+    document.querySelectorAll('#export-siswa-modal .export-filter-chk:checked').forEach((cb) => {
+      const grp = cb.getAttribute('data-export-group');
+      if (grp && groups[grp]) {
+        groups[grp].add(cb.value);
+      }
+    });
+
+    return groups;
+  }
+
+  function getMatchingStudentsForExport() {
+    const sets = getSelectedExportFilterSets();
+    if (
+      sets.rombel.size === 0 ||
+      sets.jurusan.size === 0 ||
+      sets.status.size === 0 ||
+      sets.aktif.size === 0 ||
+      sets.cek.size === 0
+    ) {
+      return [];
+    }
+
+    return state.students.filter((s) => {
+      const rb = (s._rombel_name || '-').trim() || '-';
+      const jr = (s._jurusan_name || '-').trim() || '-';
+      const st = s._status_lulus || 'LULUS';
+      const ak = s._is_active ? 'AKTIF' : 'NONAKTIF';
+      const ck = s._checked_at ? 'SUDAH' : 'BELUM';
+
+      return (
+        sets.rombel.has(rb) &&
+        sets.jurusan.has(jr) &&
+        sets.status.has(st) &&
+        sets.aktif.has(ak) &&
+        sets.cek.has(ck)
+      );
+    });
+  }
+
+  function updateExportPreviewCount() {
+    const total = state.students.length;
+    const matched = getMatchingStudentsForExport().length;
+    setText('export-match-count', matched.toLocaleString('id-ID'));
+    setText('export-total-count', total.toLocaleString('id-ID'));
+
+    const banner = $('export-summary-banner');
+    if (banner) {
+      banner.classList.toggle('is-empty', matched === 0);
+    }
+
+    const confirmBtn = $('btn-confirm-export-siswa');
+    if (confirmBtn) {
+      confirmBtn.disabled = matched === 0;
+    }
+  }
+
+  function openExportSiswaModal() {
+    const modal = $('export-siswa-modal');
+    if (!modal) return;
+
+    if (!state.students || state.students.length === 0) {
+      toast('Belum ada data siswa untuk diekspor.', 'warning');
+      return;
+    }
+
+    const rombelCounts = new Map();
+    const jurusanCounts = new Map();
+    const statusCounts = { LULUS: 0, 'TIDAK LULUS': 0, DITUNDA: 0 };
+    const aktifCounts = { AKTIF: 0, NONAKTIF: 0 };
+    const cekCounts = { SUDAH: 0, BELUM: 0 };
+
+    state.rombels.forEach((r) => {
+      const name = (r.name || r.nama_rombel || '').trim();
+      if (name && !rombelCounts.has(name)) rombelCounts.set(name, 0);
+      const jur = (r.jurusan || '').trim();
+      if (jur && jur !== '-' && !jurusanCounts.has(jur)) jurusanCounts.set(jur, 0);
+    });
+
+    state.students.forEach((s) => {
+      const rb = (s._rombel_name || '-').trim() || '-';
+      rombelCounts.set(rb, (rombelCounts.get(rb) || 0) + 1);
+
+      const jr = (s._jurusan_name || '-').trim() || '-';
+      jurusanCounts.set(jr, (jurusanCounts.get(jr) || 0) + 1);
+
+      const st = s._status_lulus || 'LULUS';
+      statusCounts[st] = (statusCounts[st] || 0) + 1;
+
+      if (s._is_active) aktifCounts.AKTIF += 1;
+      else aktifCounts.NONAKTIF += 1;
+
+      if (s._checked_at) cekCounts.SUDAH += 1;
+      else cekCounts.BELUM += 1;
+    });
+
+    const rombelItems = Array.from(rombelCounts.entries())
+      .sort((a, b) => a[0].localeCompare(b[0], 'id', { numeric: true, sensitivity: 'base' }))
+      .map(([val, count]) => ({
+        value: val,
+        label: val === '-' ? 'Tanpa Rombel (-)' : val,
+        count
+      }));
+
+    const jurusanItems = Array.from(jurusanCounts.entries())
+      .sort((a, b) => a[0].localeCompare(b[0], 'id', { numeric: true, sensitivity: 'base' }))
+      .map(([val, count]) => ({
+        value: val,
+        label: val === '-' ? 'Tanpa Jurusan (-)' : val,
+        count
+      }));
+
+    const statusItems = [
+      { value: 'LULUS', label: 'LULUS', count: statusCounts.LULUS || 0 },
+      { value: 'TIDAK LULUS', label: 'TIDAK LULUS', count: statusCounts['TIDAK LULUS'] || 0 },
+      { value: 'DITUNDA', label: 'DITUNDA', count: statusCounts.DITUNDA || 0 }
+    ];
+
+    const aktifItems = [
+      { value: 'AKTIF', label: 'Aktif', count: aktifCounts.AKTIF || 0 },
+      { value: 'NONAKTIF', label: 'Non-Aktif', count: aktifCounts.NONAKTIF || 0 }
+    ];
+
+    const cekItems = [
+      { value: 'SUDAH', label: 'Sudah Cek', count: cekCounts.SUDAH || 0 },
+      { value: 'BELUM', label: 'Belum Cek', count: cekCounts.BELUM || 0 }
+    ];
+
+    renderExportChecklistGroup('export-filter-rombel-list', 'rombel', rombelItems);
+    renderExportChecklistGroup('export-filter-jurusan-list', 'jurusan', jurusanItems);
+    renderExportChecklistGroup('export-filter-status-list', 'status', statusItems);
+    renderExportChecklistGroup('export-filter-aktif-list', 'aktif', aktifItems);
+    renderExportChecklistGroup('export-filter-cek-list', 'cek', cekItems);
+
+    updateExportPreviewCount();
+    modal.classList.add('open', 'is-visible');
+  }
+
+  function closeExportSiswaModal() {
+    const modal = $('export-siswa-modal');
+    if (modal) modal.classList.remove('open', 'is-visible');
+  }
+
+  async function executeExportSiswaXlsx() {
+    const matchedStudents = getMatchingStudentsForExport();
+    if (matchedStudents.length === 0) {
+      toast('Tidak ada data siswa yang cocok dengan filter ceklist.', 'warning');
+      return;
+    }
+
+    const confirmBtn = $('btn-confirm-export-siswa');
+    const origHtml = confirmBtn ? confirmBtn.innerHTML : '';
+    if (confirmBtn) {
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Menyiapkan Excel...';
+    }
+
+    try {
+      const XLSX = await ensureSheetJS();
+      const includeGrades = isChecked('export-include-grades');
+
+      // Urutkan berdasarkan Rombel lalu Nama Siswa agar rapi di file Excel
+      const sorted = matchedStudents.slice().sort((a, b) => {
+        const cmpRb = String(a._rombel_name || '').localeCompare(String(b._rombel_name || ''), 'id', {
+          numeric: true,
+          sensitivity: 'base'
+        });
+        if (cmpRb !== 0) return cmpRb;
+        return String(a._nama || '').localeCompare(String(b._nama || ''), 'id', {
+          sensitivity: 'base'
+        });
+      });
+
+      const gradeKeys = [];
+      if (includeGrades) {
+        const seenKeys = new Set();
+        sorted.forEach((s) => {
+          const g = s._grades;
+          if (g && typeof g === 'object' && !Array.isArray(g)) {
+            Object.keys(g).forEach((k) => {
+              const cleanKey = String(k || '').trim();
+              if (cleanKey && !seenKeys.has(cleanKey)) {
+                seenKeys.add(cleanKey);
+                gradeKeys.push(cleanKey);
+              }
+            });
+          }
+        });
+      }
+
+      const baseHeaders = [
+        'No',
+        'Nama Siswa',
+        'Rombel',
+        'Jurusan',
+        'NIS',
+        'NISN',
+        'Tempat Lahir',
+        'Tanggal Lahir',
+        'Alamat',
+        'Nama Ortu',
+        'Password',
+        'Kelulusan',
+        'Keterangan',
+        'Status',
+        'Waktu Cek'
+      ];
+      const allHeaders = includeGrades ? baseHeaders.concat(gradeKeys) : baseHeaders;
+
+      const rowsAoa = sorted.map((s, idx) => {
+        const row = [
+          idx + 1,
+          s._nama || '',
+          s._rombel_name || '-',
+          s._jurusan_name || '-',
+          s._nis || '',
+          s._nisn || '-',
+          s._tempat_lahir || '-',
+          s._tanggal_lahir || '-',
+          s._alamat || '-',
+          s._nama_ortu || '-',
+          s._password || '',
+          s._status_lulus || 'LULUS',
+          s._keterangan || '-',
+          s._is_active ? 'Aktif' : 'Non-Aktif',
+          formatCheckTimestampShort(s._checked_at, state.jadwal.zona)
+        ];
+
+        if (includeGrades && gradeKeys.length > 0) {
+          const gObj = s._grades && typeof s._grades === 'object' ? s._grades : {};
+          gradeKeys.forEach((k) => {
+            const val = gObj[k];
+            row.push(val !== undefined && val !== null && val !== '' ? val : '-');
+          });
+        }
+
+        return row;
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet([allHeaders, ...rowsAoa]);
+      ws['!cols'] = allHeaders.map((h, colIdx) => {
+        if (colIdx === 0) return { wch: 6 };
+        if (colIdx === 1) return { wch: 28 };
+        if (colIdx === 8) return { wch: 30 };
+        if (colIdx === 12) return { wch: 26 };
+        if (colIdx === 14) return { wch: 19 };
+        return { wch: Math.max(String(h).length + 5, 14) };
+      });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data_Siswa');
+
+      const schoolCode = getSchoolCode();
+      const taClean = getAcademicYearName().replace(/[^a-zA-Z0-9_-]/g, '_');
+      const nowStamp = formatCheckTimestampShort(new Date().toISOString(), state.jadwal.zona)
+        .replace(/[/: ]/g, '-');
+      const fileName = `Data_Siswa_${schoolCode}_${taClean}_${nowStamp}.xlsx`;
+
+      XLSX.writeFile(wb, fileName);
+      closeExportSiswaModal();
+      toast(`Berhasil mengekspor ${sorted.length} data siswa ke ${fileName}.`, 'success');
+    } catch (err) {
+      toast(`Gagal mengekspor Excel: ${err.message}`, 'error');
+    } finally {
+      if (confirmBtn) {
+        confirmBtn.innerHTML = origHtml;
+        updateExportPreviewCount();
+      }
     }
   }
 
@@ -5190,6 +5541,61 @@
         if (e.target === stuModal) closeStudentModal();
       });
     }
+
+    // Modal Ekspor Excel (.xlsx) Data Siswa
+    const btnOpenExportSiswa = $('btn-export-siswa-xlsx');
+    const exportModal = $('export-siswa-modal');
+    const btnCloseExportModal = $('btn-close-export-modal');
+    const btnCancelExportSiswa = $('btn-cancel-export-siswa');
+    const btnConfirmExportSiswa = $('btn-confirm-export-siswa');
+    const btnExportResetAll = $('btn-export-reset-all');
+
+    if (btnOpenExportSiswa) {
+      btnOpenExportSiswa.addEventListener('click', openExportSiswaModal);
+    }
+    if (btnCloseExportModal) {
+      btnCloseExportModal.addEventListener('click', closeExportSiswaModal);
+    }
+    if (btnCancelExportSiswa) {
+      btnCancelExportSiswa.addEventListener('click', closeExportSiswaModal);
+    }
+    if (btnConfirmExportSiswa) {
+      btnConfirmExportSiswa.addEventListener('click', executeExportSiswaXlsx);
+    }
+    if (btnExportResetAll && exportModal) {
+      btnExportResetAll.addEventListener('click', () => {
+        exportModal.querySelectorAll('.export-filter-chk').forEach((cb) => {
+          cb.checked = true;
+        });
+        updateExportPreviewCount();
+      });
+    }
+    if (exportModal) {
+      exportModal.addEventListener('change', (e) => {
+        if (e.target && e.target.classList.contains('export-filter-chk')) {
+          updateExportPreviewCount();
+        }
+      });
+      exportModal.addEventListener('click', (e) => {
+        if (e.target === exportModal) {
+          closeExportSiswaModal();
+          return;
+        }
+        const toggleBtn = e.target.closest('[data-export-toggle]');
+        if (toggleBtn) {
+          const group = toggleBtn.getAttribute('data-export-toggle');
+          const mode = toggleBtn.getAttribute('data-mode');
+          const checkedState = mode === 'all';
+          exportModal
+            .querySelectorAll(`.export-filter-chk[data-export-group="${group}"]`)
+            .forEach((cb) => {
+              cb.checked = checkedState;
+            });
+          updateExportPreviewCount();
+        }
+      });
+    }
+
 
     // Tab 5: Sub-tab Pengaturan Dokumen & Live Preview
     document.querySelectorAll('[data-dokumen-sub]').forEach((btn) => {
