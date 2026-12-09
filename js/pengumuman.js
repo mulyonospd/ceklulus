@@ -1794,13 +1794,13 @@
       measureCanvas.height = 10;
       var mCtx = measureCanvas.getContext("2d");
 
-      var headerPadTop = 22;
-      var headerPadBottom = 20;
-      var headerPadX = 20;
+      var headerPadTop = 34;
+      var headerPadBottom = 26;
+      var headerPadX = 24;
       var headerContentW = cardW - headerPadX * 2;
       var curHeaderY = headerPadTop;
       if (snap.showLogo && logoImg) {
-        curHeaderY += 74 + 10;
+        curHeaderY += 76 + 14;
       }
       mCtx.font = "800 18.88px " + fontStack;
       var judulLines = wrapCanvasLines(mCtx, String(snap.judul || "PENGUMUMAN KELULUSAN").toUpperCase(), headerContentW);
@@ -1817,9 +1817,9 @@
       curHeaderY += taLines.length * 17.5;
       var headerH = Math.ceil(curHeaderY + headerPadBottom);
 
-      var bodyPadTop = 20;
-      var bodyPadX = 22;
-      var bodyPadBottom = 18;
+      var bodyPadTop = 24;
+      var bodyPadX = 24;
+      var bodyPadBottom = 24;
       var innerBodyW = cardW - bodyPadX * 2;
       var colGap = 20;
       var leftColW = isLandscape ? Math.floor((innerBodyW - colGap) * (1.15 / 2.0)) : innerBodyW;
@@ -1888,7 +1888,7 @@
       var rightColH = statusSecH + extraNoteH + signH;
       var bodyContentH = isLandscape ? Math.max(leftColH, rightColH) : (leftColH + rightColH);
       var bodyH = Math.ceil(bodyPadTop + bodyContentH + bodyPadBottom);
-      var footerH = 40;
+      var footerH = 50;
       var totalH = headerH + bodyH + footerH;
 
       var canvas = document.createElement("canvas");
@@ -1897,7 +1897,7 @@
       var ctx = canvas.getContext("2d");
       ctx.scale(scale, scale);
 
-      drawRoundedRectPath(ctx, 0, 0, cardW, totalH, 20);
+      drawRoundedRectPath(ctx, 0, 0, cardW, totalH, 24);
       ctx.save();
       ctx.clip();
 
@@ -1913,7 +1913,7 @@
 
       var y = headerPadTop;
       if (snap.showLogo && logoImg) {
-        var badgeSize = 74;
+        var badgeSize = 76;
         var badgeX = (cardW - badgeSize) / 2;
         ctx.save();
         ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
@@ -1938,7 +1938,7 @@
           drawLW,
           drawLH
         );
-        y += badgeSize + 10;
+        y += badgeSize + 14;
       }
 
       ctx.textAlign = "center";
@@ -2163,13 +2163,13 @@
       ctx.font = "600 11.84px " + fontStack;
       ctx.textBaseline = "middle";
       ctx.textAlign = "left";
-      ctx.fillText(snap.footerLeft || "", 18, footerY + footerH / 2);
+      ctx.fillText(snap.footerLeft || "", 22, footerY + footerH / 2);
       ctx.textAlign = "right";
-      ctx.fillText(snap.footerRight || "", cardW - 18, footerY + footerH / 2);
+      ctx.fillText(snap.footerRight || "", cardW - 22, footerY + footerH / 2);
 
       ctx.restore();
 
-      drawRoundedRectPath(ctx, 1, 1, cardW - 2, totalH - 2, 20);
+      drawRoundedRectPath(ctx, 1, 1, cardW - 2, totalH - 2, 24);
       ctx.lineWidth = 2;
       ctx.strokeStyle = "#94a3b8";
       ctx.stroke();
@@ -2286,7 +2286,7 @@
     var viewportH = Math.min(window.innerHeight || 640, document.documentElement.clientHeight || window.innerHeight || 640);
     // Sisakan padding atas & bawah yang lega (26px atas + 26px bawah = 52px) agar pojok round & border panel terlihat sempurna
     var availW = Math.max(220, viewportW - 32);
-    var availH = Math.max(220, viewportH - 52);
+    var availH = Math.max(220, viewportH - 60);
 
     var scaleW = availW / cardW;
     var scaleH = availH / cardH;
