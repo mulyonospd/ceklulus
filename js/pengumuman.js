@@ -50,6 +50,8 @@
     cardSnapshot: null,
     isFullscreen: false,
     fullscreenHistoryPushed: false,
+    fullscreenHideTimer: null,
+    fullscreenControlsVisible: false,
     initialized: false
   };
 
@@ -1895,7 +1897,7 @@
       var ctx = canvas.getContext("2d");
       ctx.scale(scale, scale);
 
-      drawRoundedRectPath(ctx, 0, 0, cardW, totalH, 18);
+      drawRoundedRectPath(ctx, 0, 0, cardW, totalH, 20);
       ctx.save();
       ctx.clip();
 
@@ -1981,8 +1983,8 @@
       drawRoundedRectPath(ctx, leftX, leftY, leftColW, bioBoxH, 12);
       ctx.fillStyle = "#f8fafc";
       ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#94a3b8";
       ctx.stroke();
 
       var rowY = leftY + bioPadY;
@@ -2092,8 +2094,8 @@
       if (snap.showPengesahan) {
         rY += 16;
         ctx.save();
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(rightX, rY);
@@ -2167,9 +2169,9 @@
 
       ctx.restore();
 
-      drawRoundedRectPath(ctx, 0.5, 0.5, cardW - 1, totalH - 1, 18);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "#cbd5e1";
+      drawRoundedRectPath(ctx, 1, 1, cardW - 2, totalH - 2, 20);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#94a3b8";
       ctx.stroke();
 
       var ext = snap.format === "png" ? "png" : "jpg";
@@ -2246,6 +2248,29 @@
     }
   }
 
+  function hideFullscreenExitButton() {
+    var btnExitFloat = byId("btnExitFullscreenFloat");
+    if (!btnExitFloat) return;
+    state.fullscreenControlsVisible = false;
+    btnExitFloat.classList.add("is-autohidden");
+  }
+
+  function revealFullscreenExitButton(durationMs) {
+    var btnExitFloat = byId("btnExitFullscreenFloat");
+    if (!btnExitFloat || !state.isFullscreen) return;
+    btnExitFloat.classList.remove("hidden");
+    state.fullscreenControlsVisible = true;
+    void btnExitFloat.offsetWidth;
+    btnExitFloat.classList.remove("is-autohidden");
+    clearTimeout(state.fullscreenHideTimer);
+    var delay = typeof durationMs === "number" ? durationMs : 2800;
+    state.fullscreenHideTimer = setTimeout(function () {
+      if (state.isFullscreen) {
+        hideFullscreenExitButton();
+      }
+    }, delay);
+  }
+
   function fitAnnouncementCardToViewport() {
     var card = byId("annCardShell");
     if (!card) return;
@@ -2257,8 +2282,11 @@
     card.style.setProperty("--ann-fs-scale", "1");
     var cardW = card.offsetWidth || 480;
     var cardH = card.offsetHeight || 640;
-    var availW = Math.max(240, window.innerWidth - 24);
-    var availH = Math.max(240, window.innerHeight - 24);
+    var viewportW = Math.min(window.innerWidth || 360, document.documentElement.clientWidth || window.innerWidth || 360);
+    var viewportH = Math.min(window.innerHeight || 640, document.documentElement.clientHeight || window.innerHeight || 640);
+    // Sisakan padding atas & bawah yang lega (26px atas + 26px bawah = 52px) agar pojok round & border panel terlihat sempurna
+    var availW = Math.max(220, viewportW - 32);
+    var availH = Math.max(220, viewportH - 52);
 
     var scaleW = availW / cardW;
     var scaleH = availH / cardH;
@@ -2281,7 +2309,6 @@
 
     if (iconExpand) iconExpand.classList.toggle("hidden", active);
     if (iconCompress) iconCompress.classList.toggle("hidden", !active);
-    if (btnExitFloat) btnExitFloat.classList.toggle("hidden", !active);
     if (btnFs) {
       var label = active ? "Keluar Layar Penuh" : "Layar Penuh Kartu Pengumuman";
       btnFs.setAttribute("title", label);
@@ -2289,8 +2316,15 @@
     }
 
     if (active) {
+      revealFullscreenExitButton(2200);
       requestAnimationFrame(fitAnnouncementCardToViewport);
     } else {
+      clearTimeout(state.fullscreenHideTimer);
+      state.fullscreenControlsVisible = false;
+      if (btnExitFloat) {
+        btnExitFloat.classList.add("hidden");
+        btnExitFloat.classList.remove("is-autohidden");
+      }
       var card = byId("annCardShell");
       if (card) card.style.removeProperty("--ann-fs-scale");
     }
@@ -2376,10 +2410,28 @@
 
     var btnExitFloat = byId("btnExitFullscreenFloat");
     if (btnExitFloat) {
-      btnExitFloat.addEventListener("click", function () {
+      btnExitFloat.addEventListener("click", function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
         exitCardFullscreen(false);
       });
     }
+
+    var lastFsTapTime = 0;
+    function handleFullscreenScreenTap(e) {
+      if (!state.isFullscreen) return;
+      var target = e && e.target;
+      if (!target || !target.closest) return;
+      if (target.closest("#btnToggleFullscreen") || target.closest("#btnExitFullscreenFloat")) {
+        return;
+      }
+      var now = Date.now();
+      if (now - lastFsTapTime < 180) return;
+      lastFsTapTime = now;
+      revealFullscreenExitButton(2800);
+    }
+
+    document.addEventListener("pointerup", handleFullscreenScreenTap);
+    document.addEventListener("click", handleFullscreenScreenTap);
 
     window.addEventListener("popstate", function () {
       if (state.isFullscreen) {
